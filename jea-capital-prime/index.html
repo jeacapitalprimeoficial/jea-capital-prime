@@ -12,6 +12,9 @@
 <body>
 <div id="site-header"></div>
 
+<!-- Stories (aparecem só quando o fundador publica) -->
+<section class="stories-bloco" data-stories-bloco hidden><div class="container"><span class="stories-tit">Novidades</span><div class="stories" id="stories"></div></div></section>
+
 <!-- HERO + simulador rápido -->
 <section class="hero" id="hero">
   <div class="container">
@@ -159,8 +162,8 @@
   </div>
 </section>
 
-<!-- Depoimentos -->
-<section class="section">
+<!-- Depoimentos (aparece só quando houver depoimentos reais aprovados) -->
+<section class="section hide" id="sec-depo">
   <div class="container">
     <div class="section-head"><span class="eyebrow">Quem já conquistou</span><h2>Histórias de clientes</h2></div>
     <div class="testimonials" id="depo"></div>
@@ -198,9 +201,11 @@
 <script src="js/data.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
+<script src="js/stories.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
   await JEA.ready;
+  JEA.stories.montar(document.getElementById("stories"));
   const { content, fmt, icon, cartaCard, leadModal, simular, leads, phoneMask, waLink } = JEA;
   const c = content();
 
@@ -219,20 +224,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("mercado").innerHTML = c.home.mercado.map(k =>
     `<div class="card"><div class="value gold-text" style="font-family:var(--font-display);font-size:2.2rem;font-weight:700">${k.valor}</div><p class="mb-0">${k.label}</p><p class="small muted mb-0 mt-1">Fonte: ${k.fonte}</p></div>`).join("");
 
-  // Cartas (banco de dados / PlayContempladas)
+  // Cartas: primeiro as marcadas como destaque no painel; completa com cartas das parceiras e de veículo
   const todas = await JEA.cartas();
-  const cartas = todas.filter(x => x.status.startsWith("dispon"));
-  const parceirasNomes = /rodobens|hs|serello/i;
-  const destaque = cartas.filter(x => parceirasNomes.test(x.administradora)).slice(0, 4)
-    .concat(cartas.filter(x => x.segmento !== "imóvel").slice(0, 2));
-  document.getElementById("destaques").innerHTML = destaque.map(cartaCard).join("");
-  const tk = cartas.slice(0, 40).map(x => `<span>${x.segmento === "imóvel" ? "🏠" : "🚗"} ${JEA.esc(x.administradora)} · Crédito <b>${fmt.brl0(x.credito)}</b> · Entrada ${fmt.brl0(x.entrada)} · ${x.prazo}× ${fmt.brl0(x.parcela)}</span>`).join("");
-  document.getElementById("ticker").innerHTML = tk + tk;
+  const cartas = todas.filter(x => JEA.disponivel(x));
+  const parceirasNomes = /rodobens|hs cons|serello/i;
+  const escolhidas = [];
+  const add = lista => lista.forEach(x => { if (escolhidas.length < 6 && !escolhidas.includes(x)) escolhidas.push(x); });
+  add(cartas.filter(x => x.destaque));
+  add(cartas.filter(x => parceirasNomes.test(x.administradora) && x.entrada).slice(0, 4));
+  add(cartas.filter(x => !JEA.ehImovel(x) && x.entrada).slice(0, 2));
+  add(cartas);
+  document.getElementById("destaques").innerHTML = escolhidas.map(x => cartaCard(x)).join("");
+  const tk = cartas.slice(0, 40).map(x => `<span>${JEA.ehImovel(x) ? "🏠" : "🚗"} ${JEA.esc(x.administradora)} · Crédito <b>${fmt.brl0(x.credito)}</b> · Entrada ${x.entrada ? fmt.brl0(x.entrada) : "sob consulta"} · ${x.prazo}× ${fmt.brl0(x.parcela)}</span>`).join("");
+  const trilho = document.getElementById("ticker");
+  trilho.innerHTML = tk + tk;
+  // velocidade de leitura: ~40 px por segundo, qualquer que seja a quantidade de cartas
+  requestAnimationFrame(() => { trilho.style.animationDuration = Math.max(60, Math.round(trilho.scrollWidth / 2 / 40)) + "s"; });
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-quero]");
-    if (!b) return;
-    const carta = todas.find(x => String(x.codigo) === b.dataset.quero);
-    leadModal({ titulo: `Reservar carta #${carta.codigo}`, texto: `${carta.administradora} · crédito de ${fmt.brl0(carta.credito)} com entrada de ${fmt.brl0(carta.entrada)}. Um consultor confirma a disponibilidade com você.`, origem: "Carta contemplada", detalhe: { carta: carta.codigo, credito: carta.credito, administradora: carta.administradora } });
+    const n = e.target.closest("[data-negociar]"); if (n) return JEA.negociar(todas.find(x => x.id === n.dataset.negociar));
+    const d = e.target.closest("[data-detalhes]"); if (d) return location.href = "contempladas.html?carta=" + encodeURIComponent(d.dataset.detalhes);
+    const en = e.target.closest("[data-entrada]"); if (en) return JEA.liberarEntradas(() => location.reload());
   });
 
   // Comparativo
@@ -259,9 +270,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       <p class="muted small">${p.destaque}</p>
       <a class="btn btn-ghost btn-sm" href="simulador.html?adm=${p.id}">Simular com ${p.curto}</a></div>`).join("");
 
-  // Depoimentos
-  document.getElementById("depo").innerHTML = c.depoimentos.map(d =>
-    `<blockquote class="quote"><div class="stars">★★★★★</div>“${d.texto}”<footer><b>${d.autor}</b> · ${d.detalhe}</footer></blockquote>`).join("");
+  // Depoimentos: só reais (aprovados no painel). Sem nenhum, a seção fica escondida.
+  const depos = c.depoimentos || [];
+  document.getElementById("sec-depo").classList.toggle("hide", !depos.length);
+  document.getElementById("depo").innerHTML = depos.map(d =>
+    `<blockquote class="quote">${d.foto_url ? `<img class="quote-foto" src="${JEA.esc(d.foto_url)}" alt="">` : ""}<div class="stars">${"★".repeat(d.nota || 5)}</div>“${JEA.esc(d.texto)}”<footer><b>${JEA.esc(d.nome)}</b>${d.detalhe ? " · " + JEA.esc(d.detalhe) : ""}</footer></blockquote>`).join("");
   document.getElementById("cta-wa").href = waLink();
 
   // Simulador rápido

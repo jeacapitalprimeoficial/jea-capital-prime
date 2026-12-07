@@ -7,7 +7,8 @@
   "scripts": {
     "sincronizar": "node scripts/sincronizar.js",
     "start": "node scripts/sincronizar.js && node server/server.js",
-    "migrar-supabase": "node scripts/sincronizar.js && node server/scripts/migrar-para-supabase.js"
+    "migrar-supabase": "node scripts/sincronizar.js && node server/scripts/migrar-para-supabase.js",
+    "docs:verificar": "node scripts/verificar-docs.js"
   },
   "engines": {
     "node": ">=22.13"

@@ -4,82 +4,497 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas Contempladas | J&A Capital Prime</title>
+<meta name="description" content="Cartas de consórcio contempladas de imóvel e veículo, atualizadas diariamente. Filtre por crédito, entrada, parcela e administradora e negocie com a J&A Capital Prime.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="pg-vitrine">
 <div id="site-header"></div>
 
-<section class="page-hero">
+<!-- Stories (aparecem só quando o fundador publica) -->
+<section class="stories-bloco" data-stories-bloco hidden><div class="container"><span class="stories-tit">Novidades</span><div class="stories" id="stories"></div></div></section>
+
+<section class="page-hero vit-hero">
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Início</a> / Cartas contempladas</div>
     <h1>Cartas contempladas</h1>
-    <p>Crédito já liberado para comprar seu imóvel ou veículo agora. Filtre pelo valor de crédito, entrada ou parcela e reserve com um consultor.</p>
+    <p>Crédito já liberado para comprar seu imóvel ou veículo agora. Lista atualizada várias vezes ao dia com as cartas dos nossos parceiros.</p>
+    <div class="vit-resumo" id="resumo"></div>
   </div>
 </section>
 
-<section class="section" style="padding-top:40px">
-  <div class="container">
-    <form class="filters" id="filters">
-      <div class="field"><label>Segmento</label><select class="input" name="seg"><option value="">Todos</option><option value="imóvel">Imóvel</option><option value="veículo">Veículo</option></select></div>
-      <div class="field"><label>Administradora</label><select class="input" name="adm"><option value="">Todas</option></select></div>
-      <div class="field"><label>Crédito mínimo</label><input class="input" name="min" inputmode="numeric" placeholder="R$"></div>
-      <div class="field"><label>Entrada máxima</label><input class="input" name="ent" inputmode="numeric" placeholder="R$"></div>
-      <div class="field"><label>Ordenar por</label><select class="input" name="ord"><option value="credito-desc">Maior crédito</option><option value="credito-asc">Menor crédito</option><option value="entrada-asc">Menor entrada</option><option value="parcela-asc">Menor parcela</option></select></div>
-      <button type="reset" class="btn btn-ghost">Limpar</button>
-    </form>
+<section class="vit">
+  <div class="container vit-grid">
 
-    <div class="flex between mb-2">
-      <p class="muted mb-0" id="count"></p>
-      <button class="btn btn-outline on-light btn-sm" id="alerta">🔔 Receber novas cartas no WhatsApp</button>
+    <!-- ============ FILTROS ============ -->
+    <aside class="vit-filtros" id="filtros" aria-label="Filtros">
+      <div class="vit-filtros-topo">
+        <b>Filtrar cartas</b>
+        <button class="vit-fechar" id="fechar-filtros" aria-label="Fechar filtros">×</button>
+      </div>
+
+      <div class="vf-bloco">
+        <span class="vf-tit">Tipo de bem</span>
+        <div class="vf-tipos" id="f-tipo">
+          <button type="button" data-seg="" class="on">Todos</button>
+          <button type="button" data-seg="imóvel"></button>
+          <button type="button" data-seg="veículo"></button>
+        </div>
+      </div>
+
+      <div class="vf-bloco">
+        <span class="vf-tit">Valor do crédito</span>
+        <div class="vf-duplo" id="f-faixa">
+          <div class="vf-trilho"><i id="f-trilho-on"></i></div>
+          <input type="range" id="f-rmin" aria-label="Crédito mínimo">
+          <input type="range" id="f-rmax" aria-label="Crédito máximo">
+        </div>
+        <div class="vf-par">
+          <label>De<input class="input" id="f-cmin" inputmode="numeric" placeholder="R$ 0"></label>
+          <label>Até<input class="input" id="f-cmax" inputmode="numeric" placeholder="sem limite"></label>
+        </div>
+      </div>
+
+      <div class="vf-bloco vf-par">
+        <label>Entrada até<input class="input" id="f-emax" inputmode="numeric" placeholder="qualquer"></label>
+        <label>Parcela até<input class="input" id="f-pmax" inputmode="numeric" placeholder="qualquer"></label>
+      </div>
+
+      <div class="vf-bloco">
+        <span class="vf-tit">Situação</span>
+        <label class="vf-check"><input type="checkbox" value="disponível" data-sit checked> Disponíveis <em id="n-disp"></em></label>
+        <label class="vf-check"><input type="checkbox" value="reservada" data-sit> Reservadas <em id="n-res"></em></label>
+      </div>
+
+      <div class="vf-bloco">
+        <span class="vf-tit">Administradora</span>
+        <input class="input vf-busca" id="f-adm-busca" placeholder="Buscar administradora">
+        <div class="vf-adms" id="f-adms"></div>
+      </div>
+
+      <div class="vf-bloco">
+        <span class="vf-tit">Código da carta</span>
+        <input class="input" id="f-cod" placeholder="Ex.: 20967">
+      </div>
+
+      <div class="vf-acoes">
+        <button class="btn btn-ghost btn-block" id="limpar">Limpar filtros</button>
+        <button class="btn btn-gold btn-block vf-ver" id="ver-resultados">Ver cartas</button>
+      </div>
+    </aside>
+
+    <!-- ============ RESULTADOS ============ -->
+    <div class="vit-res">
+      <div class="vit-barra">
+        <div>
+          <b class="vit-total" id="total">Carregando cartas…</b>
+          <span class="vit-atual" id="atualizado"></span>
+        </div>
+        <div class="vit-ctrl">
+          <button class="btn btn-ghost btn-sm vit-abrir-filtros" id="abrir-filtros">Filtros <span id="n-filtros"></span></button>
+          <select class="input input-sm" id="ordem" aria-label="Ordenar">
+            <option value="credito-desc">Maior crédito</option>
+            <option value="credito-asc">Menor crédito</option>
+            <option value="entrada-asc">Menor entrada</option>
+            <option value="parcela-asc">Menor parcela</option>
+            <option value="prazo-asc">Menos parcelas</option>
+            <option value="pct-asc">Menor % de entrada</option>
+          </select>
+          <div class="vit-vis" role="group" aria-label="Visualização">
+            <button type="button" data-vis="tabela" class="on" title="Tabela"></button>
+            <button type="button" data-vis="cards" title="Cards"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vit-chips" id="chips"></div>
+
+      <div class="vit-acoes">
+        <button class="btn btn-ghost btn-sm" id="sel-pagina">Selecionar desta página</button>
+        <button class="btn btn-ghost btn-sm" id="compartilhar-lista">Compartilhar lista</button>
+        <button class="btn btn-ghost btn-sm" id="pdf">Baixar PDF</button>
+        <button class="btn btn-outline on-light btn-sm" id="alerta">🔔 Avise-me de novas cartas</button>
+      </div>
+
+      <div class="notice small hide" id="aviso-entrada"></div>
+
+      <div id="lista"></div>
+      <div class="center mt-3"><button class="btn btn-outline on-light hide" id="mais">Carregar mais cartas</button></div>
+
+      <p class="small muted mt-3">*A transferência da cota depende de análise e aprovação da administradora. Valores e disponibilidade podem mudar sem aviso; confirme com nosso time comercial antes de fechar negócio.</p>
     </div>
-    <div class="cards" id="list"></div>
-    <p class="small muted mt-3">*A transferência da cota depende de análise e aprovação da administradora. Valores e disponibilidade podem mudar sem aviso; confirme com nosso setor comercial. Cartas atualizadas automaticamente a partir dos parceiros de cartas contempladas.</p>
   </div>
 </section>
+
+<!-- Barra de soma (junção) -->
+<div class="vit-soma" id="soma" aria-live="polite">
+  <div class="container vit-soma-in">
+    <div class="vit-soma-dados" id="soma-dados"></div>
+    <div class="vit-soma-btns">
+      <button class="btn btn-ghost btn-sm" id="soma-ver">Ver selecionadas</button>
+      <button class="btn btn-ghost btn-sm" id="soma-compartilhar">Compartilhar</button>
+      <button class="btn btn-ghost btn-sm" id="soma-limpar">Limpar</button>
+      <button class="btn btn-gold btn-sm" id="soma-negociar">Negociar junção</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detalhes da carta -->
+<div class="modal" id="detalhe"><div class="modal-box vit-det"><button class="modal-close" aria-label="Fechar">×</button><div id="detalhe-corpo"></div></div></div>
+
+<!-- Compartilhar -->
+<div class="modal" id="compartilhar"><div class="modal-box"><button class="modal-close" aria-label="Fechar">×</button>
+  <h3 style="color:var(--green-800)">Compartilhar</h3>
+  <p class="muted small" id="comp-texto"></p>
+  <input class="input" id="comp-link" readonly>
+  <div class="flex mt-2"><button class="btn btn-ghost btn-sm" id="comp-copiar">Copiar link</button><a class="btn btn-green btn-sm" id="comp-whats" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
+</div></div>
+
+<!-- Área de impressão (PDF) -->
+<div id="area-impressao"></div>
 
 <div id="site-footer"></div>
 <script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
+<script src="js/stories.js"></script>
 <script>
-/* Integração PlayContempladas
-   A vitrine pública consome GET https://api.playcontempladas.com.br/v1/playcontempladas.com.br/contempladas/list
-   → { total, cotas:[{codigo, segmento, administradora, status, credito, entrada, parcela, prazo, ...}] }.
-   A API não envia cabeçalho CORS, então quem busca é o servidor da J&A (/api/cartas), que guarda
-   as cartas no banco (cache de 30 min). A fonte (amostra ou PlayContempladas) é escolhida no Painel do Fundador. */
 document.addEventListener("DOMContentLoaded", async () => {
   await JEA.ready;
-  const { fmt, cartaCard, leadModal, moneyMask, parseMoney, esc } = JEA;
-  document.getElementById("alerta").textContent = "🔔 Receber novas cartas no WhatsApp";
-  const cartas = await JEA.cartas();
-  const f = document.getElementById("filters");
-  [...new Set(cartas.map(c => c.administradora))].sort().forEach(a => f.adm.insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
-  moneyMask(f.min); moneyMask(f.ent);
-  const seg = new URLSearchParams(location.search).get("segmento");
-  if (seg) f.seg.value = seg;
+  JEA.stories.montar(document.getElementById("stories"));
+  const { fmt, esc, icon, toast, content, moneyMask, parseMoney, leadModal, waLink } = JEA;
+  const POR_PAGINA = 30;
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
 
-  const render = () => {
-    const v = Object.fromEntries(new FormData(f));
-    let l = cartas.filter(c => (!v.seg || c.segmento === v.seg) && (!v.adm || c.administradora === v.adm)
-      && c.credito >= parseMoney(v.min) && (!parseMoney(v.ent) || c.entrada <= parseMoney(v.ent)));
-    const [k, dir] = v.ord.split("-");
-    l.sort((a, b) => dir === "asc" ? a[k] - b[k] : b[k] - a[k]);
-    document.getElementById("count").textContent = `${l.length} carta${l.length === 1 ? "" : "s"} encontrada${l.length === 1 ? "" : "s"}`;
-    document.getElementById("list").innerHTML = l.map(cartaCard).join("") || `<p class="muted">Nenhuma carta com esses filtros. Deixe seu contato e avisamos quando surgir.</p>`;
+  // ---------- Estado ----------
+  const st = {
+    seg: qs.get("seg") || qs.get("segmento") || "",
+    cmin: Number(qs.get("cmin")) || 0, cmax: Number(qs.get("cmax")) || 0,
+    emax: Number(qs.get("emax")) || 0, pmax: Number(qs.get("pmax")) || 0,
+    adms: new Set((qs.get("adm") || "").split("|").filter(Boolean)),
+    sit: new Set((qs.get("sit") || "disponível").split("|").filter(Boolean)),
+    cod: qs.get("cod") || "", ord: qs.get("ord") || "credito-desc",
+    vis: qs.get("vis") || (matchMedia("(max-width: 760px)").matches ? "cards" : "tabela"),
+    pagina: 1
   };
-  f.oninput = render; f.onreset = () => setTimeout(render);
-  render();
+  if (st.seg === "imovel") st.seg = "imóvel"; if (st.seg === "veiculo" || st.seg === "auto") st.seg = "veículo";
+  const sel = new Map(); // id -> carta
+  (qs.get("sel") || "").split("|").filter(Boolean).forEach(id => sel.set(id, null));
 
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-quero]");
-    if (!b) return;
-    const c = cartas.find(x => String(x.codigo) === b.dataset.quero);
-    leadModal({ titulo: `Reservar carta #${c.codigo}`, texto: `${c.administradora} · ${c.segmento} · crédito de ${fmt.brl0(c.credito)}, entrada de ${fmt.brl0(c.entrada)} e ${c.prazo}× ${fmt.brl0(c.parcela)}.`, origem: "Carta contemplada", detalhe: { carta: c.codigo, credito: c.credito, administradora: c.administradora }, botao: "Reservar com um consultor" });
+  let V, todas = [], filtradas = [];
+
+  // ---------- Ícones ----------
+  const segBtns = [...$("f-tipo").children];
+  segBtns[1].innerHTML = icon("house", 16) + " Imóvel"; segBtns[2].innerHTML = icon("car", 16) + " Veículo";
+  const visBtns = [...document.querySelectorAll("[data-vis]")];
+  visBtns[0].innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  visBtns[1].innerHTML = icon("grid", 18);
+
+  // ---------- Dados ----------
+  async function carregar(recarregar) {
+    V = await JEA.vitrine(recarregar);
+    todas = V.cotas.map(c => ({ ...c, pct: c.entrada ? c.entrada / c.credito : null }));
+    for (const id of sel.keys()) sel.set(id, todas.find(c => c.id === id) || null);
+    for (const [id, c] of sel) if (!c) sel.delete(id);
+    if (V.erro) $("total").textContent = "Não foi possível carregar as cartas agora. Tente novamente em instantes.";
+    montarFaixa(); renderTudo();
+  }
+
+  // ---------- Filtragem ----------
+  const passaBase = (c, ignorar) =>
+    (ignorar === "seg" || !st.seg || c.segmento === st.seg) &&
+    (ignorar === "sit" || st.sit.has(c.status)) &&
+    (!st.cmin || c.credito >= st.cmin) && (!st.cmax || c.credito <= st.cmax) &&
+    (!st.emax || (c.entrada !== null && c.entrada <= st.emax)) &&
+    (!st.pmax || c.parcela <= st.pmax) &&
+    (!st.cod || String(c.codigo).includes(st.cod.trim()));
+  function filtrar() {
+    const [campo, dir] = st.ord.split("-");
+    filtradas = todas.filter(c => passaBase(c) && (!st.adms.size || st.adms.has(c.administradora)));
+    const val = c => campo === "pct" ? (c.pct ?? 9) : (campo === "entrada" ? (c.entrada ?? Infinity) : c[campo]);
+    filtradas.sort((a, b) => (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) || (dir === "asc" ? val(a) - val(b) : val(b) - val(a)));
+  }
+
+  // ---------- Faixa de crédito (régua dupla) ----------
+  const rmin = $("f-rmin"), rmax = $("f-rmax");
+  let teto = 0;
+  function montarFaixa() {
+    const base = todas.filter(c => !st.seg || c.segmento === st.seg);
+    teto = Math.ceil(Math.max(100000, ...base.map(c => c.credito)) / 50000) * 50000;
+    for (const r of [rmin, rmax]) { r.min = 0; r.max = teto; r.step = teto > 1e6 ? 10000 : 5000; }
+    rmin.value = st.cmin || 0; rmax.value = st.cmax || teto;
+    pintarFaixa();
+  }
+  function pintarFaixa() {
+    const a = +rmin.value / teto * 100, b = +rmax.value / teto * 100;
+    $("f-trilho-on").style.left = a + "%"; $("f-trilho-on").style.width = Math.max(0, b - a) + "%";
+    $("f-cmin").value = st.cmin ? fmt.num(st.cmin) : ""; $("f-cmax").value = st.cmax ? fmt.num(st.cmax) : "";
+  }
+  const aoMudarFaixa = qual => {
+    let a = +rmin.value, b = +rmax.value;
+    if (a > b) { if (qual === "min") rmin.value = a = b; else rmax.value = b = a; }
+    st.cmin = a > 0 ? a : 0; st.cmax = b < teto ? b : 0;
+    pintarFaixa(); aplicar();
+  };
+  rmin.oninput = () => aoMudarFaixa("min"); rmax.oninput = () => aoMudarFaixa("max");
+  for (const [id, k] of [["f-cmin", "cmin"], ["f-cmax", "cmax"], ["f-emax", "emax"], ["f-pmax", "pmax"]]) {
+    const el = $(id); moneyMask(el);
+    if (st[k] && (k === "emax" || k === "pmax")) el.value = fmt.num(st[k]);
+    el.addEventListener("change", () => { st[k] = parseMoney(el.value); if (k === "cmin" || k === "cmax") { rmin.value = st.cmin || 0; rmax.value = st.cmax || teto; pintarFaixa(); } aplicar(); });
+  }
+
+  // ---------- Demais filtros ----------
+  segBtns.forEach(b => b.onclick = () => { st.seg = b.dataset.seg; st.cmin = st.cmax = 0; montarFaixa(); aplicar(); });
+  document.querySelectorAll("[data-sit]").forEach(cb => { cb.checked = st.sit.has(cb.value); cb.onchange = () => { cb.checked ? st.sit.add(cb.value) : st.sit.delete(cb.value); aplicar(); }; });
+  $("f-cod").value = st.cod; $("f-cod").oninput = () => { st.cod = $("f-cod").value; aplicar(); };
+  $("f-adm-busca").oninput = renderAdms;
+  $("ordem").value = st.ord; $("ordem").onchange = () => { st.ord = $("ordem").value; aplicar(); };
+  visBtns.forEach(b => b.onclick = () => { st.vis = b.dataset.vis; aplicar(true); });
+  $("limpar").onclick = () => {
+    Object.assign(st, { seg: "", cmin: 0, cmax: 0, emax: 0, pmax: 0, cod: "" }); st.adms.clear(); st.sit = new Set(["disponível"]);
+    ["f-emax", "f-pmax", "f-cod", "f-adm-busca"].forEach(id => $(id).value = "");
+    document.querySelectorAll("[data-sit]").forEach(cb => cb.checked = cb.value === "disponível");
+    montarFaixa(); aplicar();
+  };
+  // gaveta de filtros no celular
+  const abrirF = v => { $("filtros").classList.toggle("open", v); document.body.classList.toggle("sem-rolagem", v); };
+  $("abrir-filtros").onclick = () => abrirF(true); $("fechar-filtros").onclick = () => abrirF(false); $("ver-resultados").onclick = () => abrirF(false);
+
+  function renderAdms() {
+    const busca = $("f-adm-busca").value.trim().toLowerCase();
+    const cont = {};
+    todas.forEach(c => { if (passaBase(c)) cont[c.administradora] = (cont[c.administradora] || 0) + 1; });
+    const nomes = [...new Set([...Object.keys(cont), ...st.adms])].filter(n => !busca || n.toLowerCase().includes(busca))
+      .sort((a, b) => (st.adms.has(b) - st.adms.has(a)) || (cont[b] || 0) - (cont[a] || 0) || a.localeCompare(b));
+    $("f-adms").innerHTML = nomes.map(n => `<label class="vf-check"><input type="checkbox" data-adm="${esc(n)}" ${st.adms.has(n) ? "checked" : ""}> ${esc(n)} <em>${cont[n] || 0}</em></label>`).join("") || `<p class="small muted">Nenhuma administradora.</p>`;
+    $("f-adms").querySelectorAll("[data-adm]").forEach(cb => cb.onchange = () => { cb.checked ? st.adms.add(cb.dataset.adm) : st.adms.delete(cb.dataset.adm); aplicar(); });
+  }
+
+  // ---------- Renderização ----------
+  function aplicar(manterPagina) { if (!manterPagina) st.pagina = 1; salvarUrl(); renderTudo(); }
+  function salvarUrl() {
+    const p = new URLSearchParams();
+    if (st.seg) p.set("seg", st.seg === "imóvel" ? "imovel" : "veiculo");
+    for (const k of ["cmin", "cmax", "emax", "pmax"]) if (st[k]) p.set(k, st[k]);
+    if (st.adms.size) p.set("adm", [...st.adms].join("|"));
+    if (!(st.sit.size === 1 && st.sit.has("disponível"))) p.set("sit", [...st.sit].join("|"));
+    if (st.cod) p.set("cod", st.cod);
+    if (st.ord !== "credito-desc") p.set("ord", st.ord);
+    p.set("vis", st.vis);
+    history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
+  }
+  function renderTudo() {
+    filtrar();
+    segBtns.forEach(b => b.classList.toggle("on", b.dataset.seg === st.seg));
+    visBtns.forEach(b => b.classList.toggle("on", b.dataset.vis === st.vis));
+    renderAdms(); renderResumo(); renderChips(); renderLista(); renderSoma();
+  }
+  function renderResumo() {
+    const disp = todas.filter(c => c.status === "disponível");
+    $("n-disp").textContent = todas.filter(c => c.status === "disponível" && (!st.seg || c.segmento === st.seg)).length;
+    $("n-res").textContent = todas.filter(c => c.status === "reservada" && (!st.seg || c.segmento === st.seg)).length;
+    $("resumo").innerHTML = todas.length ? `<span><b>${fmt.num(disp.length)}</b> cartas disponíveis</span><span><b>${fmt.num(disp.filter(c => c.segmento === "imóvel").length)}</b> de imóvel</span><span><b>${fmt.num(disp.filter(c => c.segmento === "veículo").length)}</b> de veículo</span><span>créditos até <b>${fmt.brl0(Math.max(...disp.map(c => c.credito)))}</b></span>` : "";
+    $("total").textContent = todas.length ? `${fmt.num(filtradas.length)} carta${filtradas.length === 1 ? "" : "s"} encontrada${filtradas.length === 1 ? "" : "s"}` : $("total").textContent;
+    if (V && V.atualizadoEm) {
+      const min = Math.max(0, Math.round((Date.now() - new Date(V.atualizadoEm)) / 60000));
+      $("atualizado").textContent = "· atualizado " + (min < 1 ? "agora" : min < 60 ? `há ${min} min` : `há ${Math.round(min / 60)} h`);
+    }
+    const nf = (st.seg ? 1 : 0) + (st.cmin || st.cmax ? 1 : 0) + (st.emax ? 1 : 0) + (st.pmax ? 1 : 0) + st.adms.size + (st.cod ? 1 : 0) + (st.sit.size === 1 && st.sit.has("disponível") ? 0 : 1);
+    $("n-filtros").textContent = nf ? `(${nf})` : "";
+    const av = $("aviso-entrada");
+    if (V && V.entradaBloqueada) { av.classList.remove("hide"); av.innerHTML = `🔒 Os valores de entrada são exclusivos para cadastrados. <button class="link-entrada" data-entrada="todas">Cadastre-se grátis para ver</button>`; }
+    else av.classList.add("hide");
+  }
+  function renderChips() {
+    const ch = [];
+    if (st.seg) ch.push(["seg", st.seg === "imóvel" ? "Imóvel" : "Veículo"]);
+    if (st.cmin || st.cmax) ch.push(["faixa", `Crédito ${st.cmin ? fmt.brl0(st.cmin) : "R$ 0"} – ${st.cmax ? fmt.brl0(st.cmax) : "sem limite"}`]);
+    if (st.emax) ch.push(["emax", "Entrada até " + fmt.brl0(st.emax)]);
+    if (st.pmax) ch.push(["pmax", "Parcela até " + fmt.brl0(st.pmax)]);
+    st.adms.forEach(a => ch.push(["adm:" + a, a]));
+    if (st.cod) ch.push(["cod", "Código " + st.cod]);
+    if (!(st.sit.size === 1 && st.sit.has("disponível"))) ch.push(["sit", st.sit.size === 2 ? "Disponíveis e reservadas" : st.sit.has("reservada") ? "Só reservadas" : "Nenhuma situação"]);
+    $("chips").innerHTML = ch.map(([k, t]) => `<button class="vit-chip" data-chip="${esc(k)}">${esc(t)} <span>×</span></button>`).join("") + (ch.length > 1 ? `<button class="vit-chip limpar" data-chip="tudo">Limpar tudo</button>` : "");
+    $("chips").querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
+      const k = b.dataset.chip;
+      if (k === "tudo") return $("limpar").click();
+      if (k === "seg") st.seg = ""; else if (k === "faixa") { st.cmin = st.cmax = 0; montarFaixa(); }
+      else if (k === "emax") { st.emax = 0; $("f-emax").value = ""; } else if (k === "pmax") { st.pmax = 0; $("f-pmax").value = ""; }
+      else if (k === "cod") { st.cod = ""; $("f-cod").value = ""; } else if (k === "sit") { st.sit = new Set(["disponível"]); document.querySelectorAll("[data-sit]").forEach(cb => cb.checked = cb.value === "disponível"); }
+      else if (k.startsWith("adm:")) st.adms.delete(k.slice(4));
+      aplicar();
+    });
+  }
+  const entradaCel = c => c.entrada ? fmt.brl0(c.entrada) : `<button class="link-entrada" data-entrada="${esc(c.id)}">${JEA.entradaTxt(c, true)}</button>`;
+  const iniciais = n => String(n).replace(/cons[óo]rcios?/i, "").trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase();
+  const corAdm = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 32%)`; };
+  function renderLista() {
+    const vis = filtradas.slice(0, st.pagina * POR_PAGINA);
+    const vazio = `<div class="vit-vazio"><h3>Nenhuma carta com esses filtros</h3><p class="muted">Tente ampliar a faixa de crédito ou remover algum filtro. Se preferir, avisamos quando surgir uma carta no seu perfil.</p><button class="btn btn-gold btn-sm" onclick="document.getElementById('alerta').click()">🔔 Quero ser avisado</button></div>`;
+    if (!filtradas.length) { $("lista").innerHTML = todas.length ? vazio : ""; $("mais").classList.add("hide"); return; }
+    if (st.vis === "cards") {
+      $("lista").innerHTML = `<div class="cards vit-cards">${vis.map(c => JEA.cartaCard(c, { selecao: true, marcada: sel.has(c.id) })).join("")}</div>`;
+    } else {
+      $("lista").innerHTML = `<div class="table-wrap vit-tabela"><table class="table">
+        <thead><tr><th class="c-sel"></th><th>Carta</th><th class="num">Crédito</th><th class="num">Entrada</th><th class="num">Parcelas</th><th>Administradora</th><th class="c-sit">Situação</th><th></th></tr></thead><tbody>
+        ${vis.map(c => `<tr class="${sel.has(c.id) ? "sel" : ""}${c.destaque ? " dest" : ""}" data-linha="${esc(c.id)}">
+          <td class="c-sel"><label class="carta-sel"><input type="checkbox" data-sel="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span></span></label></td>
+          <td><span class="vt-tipo">${icon(JEA.ehImovel(c) ? "house" : "car", 16)}</span> <b>#${esc(c.codigo)}</b>${c.destaque ? ' <span class="badge hot">Destaque</span>' : ""}</td>
+          <td class="num"><b>${fmt.brl0(c.credito)}</b></td>
+          <td class="num">${entradaCel(c)}${c.pct ? `<div class="small muted">${Math.round(c.pct * 100)}% do crédito</div>` : ""}</td>
+          <td class="num">${c.prazo}× ${fmt.brl0(c.parcela)}</td>
+          <td><span class="vt-adm"><i style="background:${corAdm(c.administradora)}">${esc(iniciais(c.administradora))}</i>${esc(c.administradora)}</span></td>
+          <td class="c-sit"><span class="status-pill ${c.status === "disponível" ? "disp" : "res"}">${c.status === "disponível" ? "Disponível" : "Reservada"}</span></td>
+          <td class="c-acoes"><button class="btn btn-ghost btn-sm" data-detalhes="${esc(c.id)}">Detalhes</button><button class="btn btn-green btn-sm" data-negociar="${esc(c.id)}" ${c.status === "disponível" ? "" : "disabled"}>${icon("whats", 15)} Negociar</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    }
+    $("mais").classList.toggle("hide", vis.length >= filtradas.length);
+    $("mais").textContent = `Carregar mais cartas (${fmt.num(filtradas.length - vis.length)} restantes)`;
+  }
+  $("mais").onclick = () => { st.pagina++; renderLista(); };
+
+  // ---------- Seleção / soma (junção) ----------
+  function renderSoma() {
+    const itens = [...sel.values()].filter(Boolean);
+    $("soma").classList.toggle("on", itens.length > 0);
+    document.body.classList.toggle("com-soma", itens.length > 0);
+    if (!itens.length) return;
+    const t = k => itens.reduce((s, c) => s + (c[k] || 0), 0);
+    const semEntrada = itens.filter(c => !c.entrada).length;
+    $("soma-dados").innerHTML = `<b>${itens.length} carta${itens.length > 1 ? "s" : ""} selecionada${itens.length > 1 ? "s" : ""}</b>
+      <span>Crédito <b>${fmt.brl0(t("credito"))}</b></span>
+      <span>Entrada <b>${fmt.brl0(t("entrada"))}${semEntrada ? ` + ${semEntrada} sob consulta` : ""}</b></span>
+      <span>Parcelas <b>${fmt.brl0(t("parcela"))}/mês</b></span>`;
+    $("soma-negociar").textContent = itens.length > 1 ? "Negociar junção" : "Negociar carta";
+  }
+  document.addEventListener("change", e => {
+    const cb = e.target.closest("[data-sel]"); if (!cb) return;
+    const c = todas.find(x => x.id === cb.dataset.sel);
+    if (cb.checked) { if (sel.size >= 20) { cb.checked = false; return toast("Selecione no máximo 20 cartas."); } sel.set(c.id, c); } else sel.delete(c.id);
+    const tr = cb.closest("tr"); if (tr) tr.classList.toggle("sel", cb.checked);
+    renderSoma();
   });
-  document.getElementById("alerta").onclick = () => leadModal({ titulo: "Alerta de cartas contempladas", texto: "Avisamos no WhatsApp quando surgir uma carta no perfil que você procura.", origem: "Alerta de cartas", detalhe: Object.fromEntries(new FormData(f)), botao: "Ativar alerta" });
+  $("sel-pagina").onclick = () => { filtradas.slice(0, st.pagina * POR_PAGINA).slice(0, 20 - sel.size).forEach(c => sel.set(c.id, c)); renderLista(); renderSoma(); };
+  $("soma-limpar").onclick = () => { sel.clear(); renderLista(); renderSoma(); };
+  $("soma-negociar").onclick = () => JEA.negociar([...sel.values()]);
+  $("soma-ver").onclick = () => renderListaSelecionadas();
+  // mostra só as cartas marcadas (também usado ao abrir um link compartilhado com ?sel=)
+  function renderListaSelecionadas() {
+    const bkp = filtradas; filtradas = [...sel.values()].filter(Boolean); renderLista(); filtradas = bkp;
+    $("total").textContent = `${sel.size} carta${sel.size === 1 ? "" : "s"} selecionada${sel.size === 1 ? "" : "s"}`;
+    $("chips").innerHTML = `<button class="vit-chip" id="sair-sel">Mostrando só as selecionadas <span>×</span></button>`;
+    $("sair-sel").onclick = () => aplicar();
+    window.scrollTo({ top: $("lista").offsetTop - 140, behavior: "smooth" });
+  }
+  $("soma-compartilhar").onclick = () => compartilhar(urlComSelecao(), `${sel.size} cartas contempladas selecionadas na J&A Capital Prime`);
+
+  // ---------- Detalhes ----------
+  const dataBR = d => d ? new Date(d + "T12:00").toLocaleDateString("pt-BR") : "—";
+  function abrirDetalhe(id) {
+    const c = todas.find(x => x.id === id); if (!c) return;
+    const imo = JEA.ehImovel(c);
+    const totalPago = c.entrada ? c.entrada + c.prazo * c.parcela : null;
+    const f = (content().financiamento || {})[imo ? "imovel" : "auto"];
+    let comp = "";
+    if (totalPago && f) {
+      const i = Math.pow(1 + f.jurosAno, 1 / 12) - 1, princ = c.credito * (1 - f.entrada);
+      const totalFin = princ * i / (1 - Math.pow(1 + i, -c.prazo)) * c.prazo + c.credito * f.entrada;
+      const custo = (totalPago / c.credito - 1) * 100;
+      comp = `<div class="vd-custo">
+        <h4>Quanto você paga no total</h4>
+        <div class="vd-linha"><span>Entrada</span><b>${fmt.brl0(c.entrada)}</b></div>
+        <div class="vd-linha"><span>${c.prazo} parcelas de ${fmt.brl0(c.parcela)}</span><b>${fmt.brl0(c.prazo * c.parcela)}</b></div>
+        <div class="vd-linha tot"><span>Total desta carta</span><b>${fmt.brl0(totalPago)}</b></div>
+        <div class="vd-linha"><span>Custo sobre o crédito</span><b>${custo >= 0 ? "+" : ""}${custo.toFixed(1).replace(".", ",")}%</b></div>
+        <div class="vd-linha"><span>Mesmo crédito financiado em ${c.prazo} meses*</span><b>${fmt.brl0(totalFin)}</b></div>
+        ${totalFin > totalPago ? `<div class="vd-economia">Economia estimada de <b>${fmt.brl0(totalFin - totalPago)}</b> em relação ao financiamento</div>` : ""}
+        <p class="small muted mb-0">*Estimativa com CET de ${fmt.pct(f.jurosAno)} a.a. e ${Math.round(f.entrada * 100)}% de entrada. Valores da carta sujeitos a confirmação.</p>
+      </div>`;
+    } else {
+      comp = `<div class="vd-custo"><h4>Entrada sob consulta</h4><p class="small muted mb-0">Fale com um consultor para saber o valor de entrada e o custo total desta carta.</p></div>`;
+    }
+    $("detalhe-corpo").innerHTML = `
+      <div class="vd-topo"><span class="tag">${icon(imo ? "house" : "car", 14)} ${imo ? "Imóvel" : "Veículo"}</span> <span class="small" style="opacity:.75">Carta #${esc(c.codigo)}</span>
+        <div class="vd-credito">${fmt.brl0(c.credito)}</div><div>${esc(c.administradora)} · <span class="status-pill ${c.status === "disponível" ? "disp" : "res"}">${c.status === "disponível" ? "Disponível" : "Reservada"}</span></div></div>
+      <dl class="vd-campos">
+        <div><dt>Entrada</dt><dd>${c.entrada ? fmt.brl(c.entrada) : entradaCel(c)}</dd></div>
+        <div><dt>Parcelas</dt><dd>${c.prazo}× ${fmt.brl(c.parcela)}</dd></div>
+        <div><dt>Saldo devedor</dt><dd>${c.saldo_devedor ? fmt.brl(c.saldo_devedor) : "—"}</dd></div>
+        <div><dt>Próximo vencimento</dt><dd>${dataBR(c.vencimento)}</dd></div>
+        <div><dt>Taxa de transferência</dt><dd>${c.transferencia ? fmt.brl(c.transferencia) : "—"}</dd></div>
+        <div><dt>Fundo comum</dt><dd>${c.fundo_comum ? fmt.brl(c.fundo_comum) : "—"}</dd></div>
+        ${c.seguro ? `<div><dt>Seguro</dt><dd>${fmt.brl(c.seguro)}</dd></div>` : ""}
+        <div><dt>Entrada / crédito</dt><dd>${c.pct ? Math.round(c.pct * 100) + "%" : "—"}</dd></div>
+      </dl>
+      ${c.observacoes ? `<p class="small"><b>Observações:</b> ${esc(c.observacoes)}</p>` : ""}
+      ${comp}
+      <div class="vd-botoes">
+        <button class="btn btn-green" data-negociar="${esc(c.id)}" ${c.status === "disponível" ? "" : "disabled"}>${icon("whats", 18)} Negociar esta carta</button>
+        <button class="btn btn-ghost" id="vd-somar">${sel.has(c.id) ? "Remover da soma" : "Adicionar à soma"}</button>
+        <button class="btn btn-ghost" id="vd-comp">Compartilhar</button>
+      </div>
+      <p class="small muted mt-2 mb-0">A transferência depende de análise e aprovação da administradora.</p>`;
+    $("vd-somar").onclick = () => { if (sel.has(c.id)) sel.delete(c.id); else if (sel.size < 20) sel.set(c.id, c); renderLista(); renderSoma(); fecharDetalhe(); };
+    $("vd-comp").onclick = () => compartilhar(location.origin + location.pathname + "?carta=" + encodeURIComponent(c.id), `Carta contemplada #${c.codigo} — ${imo ? "imóvel" : "veículo"}, crédito de ${fmt.brl0(c.credito)}`);
+    $("detalhe").classList.add("open");
+  }
+  const fecharDetalhe = () => $("detalhe").classList.remove("open");
+  $("detalhe").querySelector(".modal-close").onclick = fecharDetalhe;
+  $("detalhe").onclick = e => { if (e.target.id === "detalhe") fecharDetalhe(); };
+
+  // ---------- Cliques gerais ----------
+  document.addEventListener("click", e => {
+    const d = e.target.closest("[data-detalhes]"); if (d) return abrirDetalhe(d.dataset.detalhes);
+    const n = e.target.closest("[data-negociar]"); if (n) return JEA.negociar(todas.find(c => c.id === n.dataset.negociar));
+    const en = e.target.closest("[data-entrada]");
+    if (en) {
+      if (V.entradaBloqueada) return JEA.liberarEntradas(() => { toast("Pronto! Valores de entrada liberados."); fecharDetalhe(); carregar(true); });
+      const c = todas.find(x => x.id === en.dataset.entrada);
+      return c && JEA.negociar(c);
+    }
+    const linha = e.target.closest("tr[data-linha]");
+    if (linha && !e.target.closest("button, label, input, a")) abrirDetalhe(linha.dataset.linha);
+  });
+
+  // ---------- Compartilhar ----------
+  const urlComSelecao = () => location.origin + location.pathname + "?sel=" + encodeURIComponent([...sel.keys()].join("|"));
+  async function compartilhar(url, texto) {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "J&A Capital Prime", text: texto, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    $("comp-texto").textContent = texto; $("comp-link").value = url;
+    $("comp-whats").href = "https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url);
+    $("compartilhar").classList.add("open");
+  }
+  $("compartilhar").querySelector(".modal-close").onclick = () => $("compartilhar").classList.remove("open");
+  $("comp-copiar").onclick = async () => { try { await navigator.clipboard.writeText($("comp-link").value); toast("Link copiado!"); } catch (e) { $("comp-link").select(); toast("Selecione e copie o link."); } };
+  $("compartilhar-lista").onclick = () => compartilhar(location.href, `${filtradas.length} cartas contempladas na J&A Capital Prime`);
+
+  // ---------- PDF (impressão) ----------
+  $("pdf").onclick = () => {
+    const lista = sel.size ? [...sel.values()] : filtradas.slice(0, 300);
+    const emp = content().empresa || {};
+    $("area-impressao").innerHTML = `<h2>J&A Capital Prime — Cartas contempladas</h2>
+      <p>${sel.size ? "Cartas selecionadas" : "Cartas filtradas"} · ${lista.length} cartas · gerado em ${new Date().toLocaleString("pt-BR")} · ${esc(emp.telefone || "")} · ${esc(emp.email || "")}</p>
+      <table><thead><tr><th>Código</th><th>Tipo</th><th>Administradora</th><th>Crédito</th><th>Entrada</th><th>Parcelas</th><th>Saldo devedor</th><th>Vencimento</th><th>Situação</th></tr></thead><tbody>
+      ${lista.map(c => `<tr><td>${esc(c.codigo)}</td><td>${JEA.ehImovel(c) ? "Imóvel" : "Veículo"}</td><td>${esc(c.administradora)}</td><td>${fmt.brl0(c.credito)}</td><td>${c.entrada ? fmt.brl0(c.entrada) : "Sob consulta"}</td><td>${c.prazo}× ${fmt.brl0(c.parcela)}</td><td>${c.saldo_devedor ? fmt.brl0(c.saldo_devedor) : "—"}</td><td>${dataBR(c.vencimento)}</td><td>${c.status === "disponível" ? "Disponível" : "Reservada"}</td></tr>`).join("")}</tbody></table>
+      ${filtradas.length > 300 && !sel.size ? "<p>Lista limitada às 300 primeiras cartas. Use os filtros para refinar.</p>" : ""}
+      <p>Valores sujeitos a confirmação. A transferência depende de aprovação da administradora.</p>`;
+    document.body.classList.add("imprimindo"); window.print();
+    setTimeout(() => document.body.classList.remove("imprimindo"), 500);
+  };
+
+  // ---------- Alerta ----------
+  $("alerta").onclick = () => leadModal({
+    titulo: "Alerta de cartas contempladas", texto: "Avisamos no WhatsApp quando surgir uma carta no perfil que você está procurando.",
+    origem: "Alerta de cartas", botao: "Ativar alerta",
+    detalhe: { segmento: st.seg || "todos", credito_min: st.cmin || null, credito_max: st.cmax || null, entrada_max: st.emax || null, parcela_max: st.pmax || null, administradoras: [...st.adms] }
+  });
+
+  await carregar();
+  if (qs.get("carta")) abrirDetalhe(qs.get("carta"));
+  if (qs.get("sel")) renderListaSelecionadas();
   JEA.exitIntent();
 });
 </script>

@@ -8,7 +8,7 @@ import { env, emSupabase } from "./env.js";
 import { SCHEMA_SQL } from "./schema.js";
 
 const JSON_COLS = new Set(["detalhe", "utm", "segmentos", "prazos", "valor", "dados"]);
-const BOOL_COLS = new Set(["optin", "tabela_oficial", "ativo"]);
+const BOOL_COLS = new Set(["optin", "tabela_oficial", "ativo", "destaque", "oculta", "autoriza", "fixo"]);
 
 function normalizeRow(row) {
   if (!row) return row;
@@ -93,6 +93,45 @@ CREATE TABLE IF NOT EXISTS cartas (
 CREATE TABLE IF NOT EXISTS eventos (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, pagina TEXT, utm TEXT, criado_em TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_eventos_criado ON eventos(criado_em);
 CREATE TABLE IF NOT EXISTS auditoria (id TEXT PRIMARY KEY, usuario_id TEXT, acao TEXT NOT NULL, dados TEXT, criado_em TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stories (
+  id TEXT PRIMARY KEY, imagem_url TEXT NOT NULL, legenda TEXT, grupo TEXT NOT NULL DEFAULT 'Novidades',
+  acao_tipo TEXT, acao_valor TEXT, fixo INTEGER DEFAULT 0, expira_em TEXT, visualizacoes INTEGER DEFAULT 0,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_stories_criado ON stories(criado_em);
+CREATE TABLE IF NOT EXISTS depoimentos (
+  id TEXT PRIMARY KEY, nome TEXT NOT NULL, texto TEXT NOT NULL, detalhe TEXT, nota INTEGER, foto_url TEXT,
+  status TEXT NOT NULL DEFAULT 'pendente', origem TEXT NOT NULL DEFAULT 'cliente', autoriza INTEGER DEFAULT 0,
+  usuario_id TEXT REFERENCES usuarios(id) ON DELETE SET NULL, criado_em TEXT NOT NULL, atualizado_em TEXT NOT NULL
+);
+`;
+
+/* Colunas acrescentadas depois da primeira versão (bancos já existentes recebem na inicialização). */
+const NOVAS_COLUNAS = [
+  ["cartas", "saldo_devedor", "REAL", "double precision"],
+  ["cartas", "vencimento", "TEXT", "text"],
+  ["cartas", "transferencia", "REAL", "double precision"],
+  ["cartas", "fundo_comum", "REAL", "double precision"],
+  ["cartas", "seguro", "REAL", "double precision"],
+  ["cartas", "observacoes", "TEXT", "text"],
+  ["cartas", "destaque", "INTEGER DEFAULT 0", "boolean default false"],
+  ["cartas", "oculta", "INTEGER DEFAULT 0", "boolean default false"]
+];
+const PG_EXTRA = `
+create table if not exists depoimentos (
+  id text primary key, nome text not null, texto text not null, detalhe text, nota integer, foto_url text,
+  status text not null default 'pendente', origem text not null default 'cliente', autoriza boolean default false,
+  usuario_id text references usuarios(id) on delete set null,
+  criado_em timestamptz not null default now(), atualizado_em timestamptz not null default now()
+);
+alter table depoimentos enable row level security;
+create table if not exists stories (
+  id text primary key, imagem_url text not null, legenda text, grupo text not null default 'Novidades',
+  acao_tipo text, acao_valor text, fixo boolean default false, expira_em timestamptz, visualizacoes integer default 0,
+  criado_em timestamptz not null default now()
+);
+create index if not exists idx_stories_criado on stories(criado_em);
+alter table stories enable row level security;
 `;
 
 export async function connect() {
@@ -111,6 +150,8 @@ export async function connect() {
     };
     const existe = await db.get("SELECT to_regclass('public.parceiras') AS t");
     if (!existe || !existe.t) await pool.query(SCHEMA_SQL); // primeira execução: cria as tabelas
+    for (const [t, c, , tipoPg] of NOVAS_COLUNAS) await pool.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS ${c} ${tipoPg}`);
+    await pool.query(PG_EXTRA);
     return db;
   }
   if (emSupabase()) throw new Error("Banco não configurado: a variável SUPABASE_DB_URL não está disponível.");
@@ -125,6 +166,8 @@ export async function connect() {
   const s = new DatabaseSync(file);
   s.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   s.exec(SQLITE_SCHEMA);
+  const existentes = new Set(s.prepare("PRAGMA table_info(cartas)").all().map(c => c.name));
+  for (const [t, c, tipo] of NOVAS_COLUNAS) if (t === "cartas" && !existentes.has(c)) s.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${tipo}`);
   const db = {
     dialect: "sqlite", file,
     async all(sql, params) { return s.prepare(sql).all(...prepParams(params, "sqlite")).map(normalizeRow); },

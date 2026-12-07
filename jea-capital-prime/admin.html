@@ -43,7 +43,9 @@
     <button data-view="docs"></button>
     <button data-view="site"></button>
     <button data-view="taxas"></button>
+    <button data-view="stories"></button>
     <button data-view="cartas"></button>
+    <button data-view="depos"></button>
     <button data-view="audit"></button>
     <button id="logout"></button>
   </aside>
@@ -53,6 +55,7 @@
     <section class="view on" data-v="dash">
       <div class="flex between"><h2 class="mb-0">Visão geral</h2>
         <div class="flex no-print"><button class="btn btn-ghost btn-sm" id="refresh">Atualizar</button><button class="btn btn-gold btn-sm" onclick="window.print()">Imprimir relatório</button></div></div>
+      <div id="alertas"></div>
       <div class="stat-grid mt-2" id="stats"></div>
       <div class="editor-grid">
         <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Leads nos últimos 7 dias</h3><div class="mini-chart" id="chart-days"></div></div>
@@ -113,10 +116,6 @@
             <h3 class="mt-3" style="color:var(--green-800);font-size:1.05rem">Resultados em destaque (valor · texto · fonte)</h3>
             <div id="kpi-edit"></div>
           </div>
-          <div class="panel" style="grid-column:1/-1">
-            <h3 style="color:var(--green-800);font-size:1.05rem">Depoimentos</h3>
-            <div class="grid-3" id="depo-edit"></div>
-          </div>
         </div>
         <button class="btn btn-gold mt-3">Salvar e publicar</button>
       </form>
@@ -135,12 +134,110 @@
     <!-- Cartas -->
     <section class="view" data-v="cartas">
       <h2>Cartas contempladas</h2>
-      <div class="panel" style="max-width:720px">
-        <div class="field"><label>Fonte das cartas exibidas no site</label>
-          <select class="input" id="fonte"><option value="amostra">Amostra fixa (22 cartas de exemplo)</option><option value="playcontempladas">PlayContempladas — atualização automática a cada 30 min</option></select></div>
-        <p class="notice small">Use o PlayContempladas somente após autorização deles para exibir as cartas no site da J&amp;A.</p>
-        <p class="small muted" id="fonte-info"></p>
-        <button class="btn btn-gold" id="salvar-fonte">Salvar e atualizar agora</button>
+      <div class="panel">
+        <div class="flex between"><h3 class="mb-0" style="color:var(--green-800);font-size:1.05rem">Fontes das cartas</h3><button class="btn btn-gold btn-sm" id="salvar-fontes">Salvar</button></div>
+        <p class="small muted">As cartas dos parceiros são buscadas automaticamente a cada 30 minutos. Cartas repetidas entre parceiros aparecem uma única vez no site (fica a versão com entrada).</p>
+        <div class="table-wrap"><table class="table" id="t-fontes"></table></div>
+        <label class="check mt-2"><input type="checkbox" id="gate"> <span><b>Mostrar o valor de entrada só para quem se cadastrar</b> — o visitante informa nome e WhatsApp uma vez para ver as entradas (gera mais leads).</span></label>
+        <div class="grid-3 mt-2" style="align-items:end">
+          <div class="field mb-0"><label>Acréscimo na entrada — cartas de imóvel (R$)</label><input class="input" id="com-imovel" inputmode="numeric" data-dinheiro></div>
+          <div class="field mb-0"><label>Acréscimo na entrada — cartas de veículo (R$)</label><input class="input" id="com-veiculo" inputmode="numeric" data-dinheiro></div>
+          <p class="small muted mb-0">Somado à entrada das cartas de <b>parceiros</b> (PlayContempladas e Fraga e Bitello). Cartas próprias da J&amp;A não recebem acréscimo. Crédito e parcelas nunca mudam.</p>
+        </div>
+      </div>
+
+      <div class="editor-grid mt-3">
+        <form class="panel" id="f-carta">
+          <h3 style="color:var(--green-800);font-size:1.05rem">Cadastrar carta própria da J&amp;A</h3>
+          <p class="small muted">Para editar uma carta já cadastrada, use o mesmo código.</p>
+          <div class="grid-2">
+            <div class="field"><label>Código *</label><input class="input" name="codigo" required></div>
+            <div class="field"><label>Tipo *</label><select class="input" name="tipo"><option value="imóvel">Imóvel</option><option value="veículo">Veículo</option></select></div>
+            <div class="field"><label>Administradora *</label><input class="input" name="administradora" required list="lista-adms"></div>
+            <div class="field"><label>Situação</label><select class="input" name="situacao"><option value="disponível">Disponível</option><option value="reservada">Reservada</option></select></div>
+            <div class="field"><label>Crédito (R$) *</label><input class="input" name="credito" required inputmode="numeric" data-dinheiro></div>
+            <div class="field"><label>Entrada (R$)</label><input class="input" name="entrada" inputmode="numeric" data-dinheiro placeholder="vazio = sob consulta"></div>
+            <div class="field"><label>Nº de parcelas *</label><input class="input" name="parcelas" required type="number" min="1"></div>
+            <div class="field"><label>Valor da parcela (R$) *</label><input class="input" name="valor_parcela" required inputmode="numeric" data-dinheiro></div>
+            <div class="field"><label>Próximo vencimento</label><input class="input" name="vencimento" type="date"></div>
+            <div class="field"><label>Taxa de transferência (R$)</label><input class="input" name="taxa_transferencia" inputmode="numeric" data-dinheiro></div>
+          </div>
+          <div class="field"><label>Observações</label><input class="input" name="observacoes"></div>
+          <label class="check"><input type="checkbox" name="destaque"> Mostrar como destaque (aparece primeiro e na página inicial)</label>
+          <button class="btn btn-gold">Salvar carta</button>
+          <datalist id="lista-adms"></datalist>
+        </form>
+        <div class="panel">
+          <h3 style="color:var(--green-800);font-size:1.05rem">Importar planilha (Excel ou CSV)</h3>
+          <p class="small muted">Colunas aceitas: <b>codigo, tipo, administradora, credito, entrada, parcelas, valor_parcela, situacao, vencimento, saldo_devedor, taxa_transferencia, observacoes</b>. A primeira linha deve ter os nomes das colunas.</p>
+          <button class="btn btn-ghost btn-sm" id="modelo">Baixar planilha modelo</button>
+          <div class="dropzone mt-2" id="drop-planilha"><b>Clique para escolher a planilha</b><p class="small muted mb-0">.xlsx, .xls ou .csv</p><input type="file" id="arq-planilha" accept=".xlsx,.xls,.csv" hidden></div>
+          <label class="check mt-2"><input type="checkbox" id="substituir"> Substituir todas as cartas próprias pelas da planilha (as que não estiverem nela serão removidas)</label>
+          <div id="res-planilha" class="small"></div>
+        </div>
+      </div>
+
+      <div class="panel mt-3">
+        <h3 style="color:var(--green-800);font-size:1.05rem">Todas as cartas</h3>
+        <div class="flex mb-2">
+          <input class="input" id="c-busca" placeholder="Código ou administradora" style="max-width:240px">
+          <select class="input" id="c-fonte" style="max-width:220px"><option value="">Todas as fontes</option></select>
+          <select class="input" id="c-so" style="max-width:180px"><option value="">Todas</option><option value="destaques">Só destaques</option><option value="ocultas">Só ocultas</option></select>
+          <span class="small muted" id="c-total"></span>
+        </div>
+        <div class="table-wrap"><table class="table" id="t-cartas"></table></div>
+        <p class="small muted mt-1">★ Destaque: aparece primeiro na vitrine e na página inicial. Ocultar: a carta deixa de aparecer no site (as de parceiros continuam sendo importadas, mas ficam escondidas).</p>
+      </div>
+    </section>
+
+    <!-- Stories -->
+    <section class="view" data-v="stories">
+      <h2>Stories</h2>
+      <p class="muted">Publique fotos das novas propostas, como no Instagram. Elas aparecem em círculos no topo da página inicial e da página de cartas: <b>anel dourado</b> para quem ainda não viu e <b>anel cinza</b> para quem já viu.</p>
+      <div class="editor-grid">
+        <form class="panel" id="f-story">
+          <h3 style="color:var(--green-800);font-size:1.05rem">Novo story</h3>
+          <div class="story-prev" id="story-prev"><span>Toque para escolher a foto<br><small>Melhor em pé (formato de celular). Fotos grandes são reduzidas automaticamente.</small></span></div>
+          <input type="file" id="story-arq" accept="image/png,image/jpeg,image/webp" hidden>
+          <input type="hidden" name="imagem_url">
+          <div class="field mt-2"><label>Legenda (opcional)</label><textarea class="input" name="legenda" rows="2" maxlength="300" placeholder="Ex.: Nova carta de imóvel com entrada facilitada!"></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Botão no story</label>
+              <select class="input" name="acao_tipo"><option value="">Sem botão</option><option value="whatsapp">Falar no WhatsApp</option><option value="carta">Ver uma carta (pelo código)</option><option value="simulador">Simular agora</option><option value="link">Abrir um link</option></select></div>
+            <div class="field" id="campo-acao" hidden><label id="rot-acao">Código da carta</label><input class="input" name="acao_valor"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Tempo no ar</label>
+              <select class="input" name="duracao"><option value="24">24 horas (como no Instagram)</option><option value="48">2 dias</option><option value="168">7 dias</option><option value="fixo">Fixo em um destaque</option></select></div>
+            <div class="field" id="campo-grupo" hidden><label>Nome do destaque</label><input class="input" name="grupo" maxlength="24" placeholder="Ex.: Imóveis" list="lista-grupos"><datalist id="lista-grupos"></datalist></div>
+          </div>
+          <button class="btn btn-gold">Publicar story</button>
+        </form>
+        <div class="panel">
+          <div class="flex between"><h3 class="mb-0" style="color:var(--green-800);font-size:1.05rem">Publicados</h3><a class="btn btn-ghost btn-sm" href="index.html" target="_blank">Ver no site</a></div>
+          <div id="lista-stories" class="mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Depoimentos -->
+    <section class="view" data-v="depos">
+      <h2>Depoimentos</h2>
+      <p class="muted">Somente depoimentos reais de clientes da J&amp;A. Os enviados pela Área do Cliente chegam como <b>pendentes</b> e só aparecem no site depois de aprovados. A seção de depoimentos da página inicial fica escondida enquanto não houver nenhum aprovado.</p>
+      <div class="editor-grid">
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Recebidos</h3><div id="lista-depos"></div></div>
+        <form class="panel" id="f-depo">
+          <h3 style="color:var(--green-800);font-size:1.05rem">Cadastrar depoimento recebido por outro canal</h3>
+          <div class="field"><label>Nome que aparece no site *</label><input class="input" name="nome" required placeholder="Ex.: Mariana S."></div>
+          <div class="field"><label>Depoimento *</label><textarea class="input" name="texto" rows="4" required></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Detalhe</label><input class="input" name="detalhe" placeholder="Ex.: Carta contemplada de imóvel"></div>
+            <div class="field"><label>Nota</label><select class="input" name="nota"><option>5</option><option>4</option><option>3</option></select></div>
+          </div>
+          <div class="field"><label>Foto (opcional)</label><input type="file" accept="image/png,image/jpeg,image/webp" id="depo-foto"><input type="hidden" name="foto_url"></div>
+          <label class="check"><input type="checkbox" name="autoriza" required> O cliente autorizou a publicação do depoimento (e da foto, se houver).</label>
+          <button class="btn btn-gold">Publicar depoimento</button>
+        </form>
       </div>
     </section>
 
@@ -165,7 +262,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await JEA.ready;
   const { api: apiBase, auth, icon, fmt, esc, toast, submitting } = JEA;
   const api = (p, o = {}) => apiBase(p, { ...o, as: "fundador" }).catch(err => { if (err.status === 401) { toast("Sessão expirada. Entre novamente."); setTimeout(() => location.reload(), 1200); } throw err; });
-  const labels = { dash: ["grid", "Dashboard"], leads: ["user", "Leads"], docs: ["doc", "Documentos"], site: ["edit", "Editar site"], taxas: ["percent", "Taxas"], cartas: ["key", "Cartas contempladas"], audit: ["eye", "Registro de alterações"] };
+  const labels = { dash: ["grid", "Dashboard"], leads: ["user", "Leads"], docs: ["doc", "Documentos"], site: ["edit", "Editar site"], taxas: ["percent", "Taxas"], stories: ["image", "Stories"], cartas: ["key", "Cartas contempladas"], depos: ["star", "Depoimentos"], audit: ["eye", "Registro de alterações"] };
   document.querySelectorAll("[data-view]").forEach(b => { const [i, t] = labels[b.dataset.view]; b.innerHTML = icon(i, 18) + t; });
   document.getElementById("logout").innerHTML = icon("logout", 18) + "Sair";
   const loaders = {};
@@ -183,6 +280,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const barList = (obj, total) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
     `<div class="bar-row" style="grid-template-columns:170px 1fr 40px"><span class="small">${esc(k)}</span><div class="bar"><i class="gold" style="width:${v / Math.max(1, total) * 100}%"></i></div><b>${v}</b></div>`).join("") || "<p class='muted small'>Sem dados ainda.</p>";
   loaders.dash = async () => {
+    const cont = await api("/api/conteudo");
+    const numero = String((cont.empresa || {}).whatsapp || "").replace(/\D/g, "");
+    document.getElementById("alertas").innerHTML = /^55[1-9]\d{9,10}$/.test(numero) ? "" :
+      `<div class="notice mt-2"><b>⚠ WhatsApp da empresa não configurado.</b> Os botões "Negociar" e "Falar no WhatsApp" ainda não abrem conversa; os contatos ficam registrados em Leads. Cadastre o número em <a href="#" id="ir-whats">Editar site › WhatsApp</a> (55 + DDD + número, ex.: 5511999998888).</div>`;
+    const ir = document.getElementById("ir-whats"); if (ir) ir.onclick = e => { e.preventDefault(); document.querySelector("[data-view=site]").click(); };
     const r = await api("/api/admin/resumo");
     document.getElementById("stats").innerHTML = [
       [r.totalLeads, "leads captados"], [r.leads7, `nos últimos 7 dias · ${r.visitas7} visitas${r.conversao7 !== null ? " · " + fmt.pct(r.conversao7) + " conversão" : ""}`],
@@ -201,7 +303,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ---- Leads ----
   const lf = document.getElementById("lf");
-  const interesse = d => !d ? "" : d.carta ? `Carta #${esc(d.carta)} · ${fmt.brl0(d.credito)}` : d.credito ? `${esc(d.administradora || d.segmento || "")} ${fmt.brl0(d.credito)}${d.prazo ? " · " + d.prazo + "m" : ""}` : d.indicadoPor ? `Indicado por ${esc(d.indicadoPor)}` : "";
+  const entradas = x => x.entrada ? ` · entrada site ${fmt.brl0(x.entrada)}${x.entrada_parceiro && x.entrada_parceiro !== x.entrada ? ` (parceiro ${fmt.brl0(x.entrada_parceiro)})` : ""}` : " · entrada sob consulta";
+  const interesse = d => !d ? "" : d.carta ? `Carta #${esc(d.carta)}${d.fonte ? ` <span class="muted">(${esc(d.fonte)})</span>` : ""} · ${fmt.brl0(d.credito)}${entradas(d)}`
+    : Array.isArray(d.juncao) ? `Junção de ${d.juncao.length} cartas · ${fmt.brl0(d.credito)}<br>${d.juncao.map(x => `#${esc(x.codigo)} <span class="muted">(${esc(x.fonte)})</span>${entradas(x)}`).join("<br>")}`
+    : d.credito ?`${esc(d.administradora || d.segmento || "")} ${fmt.brl0(d.credito)}${d.prazo ? " · " + d.prazo + "m" : ""}` : d.indicadoPor ? `Indicado por ${esc(d.indicadoPor)}` : "";
   const qsFiltro = () => new URLSearchParams(Object.entries(Object.fromEntries(new FormData(lf))).filter(([, v]) => v)).toString();
   let tmr;
   lf.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => loaders.leads(), 300); };
@@ -275,7 +380,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     C = await api("/api/conteudo");
     fs.querySelectorAll("[name]").forEach(i => i.value = get(C, i.name) ?? "");
     document.getElementById("kpi-edit").innerHTML = C.home.kpis.map((k, i) => `<div class="grid-3"><input class="input" data-kpi="${i}.valor" value="${esc(k.valor)}"><input class="input" data-kpi="${i}.label" value="${esc(k.label)}"><input class="input" data-kpi="${i}.fonte" value="${esc(k.fonte)}"></div>`).join("<div style='height:8px'></div>");
-    document.getElementById("depo-edit").innerHTML = C.depoimentos.map((d, i) => `<div><textarea class="input" rows="4" data-dep="${i}.texto">${esc(d.texto)}</textarea><input class="input mt-1" data-dep="${i}.autor" value="${esc(d.autor)}"><input class="input mt-1" data-dep="${i}.detalhe" value="${esc(d.detalhe)}"></div>`).join("");
   };
   fs.querySelectorAll("[data-img]").forEach(inp => inp.onchange = async () => {
     const file = inp.files[0]; if (!file) return;
@@ -288,10 +392,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   fs.onsubmit = async e => {
     e.preventDefault();
-    const body = { empresa: { ...C.empresa }, home: JSON.parse(JSON.stringify(C.home)), depoimentos: C.depoimentos.map(d => ({ ...d })) };
+    const body = { empresa: { ...C.empresa }, home: JSON.parse(JSON.stringify(C.home)) };
     fs.querySelectorAll("[name]").forEach(i => set(body, i.name, i.value));
     fs.querySelectorAll("[data-kpi]").forEach(i => { const [n, k] = i.dataset.kpi.split("."); body.home.kpis[n][k] = i.value; });
-    fs.querySelectorAll("[data-dep]").forEach(i => { const [n, k] = i.dataset.dep.split("."); body.depoimentos[n][k] = i.value; });
     const r = await submitting(fs, () => api("/api/admin/conteudo", { method: "PUT", body }));
     C = r.conteudo; toast("Conteúdo salvo e publicado no site.");
   };
@@ -327,22 +430,179 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ---- Cartas ----
+  const fmtData = d => d ? fmt.date(d) : "—";
+  let fontesCache = [];
   loaders.cartas = async () => {
-    const r = await api("/api/admin/cartas-fonte");
-    document.getElementById("fonte").value = r.fonte;
-    document.getElementById("fonte-info").innerHTML = r.contagem.map(c => `${c.fonte === "amostra" ? "Amostra" : "PlayContempladas"}: <b>${c.n}</b> cartas · atualizado em ${fmt.date(c.t)}`).join("<br>");
-  };
-  document.getElementById("salvar-fonte").onclick = async () => {
-    try {
-      toast("Salvando...");
-      const r = await api("/api/admin/cartas-fonte", { method: "PUT", body: { fonte: document.getElementById("fonte").value } });
-      toast(r.erro ? "Fonte salva, mas a atualização falhou: " + r.erro : r.importadas !== null ? `${r.importadas} cartas importadas.` : "Fonte salva.");
+    const r = await api("/api/admin/cartas/fontes");
+    fontesCache = r.fontes;
+    document.getElementById("gate").checked = !!(r.vitrine && r.vitrine.entradaSoComCadastro);
+    document.getElementById("com-imovel").value = fmt.num(r.comissao.imovel);
+    document.getElementById("com-veiculo").value = fmt.num(r.comissao.veiculo);
+    document.getElementById("t-fontes").innerHTML = `<thead><tr><th>Mostrar no site</th><th>Fonte</th><th>Cartas</th><th>Última atualização</th><th></th></tr></thead><tbody>` +
+      r.fontes.map(f => `<tr><td><label class="check mb-0"><input type="checkbox" data-fonte="${f.fonte}" ${f.ativa ? "checked" : ""}> ${f.ativa ? "Sim" : "Não"}</label></td>
+        <td><b>${esc(f.nome)}</b>${f.destaques ? `<div class="small muted">${f.destaques} destaque(s)</div>` : ""}${f.ocultas ? `<div class="small muted">${f.ocultas} oculta(s)</div>` : ""}</td>
+        <td>${fmt.num(f.quantidade)}</td>
+        <td class="small">${f.remota ? fmtData(f.atualizadoEm) : (f.quantidade ? "manual" : "—")}${f.erro ? `<div style="color:var(--danger)">Falha: ${esc(f.erro)}</div>` : ""}</td>
+        <td>${f.remota ? `<button class="btn btn-ghost btn-sm" data-atualizar="${f.fonte}">Atualizar agora</button>` : ""}</td></tr>`).join("") + "</tbody>";
+    document.querySelectorAll("[data-atualizar]").forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = "Atualizando…";
+      try { const x = await api("/api/admin/cartas/atualizar", { method: "POST", body: { fonte: b.dataset.atualizar } }); toast(`${x.importadas} cartas importadas.`); }
+      catch (e) { toast(e.message); }
       loaders.cartas();
+    });
+    const sel = document.getElementById("c-fonte");
+    if (sel.options.length === 1) r.fontes.forEach(f => sel.insertAdjacentHTML("beforeend", `<option value="${f.fonte}">${esc(f.nome)}</option>`));
+    await carregarCartas();
+  };
+  document.getElementById("salvar-fontes").onclick = async () => {
+    const fontes = {}; document.querySelectorAll("[data-fonte]").forEach(cb => fontes[cb.dataset.fonte] = cb.checked);
+    try { await api("/api/admin/cartas/fontes", { method: "PUT", body: { fontes, vitrine: { entradaSoComCadastro: document.getElementById("gate").checked }, comissao: { imovel: JEA.parseMoney(document.getElementById("com-imovel").value), veiculo: JEA.parseMoney(document.getElementById("com-veiculo").value) } } }); toast("Configuração das cartas salva."); loaders.cartas(); }
+    catch (e) { toast(e.message); }
+  };
+  let tmrC;
+  ["c-busca", "c-fonte", "c-so"].forEach(id => document.getElementById(id).addEventListener("input", () => { clearTimeout(tmrC); tmrC = setTimeout(carregarCartas, 300); }));
+  async function carregarCartas() {
+    const p = new URLSearchParams();
+    const q = document.getElementById("c-busca").value.trim(), fo = document.getElementById("c-fonte").value, so = document.getElementById("c-so").value;
+    if (q) p.set("q", q); if (fo) p.set("fonte", fo); if (so) p.set("so", so);
+    const r = await api("/api/admin/cartas?" + p);
+    document.getElementById("c-total").textContent = r.total > r.cartas.length ? `mostrando ${r.cartas.length} de ${fmt.num(r.total)}` : `${fmt.num(r.total)} carta(s)`;
+    document.getElementById("lista-adms").innerHTML = [...new Set(r.cartas.map(c => c.administradora))].sort().map(a => `<option value="${esc(a)}">`).join("");
+    document.getElementById("t-cartas").innerHTML = `<thead><tr><th>Código</th><th>Fonte</th><th>Tipo</th><th>Administradora</th><th>Crédito</th><th>Entrada do parceiro</th><th>Entrada no site</th><th>Parcelas</th><th>Situação</th><th></th></tr></thead><tbody>` +
+      (r.cartas.map(c => `<tr style="${c.oculta ? "opacity:.5" : ""}"><td><b>${esc(c.codigo)}</b></td><td class="small">${esc(c.fonteNome)}</td><td>${c.segmento === "imóvel" ? "Imóvel" : "Veículo"}</td><td>${esc(c.administradora)}</td>
+        <td>${fmt.brl0(c.credito)}</td><td>${c.entrada ? fmt.brl0(c.entrada) : "—"}</td><td><b>${c.entrada_site ? fmt.brl0(c.entrada_site) : "sob consulta"}</b></td><td>${c.prazo}× ${fmt.brl0(c.parcela)}</td><td><span class="badge ${c.status === "disponível" ? "ok" : "wait"}">${c.status}</span></td>
+        <td style="white-space:nowrap"><button class="btn btn-sm ${c.destaque ? "btn-gold" : "btn-ghost"}" data-destaque="${esc(c.id)}" data-v="${c.destaque ? 0 : 1}" title="Destaque">★</button>
+          <button class="btn btn-sm btn-ghost" data-ocultar="${esc(c.id)}" data-v="${c.oculta ? 0 : 1}">${c.oculta ? "Mostrar" : "Ocultar"}</button>
+          ${c.fonte === "propria" ? `<button class="btn btn-sm btn-ghost" data-excluir-carta="${esc(c.id)}" style="color:var(--danger)">Excluir</button>` : ""}</td></tr>`).join("")
+      || `<tr><td colspan="10" class="muted">Nenhuma carta encontrada.</td></tr>`) + "</tbody>";
+    const marcar = async (id, corpo) => { try { await api(`/api/admin/cartas/${encodeURIComponent(id)}`, { method: "PATCH", body: corpo }); carregarCartas(); } catch (e) { toast(e.message); } };
+    document.querySelectorAll("[data-destaque]").forEach(b => b.onclick = () => marcar(b.dataset.destaque, { destaque: b.dataset.v === "1" }));
+    document.querySelectorAll("[data-ocultar]").forEach(b => b.onclick = () => marcar(b.dataset.ocultar, { oculta: b.dataset.v === "1" }));
+    document.querySelectorAll("[data-excluir-carta]").forEach(b => b.onclick = async () => {
+      if (!confirm("Excluir esta carta própria? Ela sai do site.")) return;
+      try { await api(`/api/admin/cartas/${encodeURIComponent(b.dataset.excluirCarta)}`, { method: "DELETE" }); toast("Carta excluída."); carregarCartas(); } catch (e) { toast(e.message); }
+    });
+  }
+  // cadastro manual
+  const fc = document.getElementById("f-carta");
+  document.querySelectorAll("[data-dinheiro]").forEach(JEA.moneyMask);
+  fc.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fc));
+    ["credito", "entrada", "valor_parcela", "taxa_transferencia"].forEach(k => d[k] = JEA.parseMoney(d[k]) || "");
+    d.destaque = !!d.destaque;
+    await submitting(fc, () => api("/api/admin/cartas", { method: "POST", body: d }));
+    toast("Carta salva."); fc.reset(); loaders.cartas();
+  };
+  // planilha
+  document.getElementById("modelo").onclick = () => {
+    const csv = "\ufeffcodigo;tipo;administradora;credito;entrada;parcelas;valor_parcela;situacao;vencimento;saldo_devedor;taxa_transferencia;observacoes\r\nJA001;imóvel;Rodobens;350000;120000;180;2150;disponível;10/01/2027;;3500;Exemplo — apague esta linha\r\n";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "modelo-cartas-jea.csv"; a.click();
+  };
+  const carregarSheetJS = () => window.XLSX ? Promise.resolve() : new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("Não foi possível carregar o leitor de planilhas. Verifique a internet.")); document.head.appendChild(sc); });
+  document.getElementById("drop-planilha").onclick = () => document.getElementById("arq-planilha").click();
+  document.getElementById("arq-planilha").onchange = async ev => {
+    const arq = ev.target.files[0]; if (!arq) return;
+    const res = document.getElementById("res-planilha"); res.textContent = "Lendo a planilha…";
+    try {
+      await carregarSheetJS();
+      const wb = XLSX.read(await arq.arrayBuffer(), { type: "array", cellDates: true, raw: false });
+      const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false, dateNF: "dd/mm/yyyy" });
+      if (!linhas.length) throw new Error("A planilha está vazia.");
+      if (document.getElementById("substituir").checked && !confirm(`Substituir TODAS as cartas próprias pelas ${linhas.length} linhas desta planilha?`)) { res.textContent = ""; return; }
+      const r = await api("/api/admin/cartas/importar", { method: "POST", body: { linhas, substituir: document.getElementById("substituir").checked } });
+      res.innerHTML = `<p class="mt-2"><b>${r.importadas}</b> carta(s) importada(s).${r.totalProblemas ? ` <span style="color:var(--danger)">${r.totalProblemas} linha(s) com problema:</span>` : ""}</p>` +
+        (r.problemas.length ? "<ul>" + r.problemas.map(p => `<li>Linha ${p.linha}: falta ${esc(p.faltando.join(", "))}</li>`).join("") + "</ul>" : "");
+      loaders.cartas();
+    } catch (e) { res.textContent = e.message; }
+    ev.target.value = "";
+  };
+
+  // ---- Stories ----
+  const fst = document.getElementById("f-story"), prev = document.getElementById("story-prev"), arq = document.getElementById("story-arq");
+  // reduz a foto para no máx. 1080×1920 em JPEG (fica leve e dentro do limite de envio)
+  async function reduzirFoto(file) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1080 / bmp.width, 1920 / bmp.height);
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    return await new Promise(r => cv.toBlob(r, "image/jpeg", 0.86));
+  }
+  prev.onclick = () => arq.click();
+  arq.onchange = async () => {
+    const f = arq.files[0]; if (!f) return;
+    try {
+      toast("Preparando a foto…");
+      const blob = await reduzirFoto(f);
+      const r = await api("/api/admin/imagem", { method: "POST", raw: blob, headers: { "Content-Type": "image/jpeg" } });
+      fst.imagem_url.value = r.url;
+      prev.innerHTML = `<img src="${r.url}" alt="">`; toast("Foto pronta. Agora é só publicar.");
     } catch (e) { toast(e.message); }
+    arq.value = "";
+  };
+  const rotulos = { carta: ["Código da carta", "Ex.: 20967"], whatsapp: ["Mensagem que o cliente envia (opcional)", "Olá! Vi o story e quero saber mais"], link: ["Link (https://...)", "https://"] };
+  fst.acao_tipo.onchange = () => {
+    const r = rotulos[fst.acao_tipo.value];
+    document.getElementById("campo-acao").hidden = !r;
+    if (r) { document.getElementById("rot-acao").textContent = r[0]; fst.acao_valor.placeholder = r[1]; }
+  };
+  fst.duracao.onchange = () => { document.getElementById("campo-grupo").hidden = fst.duracao.value !== "fixo"; };
+  fst.onsubmit = async e => {
+    e.preventDefault();
+    if (!fst.imagem_url.value) return toast("Escolha uma foto para o story.");
+    const fixo = fst.duracao.value === "fixo";
+    const corpo = { imagem_url: fst.imagem_url.value, legenda: fst.legenda.value, acao_tipo: fst.acao_tipo.value, acao_valor: fst.acao_valor.value, fixo, grupo: fst.grupo.value, horas: fixo ? null : Number(fst.duracao.value) };
+    await submitting(fst, () => api("/api/admin/stories", { method: "POST", body: corpo }));
+    toast("Story publicado!"); fst.reset(); fst.imagem_url.value = ""; prev.innerHTML = prev.dataset.vazio;
+    fst.acao_tipo.onchange(); fst.duracao.onchange(); loaders.stories();
+  };
+  prev.dataset.vazio = prev.innerHTML;
+  const acaoTxt = { whatsapp: "Botão: WhatsApp", carta: "Botão: ver carta", simulador: "Botão: simulador", link: "Botão: link" };
+  loaders.stories = async () => {
+    const r = await api("/api/admin/stories");
+    document.getElementById("lista-grupos").innerHTML = [...new Set(r.stories.filter(s => s.fixo).map(s => s.grupo))].map(g => `<option value="${esc(g)}">`).join("");
+    document.getElementById("lista-stories").innerHTML = r.stories.map(s => `<div class="story-item ${s.ativo ? "" : "inativo"}">
+        <img src="${esc(s.imagem_url)}" alt="">
+        <div><b>${s.fixo ? "Destaque: " + esc(s.grupo) : (s.ativo ? "No ar até " + fmt.date(s.expira_em) : "Encerrado em " + fmt.date(s.expira_em))}</b>
+          <div class="small muted">${esc(s.legenda || "sem legenda")}</div>
+          <div class="small">👁 ${fmt.num(s.visualizacoes)} visualizaç${s.visualizacoes === 1 ? "ão" : "ões"}${s.acao_tipo ? " · " + acaoTxt[s.acao_tipo] : ""} · publicado ${fmt.date(s.criado_em)}</div></div>
+        <div class="flex" style="flex-direction:column;align-items:stretch">
+          ${!s.ativo ? `<button class="btn btn-sm btn-ghost" data-story-rep="${s.id}">Publicar de novo (24 h)</button>` : ""}
+          <button class="btn btn-sm btn-ghost" data-story-del="${s.id}" style="color:var(--danger)">Excluir</button></div></div>`).join("")
+      || '<p class="muted">Nenhum story ainda. Publique o primeiro ao lado!</p>';
+    document.querySelectorAll("[data-story-del]").forEach(b => b.onclick = async () => { if (!confirm("Excluir este story?")) return; await api(`/api/admin/stories/${b.dataset.storyDel}`, { method: "DELETE" }); loaders.stories(); });
+    document.querySelectorAll("[data-story-rep]").forEach(b => b.onclick = async () => { await api(`/api/admin/stories/${b.dataset.storyRep}`, { method: "PATCH", body: { horas: 24 } }); toast("Story no ar por mais 24 horas."); loaders.stories(); });
+  };
+
+  // ---- Depoimentos ----
+  const corStatus = { pendente: "wait", aprovado: "ok", recusado: "" };
+  loaders.depos = async () => {
+    const r = await api("/api/admin/depoimentos");
+    document.getElementById("lista-depos").innerHTML = r.depoimentos.map(d => `<div class="doc-item" style="grid-template-columns:1fr auto;align-items:start">
+        <div><b>${esc(d.nome)}</b> <span class="badge ${corStatus[d.status]}">${d.status}</span> <span class="small muted">${"★".repeat(d.nota || 5)} · ${d.origem === "cliente" ? "enviado pelo cliente" : "cadastrado no painel"} · ${fmt.date(d.criado_em)}</span>
+          <p class="mt-1 mb-0">${esc(d.texto)}</p>${d.detalhe ? `<div class="small muted">${esc(d.detalhe)}</div>` : ""}${d.email_cliente ? `<div class="small muted">${esc(d.email_cliente)}</div>` : ""}</div>
+        <div class="flex" style="flex-direction:column;align-items:stretch">
+          ${d.status !== "aprovado" ? `<button class="btn btn-sm btn-green" data-depo="${d.id}" data-st="aprovado">Aprovar</button>` : ""}
+          ${d.status !== "recusado" ? `<button class="btn btn-sm btn-ghost" data-depo="${d.id}" data-st="recusado">${d.status === "aprovado" ? "Tirar do site" : "Recusar"}</button>` : ""}
+          <button class="btn btn-sm btn-ghost" data-depo-del="${d.id}" style="color:var(--danger)">Excluir</button>
+        </div></div>`).join("") || '<p class="muted">Nenhum depoimento ainda. Peça aos clientes satisfeitos que enviem pela Área do Cliente.</p>';
+    document.querySelectorAll("[data-depo]").forEach(b => b.onclick = async () => { await api(`/api/admin/depoimentos/${b.dataset.depo}`, { method: "PATCH", body: { status: b.dataset.st } }); toast("Depoimento atualizado."); loaders.depos(); });
+    document.querySelectorAll("[data-depo-del]").forEach(b => b.onclick = async () => { if (!confirm("Excluir este depoimento?")) return; await api(`/api/admin/depoimentos/${b.dataset.depoDel}`, { method: "DELETE" }); loaders.depos(); });
+  };
+  const fd = document.getElementById("f-depo");
+  document.getElementById("depo-foto").onchange = async ev => {
+    const arq = ev.target.files[0]; if (!arq) return;
+    try { const r = await api("/api/admin/imagem", { method: "POST", raw: arq, headers: { "Content-Type": arq.type } }); fd.foto_url.value = r.url; toast("Foto enviada."); } catch (e) { toast(e.message); }
+  };
+  fd.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fd)); d.autoriza = !!d.autoriza;
+    await submitting(fd, () => api("/api/admin/depoimentos", { method: "POST", body: d }));
+    toast("Depoimento publicado."); fd.reset(); loaders.depos();
   };
 
   // ---- Auditoria ----
-  const acoes = { conta_fundador_criada: "Conta de fundador criada", lead_atualizado: "Lead atualizado", lead_excluido: "Lead excluído", documento_aberto: "Documento aberto", documento_status: "Status de documento", conteudo_editado: "Conteúdo do site editado", taxas_editadas: "Taxas editadas", imagem_enviada: "Imagem enviada", cartas_fonte: "Fonte de cartas alterada" };
+  const acoes = { conta_fundador_criada: "Conta de fundador criada", lead_atualizado: "Lead atualizado", lead_excluido: "Lead excluído", documento_aberto: "Documento aberto", documento_status: "Status de documento", conteudo_editado: "Conteúdo do site editado", taxas_editadas: "Taxas editadas", imagem_enviada: "Imagem enviada", cartas_config: "Configuração das cartas", cartas_atualizadas: "Cartas atualizadas manualmente", carta_propria_salva: "Carta própria salva", carta_propria_excluida: "Carta própria excluída", cartas_importadas: "Planilha de cartas importada", carta_marcada: "Carta marcada (destaque/oculta)", depoimento_criado: "Depoimento publicado", depoimento_atualizado: "Depoimento aprovado/recusado", depoimento_excluido: "Depoimento excluído", story_publicado: "Story publicado", story_alterado: "Story alterado", story_excluido: "Story excluído" };
   loaders.audit = async () => {
     const r = await api("/api/admin/auditoria");
     document.getElementById("atable").innerHTML = `<thead><tr><th>Data</th><th>Quem</th><th>Ação</th></tr></thead><tbody>` +

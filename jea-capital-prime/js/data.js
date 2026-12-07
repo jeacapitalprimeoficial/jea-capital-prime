@@ -13,8 +13,8 @@ JEA_ROOT.JEA_DEFAULTS = {
     slogan: "Investimentos • Estratégias • Patrimônio",
     bio: "Te mostramos como investir de maneira inteligente e estratégica. Compra de imóveis, automóveis e construção de patrimônio.",
     instagram: "https://www.instagram.com/jeacapitalprime",
-    whatsapp: "5500000000000",           // TODO: número oficial (DDI+DDD+número)
-    telefone: "(00) 00000-0000",         // TODO
+    whatsapp: "5514996568433",           // WhatsApp oficial (DDI+DDD+número)
+    telefone: "(14) 99656-8433",
     email: "contato@jeacapitalprime.com.br", // TODO
     endereco: "Endereço do escritório — editar no painel",
     cnpj: "00.000.000/0001-00",          // TODO
@@ -76,11 +76,8 @@ JEA_ROOT.JEA_DEFAULTS = {
   // Financiamento usado no comparativo (CET médio de mercado — ajustável no painel)
   financiamento: { imovel: { jurosAno: 0.125, entrada: 0.20 }, auto: { jurosAno: 0.24, entrada: 0.20 } },
 
-  depoimentos: [
-    { texto: "Saí do aluguel sem pagar juros de banco. A equipe me mostrou a estratégia de lance e fui contemplado em 8 meses.", autor: "Cliente J&A", detalhe: "Consórcio de imóvel — editar no painel" },
-    { texto: "Comprei uma carta contemplada e fechei o carro na mesma semana. Atendimento rápido e transparente.", autor: "Cliente J&A", detalhe: "Carta contemplada auto — editar no painel" },
-    { texto: "Uso consórcio para alavancar patrimônio: já são dois imóveis alugados pagando as próprias parcelas.", autor: "Cliente J&A", detalhe: "Investidor — editar no painel" }
-  ]
+  // Depoimentos: somente reais, enviados por clientes ou cadastrados no Painel do Fundador (tabela "depoimentos").
+  depoimentos: []
 };
 
 /* Amostra de cartas contempladas no mesmo formato da API do PlayContempladas

@@ -88,14 +88,17 @@
   })();
 
   /* ---------- Cartas contempladas ---------- */
-  let cartasCache = null;
-  const cartas = async () => {
-    if (!cartasCache) {
-      try { cartasCache = (await api("/api/cartas")).cotas; }
-      catch (e) { cartasCache = window.JEA_CARTAS_AMOSTRA || []; }
+  // Vitrine completa: { total, atualizadoEm, entradaBloqueada, cotas:[{ id, codigo, segmento, administradora, status, credito, entrada, parcela, prazo, ... }] }
+  let vitrineCache = null;
+  const vitrine = async (recarregar = false) => {
+    if (!vitrineCache || recarregar) {
+      const lead = LS.get("jea_lead_id", null);
+      try { vitrineCache = await api("/api/cartas" + (lead ? "?lead=" + encodeURIComponent(lead) : "")); }
+      catch (e) { vitrineCache = { total: 0, cotas: [], erro: e.message }; }
     }
-    return cartasCache;
+    return vitrineCache;
   };
+  const cartas = async () => (await vitrine()).cotas;
 
   /* ---------- Leads ---------- */
   const leads = {
@@ -158,6 +161,8 @@
       : `<span class="brand-mark">J&amp;A</span>`;
   };
 
+  // Número válido: DDI 55 + DDD + número (12 ou 13 dígitos), diferente do provisório 5500000000000
+  const whatsConfigurado = () => { const n = String((content().empresa || {}).whatsapp || "").replace(/\D/g, ""); return /^55[1-9]\d{9,10}$/.test(n); };
   const waLink = (msg = "Olá! Vim pelo site da J&A Capital Prime e quero falar com um consultor.") =>
     `https://wa.me/${content().empresa.whatsapp}?text=${encodeURIComponent(msg)}`;
 
@@ -219,27 +224,95 @@
   };
 
   /* ---------- Card de carta contemplada ---------- */
-  const cartaCard = c => {
-    const seg = c.segmento.startsWith("im") ? "imovel" : "auto";
-    const disp = c.status.startsWith("dispon");
-    return `<article class="carta">
+  const ehImovel = c => String(c.segmento || "").startsWith("im");
+  const disponivel = c => String(c.status || "").startsWith("dispon");
+  const entradaTxt = (c, curto) => c.entrada ? fmt.brl0(c.entrada) : (vitrineCache && vitrineCache.entradaBloqueada ? (curto ? "🔒 Ver" : "🔒 Ver entrada") : "Sob consulta");
+  const cartaCard = (c, opts = {}) => {
+    const imo = ehImovel(c), disp = disponivel(c);
+    return `<article class="carta${c.destaque ? " destaque" : ""}" data-id="${esc(c.id)}">
       <div class="carta-top">
-        <span class="tag">${icon(seg === "imovel" ? "house" : "car", 14)} ${seg === "imovel" ? "Imóvel" : "Veículo"}</span>
+        ${opts.selecao ? `<label class="carta-sel" title="Selecionar para somar"><input type="checkbox" data-sel="${esc(c.id)}"${opts.marcada ? " checked" : ""}><span></span></label>` : ""}
+        <span class="tag">${icon(imo ? "house" : "car", 14)} ${imo ? "Imóvel" : "Veículo"}</span>
         <span class="code">#${esc(c.codigo)}</span>
         <div class="credito">${fmt.brl0(c.credito)}</div>
         <div class="adm">${esc(c.administradora)} · <span class="status-pill ${disp ? "disp" : "res"}">${disp ? "Disponível" : "Reservada"}</span></div>
       </div>
       <dl class="carta-body">
-        <div><dt>Entrada</dt><dd>${fmt.brl0(c.entrada)}</dd></div>
+        <div><dt>Entrada</dt><dd>${c.entrada ? fmt.brl0(c.entrada) : `<button class="link-entrada" data-entrada="${esc(c.id)}">${entradaTxt(c)}</button>`}</dd></div>
         <div><dt>Parcelas</dt><dd>${c.prazo}× ${fmt.brl0(c.parcela)}</dd></div>
-        <div><dt>Entrada / crédito</dt><dd>${Math.round(c.entrada / c.credito * 100)}%</dd></div>
-        <div><dt>Uso</dt><dd>Imediato*</dd></div>
+        <div><dt>Entrada / crédito</dt><dd>${c.entrada ? Math.round(c.entrada / c.credito * 100) + "%" : "—"}</dd></div>
+        <div><dt>Vencimento</dt><dd>${c.vencimento ? new Date(c.vencimento + "T12:00").toLocaleDateString("pt-BR") : "—"}</dd></div>
       </dl>
       <div class="carta-foot">
-        <button class="btn btn-green btn-sm" data-quero="${esc(c.codigo)}" ${disp ? "" : "disabled"}>Quero esta carta</button>
+        <button class="btn btn-ghost btn-sm" data-detalhes="${esc(c.id)}">Detalhes</button>
+        <button class="btn btn-green btn-sm" data-negociar="${esc(c.id)}" ${disp ? "" : "disabled"}>${icon("whats", 16)} Negociar</button>
       </div>
     </article>`;
   };
+
+  /* ---------- Negociação de cartas pelo WhatsApp ---------- */
+  const msgCarta = c => [
+    `• Código ${c.codigo} — ${ehImovel(c) ? "Imóvel" : "Veículo"} · ${c.administradora}`,
+    `  Crédito: ${fmt.brl(c.credito)}`,
+    `  Entrada: ${c.entrada ? fmt.brl(c.entrada) : "a consultar"}`,
+    `  Parcelas: ${c.prazo}x de ${fmt.brl(c.parcela)}`
+  ].join("\n");
+  function avisoWhats(titulo, texto, url) {
+    let m = document.getElementById("wa-modal");
+    if (!m) { m = document.createElement("div"); m.id = "wa-modal"; m.className = "modal"; document.body.appendChild(m); }
+    m.innerHTML = `<div class="modal-box center"><button class="modal-close" aria-label="Fechar">×</button><h3 style="color:var(--green-800)">${titulo}</h3><p class="muted">${texto}</p>${url ? `<a class="btn btn-gold btn-block" target="_blank" rel="noopener" href="${url}">${icon("whats", 18)} Abrir WhatsApp</a>` : `<button class="btn btn-gold btn-block" type="button">Entendi</button>`}</div>`;
+    m.classList.add("open");
+    const fechar = () => m.classList.remove("open");
+    m.querySelector(".modal-close").onclick = fechar;
+    m.querySelector(".btn").onclick = fechar;
+  }
+  // No celular o link wa.me abre o aplicativo; no computador, o WhatsApp Desktop (se instalado) ou o WhatsApp Web.
+  function abrirWhats(url) {
+    if (!whatsConfigurado()) {
+      // número da empresa ainda não cadastrado no painel: não manda o cliente para um número inexistente
+      return avisoWhats("Recebemos seu contato!", "Um consultor da J&A Capital Prime vai falar com você pelo WhatsApp informado em instantes.");
+    }
+    const w = window.open(url, "_blank"); // sem "noopener" aqui: com ele o navegador sempre devolve null
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    // navegador bloqueou a nova aba: mostra um botão para o cliente abrir
+    avisoWhats("Tudo pronto!", "Clique abaixo para continuar a conversa com um consultor no WhatsApp.", url);
+  }
+  // lista: uma carta ou várias (junção)
+  async function negociar(lista) {
+    lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
+    if (!lista.length) return;
+    const juncao = lista.length > 1;
+    const total = k => lista.reduce((s, c) => s + (c[k] || 0), 0);
+    const texto = juncao
+      ? [`Olá! Vi no site da J&A Capital Prime e tenho interesse nesta junção de ${lista.length} cartas contempladas:`, "",
+         lista.map(msgCarta).join("\n\n"), "",
+         `Total de crédito: ${fmt.brl(total("credito"))}`,
+         `Total das parcelas: ${fmt.brl(total("parcela"))}/mês`].join("\n")
+      : [`Olá! Vi no site da J&A Capital Prime e tenho interesse nesta carta contemplada:`, "", msgCarta(lista[0])].join("\n");
+    const url = waLink(texto);
+    const detalhe = juncao ? { juncao_ids: lista.map(c => c.id) } : { carta_id: lista[0].id };
+    const origem = juncao ? "Junção de cartas" : "Carta contemplada";
+    const me = LS.get("jea_me", null);
+    if (me && (me.telefone || me.email)) {
+      leads.add({ ...me, optin: true, origem, detalhe }).catch(() => {});
+      return abrirWhats(url);
+    }
+    leadModal({
+      titulo: juncao ? `Negociar junção de ${lista.length} cartas` : `Negociar carta #${lista[0].codigo}`,
+      texto: juncao ? `Crédito somado de ${fmt.brl0(total("credito"))}. Um consultor confirma a disponibilidade e as condições com você.` : `${lista[0].administradora} · crédito de ${fmt.brl0(lista[0].credito)}. Um consultor confirma a disponibilidade com você.`,
+      origem, detalhe, botao: "Continuar no WhatsApp",
+      onDone: () => abrirWhats(url)
+    });
+  }
+  // Cadastro rápido para liberar as entradas (quando o fundador ativa essa opção)
+  function liberarEntradas(onDone) {
+    leadModal({
+      titulo: "Veja o valor de entrada de todas as cartas",
+      texto: "Cadastre-se gratuitamente para ver as entradas e receber as melhores oportunidades da semana.",
+      origem: "Cadastro para ver entradas", botao: "Liberar valores",
+      onDone: async () => { await vitrine(true); onDone && onDone(); }
+    });
+  }
 
   /* ---------- Modal de captação ---------- */
   const leadModal = ({ titulo, texto, origem, detalhe, botao = "Quero ser atendido", onDone }) => {
@@ -302,5 +375,5 @@
     setTimeout(show, 45000);
   };
 
-  window.JEA = { LS, api, auth, ready, content, cartas, fmt, esc, leads, simular, toast, icon, waLink, renderChrome, cartaCard, leadModal, exitIntent, phoneMask, moneyMask, parseMoney, submitting };
+  window.JEA = { LS, api, auth, ready, content, cartas, vitrine, negociar, abrirWhats, whatsConfigurado, liberarEntradas, entradaTxt, ehImovel, disponivel, fmt, esc, leads, simular, toast, icon, waLink, renderChrome, cartaCard, leadModal, exitIntent, phoneMask, moneyMask, parseMoney, submitting };
 })();

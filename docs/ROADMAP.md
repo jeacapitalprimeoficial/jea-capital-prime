@@ -1,0 +1,78 @@
+# Roadmap — J&A Capital Prime
+
+> Última revisão: 07/12/2026 · Atualize a cada entrega, decisão ou pendência nova (sempre com data).
+
+## Norte do projeto (não perder de vista)
+
+1. **Captar e converter leads.** Toda tela útil termina em contato (WhatsApp, simulação, cadastro) e todo contato vai para o Painel do Fundador com a origem.
+2. **Cartas contempladas são o carro-chefe.** Vitrine sempre atualizada, fácil de filtrar e negociar.
+3. **O dono administra sozinho.** Textos, imagens, taxas, cartas e depoimentos são editados no painel, sem programador.
+4. **Projeto transferível.** Desenvolvido 100% local; na entrega vai para as contas do dono (GitHub + Supabase) sem reescrever nada.
+5. **Honestidade e LGPD.** Nada de depoimento, resultado ou dado inventado; simulações marcadas como estimativa; dados pessoais protegidos.
+
+## Concluído
+
+| Data | Entrega |
+|---|---|
+| 01/12/2026 | Fase 1 — layout completo: home, simulador, vitrine, investimentos, área do cliente, painel (identidade visual tirada do Instagram @jeacapitalprime) |
+| 01/12/2026 | Fase 2 — banco de dados e API: leads com histórico, simulações recalculadas no servidor, contas, documentos, indicações, painel com relatório e CSV, auditoria |
+| 01/12/2026 | Fase 3 — portabilidade: núcleo único Node/Deno, Supabase (Edge Function + PostgreSQL + Storage), publicação automática GitHub Pages; testado com Deno 2.1.4 + PostgreSQL 17 |
+| 01/12/2026 | Guia em PDF para o dono criar as contas (pasta `guia-dono/`, fora do Git) |
+| 07/12/2026 | Fase 4 — vitrine de cartas: PlayContempladas + Fraga e Bitello + cartas próprias, sem repetidas, filtros completos, tabela/cards, detalhes com custo total, soma (junção), compartilhar, PDF, entrada só com cadastro (opcional) |
+| 07/12/2026 | Painel: fontes de cartas, destaque/ocultar, cadastro e planilha de cartas próprias; depoimentos reais com aprovação |
+| 07/12/2026 | WhatsApp: proteção quando o número da empresa não está configurado + alerta no painel; correção da janela "Tudo pronto" que aparecia sempre |
+| 07/12/2026 | Documentação técnica (`docs/`) e este roadmap |
+| 07/12/2026 | Acréscimo fixo na entrada das cartas de parceiros (R$ 5.000 imóvel / R$ 2.000 veículo), editável no painel; painel e leads mostram entrada do parceiro e do site |
+| 07/12/2026 | WhatsApp oficial cadastrado: +55 14 99656-8433 |
+| 07/12/2026 | Stories como no Instagram: publicação pelo painel (foto, legenda, botão, 24 h/2 d/7 d ou destaque fixo), anel dourado/NOVO para não vistos e cinza para vistos, contagem de visualizações |
+| 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
+
+## Em andamento / aguardando decisão
+
+| Item | Situação | Depende de |
+|---|---|---|
+| Tabelas oficiais de Rodobens, HS e Serello | Simulador usa taxas **provisórias** | Tabelas (usuário está providenciando) |
+
+## Próximos passos (em ordem sugerida)
+
+1. **Dados reais da empresa** no painel: e-mail, endereço, CNPJ, logo oficial (WhatsApp já cadastrado).
+2. Avaliar aviso na vitrine de que "os valores de entrada incluem a intermediação da J&A" (transparência ao consumidor).
+3. **Tabelas oficiais** das administradoras → ajustar `calc.js` se a fórmula delas for diferente.
+4. **Página de Política de Privacidade e Termos de Uso** (os formulários já citam a política, mas a página ainda não existe) — exigência da LGPD.
+5. **Aviso de novo lead** para o dono (e-mail e/ou WhatsApp) — hoje ele precisa abrir o painel.
+6. **Suíte de testes versionada** (`npm test`) com os roteiros usados até aqui (API local e Deno/PostgreSQL).
+7. **Desempenho da vitrine:** hoje envia ~2.000 cartas de uma vez (~550 KB); avaliar compressão/paginação no servidor.
+8. **SEO:** sitemap, metadados por página, dados estruturados; página individual por carta (link compartilhável indexável).
+9. Stories em vídeo (hoje só foto) e agendamento de publicação.
+10. **Métricas de marketing:** Pixel da Meta (Instagram) e Google Analytics/Tag Manager, com aviso de cookies.
+11. **Publicação e entrega ao dono** (ver `PUBLICACAO.md`): novos convites ou criar nas contas do desenvolvedor e transferir; domínio no Registro.br.
+12. Backup automático do banco local enquanto o site não estiver no ar.
+
+## Decisões registradas
+
+| Data | Decisão |
+|---|---|
+| 01/12/2026 | Comunicação sempre em português do Brasil |
+| 01/12/2026 | Publicação: GitHub Pages + Supabase (Netlify descartado) |
+| 07/12/2026 | Desenvolver tudo local e publicar/entregar ao dono só no final (convites tinham expirado) |
+| 07/12/2026 | A J&A é parceira/revendedora de PlayContempladas e Fraga e Bitello; uso e importação das cartas autorizados |
+| 07/12/2026 | Depoimentos: somente reais (não copiar de outros sites); seção oculta enquanto não houver aprovados |
+| 07/12/2026 | Cartas repetidas entre parceiros aparecem uma vez (versão com entrada) |
+| 07/12/2026 | Intermediação: valor fixo somado à **entrada** das cartas de parceiros — R$ 5.000 imóvel, R$ 2.000 veículo, editável no painel; recalculado a cada atualização sobre o valor do parceiro; cartas próprias sem acréscimo; crédito/parcelas nunca alterados (substitui o pedido inicial de 3%) |
+
+## Decisões pendentes
+
+Nenhuma no momento.
+
+## Pendências do dono / externas
+
+- Novos convites no GitHub (colaborador) e no Supabase (Developer) quando for publicar.
+- Logo, CNPJ, endereço, e-mail oficial.
+- Tabelas das administradoras.
+- Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
+
+## Riscos conhecidos
+
+- **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
+- **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
+- **Taxas provisórias** no simulador até chegarem as tabelas oficiais.

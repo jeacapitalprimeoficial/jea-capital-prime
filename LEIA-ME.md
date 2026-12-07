@@ -10,6 +10,14 @@ Requisito: **Node.js 22.13 ou mais novo** (já instalado nesta máquina). Não p
 O banco local fica em `server/data/jea.db` (SQLite) e os arquivos enviados em `server/data/storage/`.
 **Faça backup da pasta `server/data`** enquanto o site estiver só no computador.
 
+## Cartas contempladas
+- **Fontes:** PlayContempladas (API) e Fraga e Bitello (página de contemplados), atualizadas a cada 30 min, mais as **cartas próprias** cadastradas no painel (uma a uma ou por planilha Excel/CSV).
+- Cartas repetidas entre parceiros aparecem **uma vez** (fica a versão com entrada informada).
+- No painel: ligar/desligar fontes, atualizar agora, marcar **destaque** (aparece primeiro e na home), **ocultar** cartas e exigir cadastro para ver a entrada.
+
+## Documentação técnica
+Funções, rotas, banco, integrações e roadmap: **`docs/README.md`**. Instruções para quem for continuar o projeto: **`CLAUDE.md`**.
+
 ## Publicação
 GitHub Pages (site) + Supabase (API, banco e arquivos), nas contas do dono → veja **`PUBLICACAO.md`**.
 
@@ -20,7 +28,7 @@ GitHub Pages (site) + Supabase (API, banco e arquivos), nas contas do dono → v
 | `jea-capital-prime/js/config.js` | Endereço da API (preenchido automaticamente na publicação) |
 | `jea-capital-prime/js/data.js` | Conteúdo **padrão**, usado só para preencher o banco na primeira vez |
 | `jea-capital-prime/js/calc.js` | Fórmula da simulação (usada pelo site e pela API) |
-| `supabase/functions/_shared/` | Núcleo da API: rotas e regras (`app.js`), banco (`db.js`), arquivos (`storage.js`) |
+| `supabase/functions/_shared/` | Núcleo da API: rotas e regras (`app.js`), cartas e parceiros (`cartas.js`), banco (`db.js`), arquivos (`storage.js`) |
 | `supabase/functions/api/` | Edge Function do Supabase que expõe a API |
 | `supabase/schema.sql` | Esquema do banco (PostgreSQL) |
 | `server/server.js` | Servidor local: site + mesma API, com SQLite |
@@ -40,8 +48,9 @@ GitHub Pages (site) + Supabase (API, banco e arquivos), nas contas do dono → v
 | `documentos` | Documentos enviados na Área do Cliente (arquivo no storage privado) |
 | `indicacoes` | Indicações feitas pelos clientes |
 | `parceiras` / `parceira_taxas` | Rodobens, HS, Serello e suas taxas (editáveis no painel) |
-| `configuracoes` | Textos, imagens, contatos, KPIs, depoimentos, fonte das cartas |
-| `cartas` | Cartas contempladas (amostra ou cache do PlayContempladas) |
+| `configuracoes` | Textos, imagens, contatos, KPIs, fontes de cartas ativas, opção de entrada só com cadastro |
+| `cartas` | Cartas contempladas de todas as fontes (PlayContempladas, Fraga e Bitello, cartas próprias da J&A), com destaque/oculta |
+| `depoimentos` | Depoimentos reais: enviados pelo cliente (pendentes até aprovação) ou cadastrados no painel |
 | `eventos` | Visitas por página (para a taxa de conversão) |
 | `auditoria` | Registro de tudo que o fundador faz no painel |
 

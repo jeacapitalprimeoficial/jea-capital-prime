@@ -9,10 +9,10 @@ import { Buffer } from "node:buffer";
 import { env, emSupabase } from "./env.js";
 import { connect } from "./db.js";
 import * as storage from "./storage.js";
+import { criarCartas } from "./cartas.js";
 import "./data.js";
 import "./calc.js";
 
-const PLAY_API = env("PLAYCONTEMPLADAS_API") || "https://api.playcontempladas.com.br/v1/playcontempladas.com.br/contempladas/list";
 const SERVERLESS = emSupabase;
 const LIMITE_DOC_MB = () => Number(env("MAX_DOC_MB")) || 10;
 
@@ -111,14 +111,13 @@ async function seed() {
         await db.run("INSERT INTO parceira_taxas (parceira_id, segmento, adm, fundo, seguro, prazos, credito_min, credito_max) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (parceira_id, segmento) DO NOTHING", [pa.id, seg, t.adm, t.fundo, t.seguro, t.prazos, t.min, t.max]);
     }
   }
-  for (const chave of ["empresa", "home", "depoimentos", "financiamento"]) {
+  for (const chave of ["empresa", "home", "financiamento"]) {
     const c = await db.get("SELECT chave FROM configuracoes WHERE chave = ?", [chave]);
     if (!c) await db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES (?,?,?) ON CONFLICT (chave) DO NOTHING", [chave, DEFAULTS[chave], now()]);
   }
-  if (!(await db.get("SELECT chave FROM configuracoes WHERE chave = 'cartas_fonte'")))
-    await db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES (?,?,?) ON CONFLICT (chave) DO NOTHING", ["cartas_fonte", { fonte: "amostra" }, now()]);
-  const c = await db.get("SELECT COUNT(*) AS n FROM cartas WHERE fonte = 'amostra'");
-  if (!Number(c.n)) await upsertCartas(CARTAS_AMOSTRA, "amostra");
+  // depoimentos agora ficam na tabela "depoimentos" (só reais, aprovados pelo fundador)
+  await db.run("DELETE FROM configuracoes WHERE chave IN ('depoimentos', 'cartas_fonte')");
+  await cartas.semearAmostra();
 }
 
 /* ---------- Conteúdo do site ---------- */
@@ -127,72 +126,35 @@ async function setConfig(chave, valor) {
   await db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES (?,?,?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, atualizado_em = excluded.atualizado_em", [chave, valor, now()]);
 }
 async function getConteudo() {
-  const [empresa, home, depoimentos, financiamento] = await Promise.all(["empresa", "home", "depoimentos", "financiamento"].map(getConfig));
+  const [empresa, home, financiamento, vitrine] = await Promise.all(["empresa", "home", "financiamento", "vitrine"].map(getConfig));
+  const depoimentos = await depoimentosAprovados();
   const ps = await db.all("SELECT * FROM parceiras ORDER BY ordem");
   const tx = await db.all("SELECT * FROM parceira_taxas");
   const parceiras = ps.map(p => ({
     id: p.id, nome: p.nome, curto: p.curto, segmentos: p.segmentos, destaque: p.destaque, tabelaOficial: !!p.tabela_oficial,
     taxas: Object.fromEntries(tx.filter(t => t.parceira_id === p.id).map(t => [t.segmento, { adm: t.adm, fundo: t.fundo, seguro: t.seguro, prazos: t.prazos, min: t.credito_min, max: t.credito_max }]))
   }));
-  return { empresa, home, depoimentos, financiamento, parceiras, limites: { documentoMB: LIMITE_DOC_MB() } };
+  return { empresa, home, depoimentos, financiamento, parceiras, vitrine: { entradaSoComCadastro: !!(vitrine && vitrine.entradaSoComCadastro) }, limites: { documentoMB: LIMITE_DOC_MB() } };
 }
 
-/* ---------- Cartas contempladas ---------- */
-// Grava várias cartas por comando (rápido também no Supabase, onde cada ida ao banco custa rede)
-async function upsertCartas(lista, fonte, quando = now()) {
-  const unicas = [...new Map(lista.map(x => [String(x.codigo), x])).values()];
-  for (let i = 0; i < unicas.length; i += 200) {
-    const lote = unicas.slice(i, i + 200);
-    await db.run(`INSERT INTO cartas (codigo, segmento, administradora, status, credito, entrada, parcela, prazo, fonte, atualizado_em) VALUES ${lote.map(() => "(?,?,?,?,?,?,?,?,?,?)").join(",")}
-      ON CONFLICT (codigo, fonte) DO UPDATE SET segmento = excluded.segmento, administradora = excluded.administradora, status = excluded.status, credito = excluded.credito,
-      entrada = excluded.entrada, parcela = excluded.parcela, prazo = excluded.prazo, atualizado_em = excluded.atualizado_em`,
-      lote.flatMap(x => [String(x.codigo), x.segmento, x.administradora, x.status, Number(x.credito), Number(x.entrada) || 0, Number(x.parcela) || 0, Number(x.prazo) || 0, fonte, quando]));
-  }
-}
-let atualizando = null;
-async function atualizarPlayContempladas() {
-  if (atualizando) return atualizando;
-  atualizando = (async () => {
-    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 20000);
-    try {
-      const r = await fetch(PLAY_API, { headers: { Accept: "application/json" }, signal: ctrl.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      const cotas = (j.cotas || []).filter(c => c.codigo && c.credito && c.segmento && c.administradora);
-      if (!cotas.length) throw new Error("lista vazia");
-      const inicio = now();
-      await upsertCartas(cotas, "playcontempladas", inicio);
-      // remove só o que saiu da lista (o site nunca fica sem cartas durante a atualização)
-      await db.run("DELETE FROM cartas WHERE fonte = 'playcontempladas' AND atualizado_em < ?", [inicio]);
-      return new Set(cotas.map(c => String(c.codigo))).size;
-    } finally { clearTimeout(to); atualizando = null; }
-  })();
-  return atualizando;
-}
-async function listarCartas() {
-  const { fonte } = (await getConfig("cartas_fonte")) || { fonte: "amostra" };
-  if (fonte === "playcontempladas") {
-    const ult = await db.get("SELECT MAX(atualizado_em) AS t, COUNT(*) AS n FROM cartas WHERE fonte = 'playcontempladas'");
-    const velho = !ult.t || Date.now() - new Date(ult.t) > 30 * 60e3;
-    if (!Number(ult.n)) { try { await atualizarPlayContempladas(); } catch (e) { console.warn("PlayContempladas indisponível:", e.message); } }
-    else if (velho) {
-      const tarefa = atualizarPlayContempladas().catch(e => console.warn("PlayContempladas:", e.message));
-      // no Supabase, mantém a atualização viva depois de responder ao visitante
-      if (globalThis.EdgeRuntime && typeof globalThis.EdgeRuntime.waitUntil === "function") globalThis.EdgeRuntime.waitUntil(tarefa);
-    }
-    const l = await db.all("SELECT codigo, segmento, administradora, status, credito, entrada, parcela, prazo, atualizado_em FROM cartas WHERE fonte = 'playcontempladas' ORDER BY credito DESC");
-    if (l.length) return { fonte, cotas: l };
-  }
-  return { fonte: "amostra", cotas: await db.all("SELECT codigo, segmento, administradora, status, credito, entrada, parcela, prazo, atualizado_em FROM cartas WHERE fonte = 'amostra' ORDER BY credito DESC") };
+/* ---------- Cartas contempladas (ver cartas.js) ---------- */
+const cartas = criarCartas({ db: () => db, getConfig: (k) => getConfig(k), setConfig: (k, v) => setConfig(k, v), now, CARTAS_AMOSTRA });
+
+/* ---------- Depoimentos (somente reais) ---------- */
+async function depoimentosAprovados() {
+  return (await db.all("SELECT id, nome, texto, detalhe, nota, foto_url, criado_em FROM depoimentos WHERE status = 'aprovado' ORDER BY criado_em DESC LIMIT 12"));
 }
 
 /* ---------- Leads ---------- */
-async function registrarLead(d, usuario) {
+async function registrarLead(dados, usuario) {
+  let d = dados;
   const nome = str(d.nome, 120), email = str(d.email, 160) && String(d.email).trim().toLowerCase(), telefone = str(d.telefone, 30);
   if (!nome) fail(400, "Informe o nome.");
   if (!email && !normTel(telefone)) fail(400, "Informe telefone ou e-mail.");
   if (email && !emailOk(email)) fail(400, "E-mail inválido.");
-  const origem = str(d.origem, 80) || "Site", pagina = str(d.pagina, 80), detalhe = d.detalhe && typeof d.detalhe === "object" ? d.detalhe : null;
+  const origem = str(d.origem, 80) || "Site", pagina = str(d.pagina, 80);
+  const detalhe = d.detalhe && typeof d.detalhe === "object" ? await cartas.enriquecerDetalhe({ ...d.detalhe }) : null;
+  if (detalhe && detalhe.credito && !d.credito) d = { ...d, credito: detalhe.credito, administradora: d.administradora || detalhe.administradora };
   const utm = d.utm && typeof d.utm === "object" ? { source: str(d.utm.source, 60), medium: str(d.utm.medium, 60), campaign: str(d.utm.campaign, 100) } : null;
   const tel = normTel(telefone) || null;
   const t = now();
@@ -244,7 +206,12 @@ const route = (method, pattern, handler, opts = {}) => routes.push({ method, re:
 // Público
 route("GET", "/api/saude", async () => ({ ok: true, banco: db.dialect, storage: storage.usaSupabase() ? "supabase" : "local" }));
 route("GET", "/api/conteudo", async () => getConteudo());
-route("GET", "/api/cartas", async () => listarCartas());
+route("GET", "/api/cartas", async ({ query }) => {
+  const lead = query.get("lead");
+  const leadValido = !!(lead && /^[0-9a-f-]{36}$/i.test(lead) && await db.get("SELECT id FROM leads WHERE id = ?", [lead]));
+  return cartas.listarPublico({ leadValido });
+});
+route("GET", "/api/depoimentos", async () => ({ depoimentos: await depoimentosAprovados() }));
 route("POST", "/api/eventos", async ({ req, body }) => {
   if (limitado(req, "evento", 60)) return { ok: true };
   await db.run("INSERT INTO eventos (id, tipo, pagina, utm, criado_em) VALUES (?,?,?,?,?)", [uid(), str(body.tipo, 30) || "pageview", str(body.pagina, 80), body.utm && typeof body.utm === "object" ? body.utm : null, now()]);
@@ -390,7 +357,10 @@ route("GET", "/api/admin/leads", async ({ query }) => ({ leads: await listarLead
 route("GET", "/api/admin/leads.csv", async ({ query }) => {
   const L = await listarLeads(Object.fromEntries(query));
   const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const interesse = l => { const d = l.detalhe || {}; return d.carta ? `Carta #${d.carta} ${d.credito || ""}` : d.credito ? `${d.administradora || ""} ${d.credito} ${d.prazo ? d.prazo + "m" : ""}` : d.indicadoPor ? `Indicado por ${d.indicadoPor}` : ""; };
+  const ent = x => x.entrada ? ` entrada site ${x.entrada}${x.entrada_parceiro && x.entrada_parceiro !== x.entrada ? ` (parceiro ${x.entrada_parceiro})` : ""}` : " entrada sob consulta";
+  const interesse = l => { const d = l.detalhe || {}; return d.carta ? `Carta #${d.carta} (${d.fonte || "?"}) crédito ${d.credito || ""}${ent(d)}`
+    : Array.isArray(d.juncao) ? `Junção: ${d.juncao.map(x => `#${x.codigo} (${x.fonte}) crédito ${x.credito}${ent(x)}`).join(" | ")}`
+    : d.credito ?`${d.administradora || ""} ${d.credito} ${d.prazo ? d.prazo + "m" : ""}` : d.indicadoPor ? `Indicado por ${d.indicadoPor}` : ""; };
   const linhas = [["Criado em", "Atualizado em", "Nome", "Telefone", "E-mail", "Cidade", "Objetivo", "Última origem", "Interesse", "Administradora", "Crédito", "Status", "Aceita WhatsApp", "UTM source", "UTM campaign", "Interações", "Simulações", "Observações"]]
     .concat(L.map(l => [new Date(l.criado_em).toLocaleString("pt-BR"), new Date(l.atualizado_em).toLocaleString("pt-BR"), l.nome, l.telefone, l.email, l.cidade, l.objetivo, l.origem, interesse(l), l.administradora, l.credito, l.status, l.optin ? "sim" : "não", l.utm && l.utm.source, l.utm && l.utm.campaign, l.interacoes, l.simulacoes, l.observacoes]));
   return { __file: Buffer.from("﻿" + linhas.map(r => r.map(esc).join(";")).join("\r\n"), "utf8"), mime: "text/csv; charset=utf-8", nome: `leads-jea-${new Date().toISOString().slice(0, 10)}.csv`, download: true };
@@ -434,7 +404,7 @@ route("PATCH", "/api/admin/documentos/:id", async ({ params, body, user }) => {
 }, { auth: "fundador", json: true });
 
 route("PUT", "/api/admin/conteudo", async ({ body, user }) => {
-  for (const chave of ["empresa", "home", "depoimentos"]) if (body[chave] && typeof body[chave] === "object") await setConfig(chave, body[chave]);
+  for (const chave of ["empresa", "home"]) if (body[chave] && typeof body[chave] === "object") await setConfig(chave, body[chave]);
   await auditar(user, "conteudo_editado", { chaves: Object.keys(body) });
   return { ok: true, conteudo: await getConteudo() };
 }, { auth: "fundador", json: true });
@@ -461,20 +431,147 @@ route("POST", "/api/admin/imagem", async ({ req, user }) => {
   await auditar(user, "imagem_enviada", { key });
   return { ok: true, url: storage.publicUrl(key) };
 }, { auth: "fundador" });
-route("GET", "/api/admin/cartas-fonte", async () => {
-  const f = (await getConfig("cartas_fonte")) || { fonte: "amostra" };
-  const n = await db.all("SELECT fonte, COUNT(*) AS n, MAX(atualizado_em) AS t FROM cartas GROUP BY fonte");
-  return { ...f, contagem: n.map(x => ({ ...x, n: Number(x.n) })) };
-}, { auth: "fundador" });
-route("PUT", "/api/admin/cartas-fonte", async ({ body, user }) => {
-  if (!["amostra", "playcontempladas"].includes(body.fonte)) fail(400, "Fonte inválida.");
-  await setConfig("cartas_fonte", { fonte: body.fonte });
-  await auditar(user, "cartas_fonte", body);
-  let importadas = null, erro = null;
-  if (body.fonte === "playcontempladas") { try { importadas = await atualizarPlayContempladas(); } catch (e) { erro = e.message; } }
-  return { ok: true, importadas, erro };
+route("GET", "/api/admin/cartas/fontes", async () => ({ fontes: await cartas.resumoFontes(), vitrine: (await getConfig("vitrine")) || { entradaSoComCadastro: false }, comissao: await cartas.configComissao() }), { auth: "fundador" });
+route("PUT", "/api/admin/cartas/fontes", async ({ body, user }) => {
+  const atual = await cartas.configFontes();
+  for (const k of Object.keys(cartas.FONTES)) if (body.fontes && typeof body.fontes[k] === "boolean") atual[k] = body.fontes[k];
+  await setConfig("cartas_fontes", atual);
+  if (body.vitrine && typeof body.vitrine === "object") await setConfig("vitrine", { entradaSoComCadastro: !!body.vitrine.entradaSoComCadastro });
+  if (body.comissao && typeof body.comissao === "object") {
+    const v = k => { const n = Number(body.comissao[k]); if (!Number.isFinite(n) || n < 0 || n > 1e6) fail(400, "Valor de acréscimo inválido."); return Math.round(n * 100) / 100; };
+    await setConfig("comissao", { imovel: v("imovel"), veiculo: v("veiculo") });
+  }
+  await auditar(user, "cartas_config", body);
+  return { ok: true, fontes: await cartas.resumoFontes() };
 }, { auth: "fundador", json: true });
+route("POST", "/api/admin/cartas/atualizar", async ({ body, user }) => {
+  const fonte = body.fonte;
+  if (!["playcontempladas", "fraga"].includes(fonte)) fail(400, "Fonte inválida.");
+  try { const n = await cartas.atualizarFonte(fonte); await auditar(user, "cartas_atualizadas", { fonte, n }); return { ok: true, importadas: n }; }
+  catch (e) { fail(502, `Não foi possível ler ${cartas.FONTES[fonte].nome}: ${e.message}`); }
+}, { auth: "fundador", json: true });
+route("GET", "/api/admin/cartas", async ({ query }) => cartas.listarAdmin(Object.fromEntries(query)), { auth: "fundador" });
+route("POST", "/api/admin/cartas", async ({ body, user }) => {
+  const r = await cartas.salvarPropria(body);
+  if (r.erro) fail(400, r.erro);
+  await auditar(user, "carta_propria_salva", { id: r.id });
+  return r;
+}, { auth: "fundador", json: true });
+route("POST", "/api/admin/cartas/importar", async ({ body, user }) => {
+  if (!Array.isArray(body.linhas) || !body.linhas.length) fail(400, "A planilha está vazia.");
+  const r = await cartas.importarPlanilha(body.linhas, !!body.substituir);
+  await auditar(user, "cartas_importadas", { importadas: r.importadas, problemas: r.totalProblemas, substituir: !!body.substituir });
+  return r;
+}, { auth: "fundador", json: true });
+route("PATCH", "/api/admin/cartas/:id", async ({ params, body, user }) => {
+  const k = cartas.deId(params.id);
+  if (!k) fail(404, "Carta não encontrada.");
+  const sets = [], p = [];
+  if (typeof body.destaque === "boolean") { sets.push("destaque = ?"); p.push(body.destaque); }
+  if (typeof body.oculta === "boolean") { sets.push("oculta = ?"); p.push(body.oculta); }
+  if (!sets.length) fail(400, "Nada para alterar.");
+  await db.run(`UPDATE cartas SET ${sets.join(", ")} WHERE fonte = ? AND codigo = ?`, [...p, k.fonte, k.codigo]);
+  await auditar(user, "carta_marcada", { id: params.id, ...body });
+  return { ok: true };
+}, { auth: "fundador", json: true });
+route("DELETE", "/api/admin/cartas/:id", async ({ params, user }) => {
+  const k = cartas.deId(params.id);
+  if (!k || k.fonte !== "propria") fail(400, "Só é possível excluir cartas próprias da J&A. Cartas de parceiros podem ser ocultadas.");
+  await db.run("DELETE FROM cartas WHERE fonte = 'propria' AND codigo = ?", [k.codigo]);
+  await auditar(user, "carta_propria_excluida", { id: params.id });
+  return { ok: true };
+}, { auth: "fundador" });
+
 route("GET", "/api/admin/auditoria", async () => ({ registros: await db.all("SELECT a.acao, a.dados, a.criado_em, u.nome FROM auditoria a LEFT JOIN usuarios u ON u.id = a.usuario_id ORDER BY a.criado_em DESC LIMIT 200") }), { auth: "fundador" });
+
+// Stories (como no Instagram): o fundador publica fotos; somem após a duração escolhida, a não ser que fiquem fixas em um destaque
+const ACOES_STORY = ["", "whatsapp", "carta", "simulador", "link"];
+const camposStory = s => ({ id: s.id, imagem_url: s.imagem_url, legenda: s.legenda, grupo: s.grupo, acao_tipo: s.acao_tipo, acao_valor: s.acao_valor, fixo: !!s.fixo, expira_em: s.expira_em, criado_em: s.criado_em });
+function validarStory(b, parcial) {
+  const out = {};
+  if (!parcial || b.imagem_url !== undefined) { out.imagem_url = str(b.imagem_url, 500); if (!out.imagem_url) fail(400, "Envie uma foto para o story."); }
+  if (b.legenda !== undefined) out.legenda = str(b.legenda, 300);
+  if (!parcial || b.fixo !== undefined) out.fixo = !!b.fixo;
+  if (b.grupo !== undefined || !parcial) out.grupo = out.fixo ? (str(b.grupo, 24) || "Destaques") : "Novidades";
+  if (b.acao_tipo !== undefined) { if (!ACOES_STORY.includes(b.acao_tipo || "")) fail(400, "Botão do story inválido."); out.acao_tipo = b.acao_tipo || null; }
+  if (b.acao_valor !== undefined) out.acao_valor = str(b.acao_valor, 500);
+  if (out.acao_tipo === "link" && out.acao_valor && !out.acao_valor.toLowerCase().startsWith("https://")) fail(400, "O link do botão precisa começar com https://");
+  if (!parcial || b.horas !== undefined) {
+    const h = Math.min(24 * 30, Math.max(1, Math.round(Number(b.horas) || 24)));
+    out.expira_em = out.fixo ? null : new Date(Date.now() + h * 3600e3).toISOString();
+  }
+  return out;
+}
+route("GET", "/api/stories", async () => {
+  const l = await db.all("SELECT * FROM stories WHERE fixo = ? OR expira_em > ? ORDER BY criado_em ASC", [true, now()]);
+  return { stories: l.map(camposStory) };
+});
+route("POST", "/api/stories/:id/visto", async ({ req, params }) => {
+  if (!limitado(req, "story-visto", 120)) await db.run("UPDATE stories SET visualizacoes = visualizacoes + 1 WHERE id = ?", [params.id]);
+  return { ok: true };
+});
+route("GET", "/api/admin/stories", async () => {
+  const l = await db.all("SELECT * FROM stories ORDER BY criado_em DESC LIMIT 200");
+  const agora = now();
+  return { stories: l.map(s => ({ ...camposStory(s), visualizacoes: Number(s.visualizacoes || 0), ativo: !!s.fixo || (s.expira_em && s.expira_em > agora) })) };
+}, { auth: "fundador" });
+route("POST", "/api/admin/stories", async ({ body, user }) => {
+  const s = { id: uid(), ...validarStory(body, false), criado_em: now() };
+  await db.run("INSERT INTO stories (id, imagem_url, legenda, grupo, acao_tipo, acao_valor, fixo, expira_em, visualizacoes, criado_em) VALUES (?,?,?,?,?,?,?,?,0,?)",
+    [s.id, s.imagem_url, s.legenda || null, s.grupo, s.acao_tipo || null, s.acao_valor || null, s.fixo, s.expira_em, s.criado_em]);
+  await auditar(user, "story_publicado", { id: s.id, fixo: s.fixo });
+  return { ok: true, id: s.id };
+}, { auth: "fundador", json: true });
+route("PATCH", "/api/admin/stories/:id", async ({ params, body, user }) => {
+  const atual = await db.get("SELECT * FROM stories WHERE id = ?", [params.id]);
+  if (!atual) fail(404, "Story não encontrado.");
+  const v = validarStory({ fixo: atual.fixo, grupo: atual.grupo, ...body }, true);
+  const cols = Object.keys(v);
+  if (!cols.length) fail(400, "Nada para alterar.");
+  await db.run(`UPDATE stories SET ${cols.map(c => c + " = ?").join(", ")} WHERE id = ?`, [...cols.map(c => v[c]), params.id]);
+  await auditar(user, "story_alterado", { id: params.id, ...body });
+  return { ok: true };
+}, { auth: "fundador", json: true });
+route("DELETE", "/api/admin/stories/:id", async ({ params, user }) => {
+  await db.run("DELETE FROM stories WHERE id = ?", [params.id]);
+  await auditar(user, "story_excluido", { id: params.id });
+  return { ok: true };
+}, { auth: "fundador" });
+
+// Depoimentos: o cliente envia; o fundador aprova, edita ou cadastra
+route("GET", "/api/cliente/depoimentos", async ({ user }) => ({ depoimentos: await db.all("SELECT id, texto, nota, status, criado_em FROM depoimentos WHERE usuario_id = ? ORDER BY criado_em DESC", [user.id]) }), { auth: "cliente" });
+route("POST", "/api/cliente/depoimentos", async ({ req, user, body }) => {
+  if (limitado(req, "depo", 5)) fail(429, "Aguarde um minuto para enviar de novo.");
+  const texto = str(body.texto, 1000), nome = str(body.nome, 80) || user.nome.split(" ")[0];
+  if (!texto || texto.length < 20) fail(400, "Conte um pouco mais (mínimo de 20 caracteres).");
+  if (!body.autoriza) fail(400, "É preciso autorizar a publicação.");
+  const nota = Math.min(5, Math.max(1, Math.round(Number(body.nota) || 5)));
+  await db.run("INSERT INTO depoimentos (id, nome, texto, detalhe, nota, status, origem, autoriza, usuario_id, criado_em, atualizado_em) VALUES (?,?,?,?,?,'pendente','cliente',?,?,?,?)",
+    [uid(), nome, texto, str(body.detalhe, 120), nota, true, user.id, now(), now()]);
+  return { ok: true };
+}, { auth: "cliente", json: true });
+route("GET", "/api/admin/depoimentos", async () => ({ depoimentos: await db.all("SELECT d.*, u.email AS email_cliente FROM depoimentos d LEFT JOIN usuarios u ON u.id = d.usuario_id ORDER BY CASE WHEN d.status = 'pendente' THEN 0 ELSE 1 END, d.criado_em DESC") }), { auth: "fundador" });
+route("POST", "/api/admin/depoimentos", async ({ body, user }) => {
+  const nome = str(body.nome, 80), texto = str(body.texto, 1000);
+  if (!nome || !texto) fail(400, "Informe nome e texto.");
+  const id = uid();
+  await db.run("INSERT INTO depoimentos (id, nome, texto, detalhe, nota, foto_url, status, origem, autoriza, criado_em, atualizado_em) VALUES (?,?,?,?,?,?,'aprovado','painel',?,?,?)",
+    [id, nome, texto, str(body.detalhe, 120), Math.min(5, Math.max(1, Math.round(Number(body.nota) || 5))), str(body.foto_url, 500), !!body.autoriza, now(), now()]);
+  await auditar(user, "depoimento_criado", { id });
+  return { ok: true, id };
+}, { auth: "fundador", json: true });
+route("PATCH", "/api/admin/depoimentos/:id", async ({ params, body, user }) => {
+  if (body.status && !["pendente", "aprovado", "recusado"].includes(body.status)) fail(400, "Status inválido.");
+  await db.run("UPDATE depoimentos SET status = COALESCE(?, status), nome = COALESCE(?, nome), texto = COALESCE(?, texto), detalhe = COALESCE(?, detalhe), foto_url = COALESCE(?, foto_url), atualizado_em = ? WHERE id = ?",
+    [body.status || null, str(body.nome, 80), str(body.texto, 1000), str(body.detalhe, 120), str(body.foto_url, 500), now(), params.id]);
+  await auditar(user, "depoimento_atualizado", { id: params.id, status: body.status });
+  return { ok: true };
+}, { auth: "fundador", json: true });
+route("DELETE", "/api/admin/depoimentos/:id", async ({ params, user }) => {
+  await db.run("DELETE FROM depoimentos WHERE id = ?", [params.id]);
+  await auditar(user, "depoimento_excluido", { id: params.id });
+  return { ok: true };
+}, { auth: "fundador" });
 
 /* ---------- Ponto de entrada da API ----------
    req = { method, pathname, query (URLSearchParams), headers (minúsculas), ip, body (Buffer) }
@@ -541,8 +638,8 @@ async function processa(req) {
 // Atualização periódica das cartas (servidor local; no Supabase acontece ao abrir a vitrine)
 async function atualizarCartasSeAtivo() {
   await init();
-  const { fonte } = (await getConfig("cartas_fonte")) || {};
-  return fonte === "playcontempladas" ? atualizarPlayContempladas() : 0;
+  await cartas.garantirAtualizadas();
+  return true;
 }
 async function limparSessoes() { await init(); await db.run("DELETE FROM sessoes WHERE expira_em < ?", [now()]); }
 

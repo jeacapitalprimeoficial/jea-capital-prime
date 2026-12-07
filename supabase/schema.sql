@@ -102,6 +102,9 @@ create table if not exists cartas (
   codigo text not null, segmento text not null, administradora text not null, status text not null,
   credito double precision not null, entrada double precision not null,
   parcela double precision not null, prazo integer not null,
+  saldo_devedor double precision, vencimento text, transferencia double precision,
+  fundo_comum double precision, seguro double precision, observacoes text,
+  destaque boolean default false, oculta boolean default false,
   fonte text not null, atualizado_em timestamptz not null default now(),
   primary key (codigo, fonte)
 );
@@ -116,6 +119,20 @@ create table if not exists auditoria (
   id text primary key, usuario_id text, acao text not null, dados jsonb,
   criado_em timestamptz not null default now()
 );
+
+create table if not exists depoimentos (
+  id text primary key, nome text not null, texto text not null, detalhe text, nota integer, foto_url text,
+  status text not null default 'pendente', origem text not null default 'cliente', autoriza boolean default false,
+  usuario_id text references usuarios(id) on delete set null,
+  criado_em timestamptz not null default now(), atualizado_em timestamptz not null default now()
+);
+
+create table if not exists stories (
+  id text primary key, imagem_url text not null, legenda text, grupo text not null default 'Novidades',
+  acao_tipo text, acao_valor text, fixo boolean default false, expira_em timestamptz, visualizacoes integer default 0,
+  criado_em timestamptz not null default now()
+);
+create index if not exists idx_stories_criado on stories(criado_em);
 
 -- Segurança: o site acessa o banco SOMENTE pelo servidor (conexão direta).
 -- Com RLS ligado e nenhuma política, a API pública do Supabase (chave anon)
@@ -133,3 +150,5 @@ alter table configuracoes   enable row level security;
 alter table cartas          enable row level security;
 alter table eventos         enable row level security;
 alter table auditoria       enable row level security;
+alter table depoimentos     enable row level security;
+alter table stories         enable row level security;

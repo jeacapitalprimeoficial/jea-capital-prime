@@ -46,6 +46,7 @@
     <button data-view="docs"></button>
     <button data-view="sims"></button>
     <button data-view="indique"></button>
+    <button data-view="experiencia"></button>
     <button data-view="dados"></button>
     <button id="logout"></button>
   </aside>
@@ -116,6 +117,27 @@
       </div>
     </section>
 
+    <!-- Conte sua experiência -->
+    <section class="view" data-v="experiencia">
+      <h2>Conte sua experiência</h2>
+      <p class="muted">Sua opinião ajuda outras pessoas a conquistarem o imóvel ou o carro. Depois de revisado pela nossa equipe, o depoimento pode aparecer no site.</p>
+      <div class="editor-grid">
+        <form class="panel" id="f-exp">
+          <div class="field"><label>Como você avalia a J&amp;A Capital Prime?</label>
+            <div class="estrelas" id="estrelas"><button type="button" data-nota="1" aria-label="1 estrela(s)">★</button><button type="button" data-nota="2" aria-label="2 estrela(s)">★</button><button type="button" data-nota="3" aria-label="3 estrela(s)">★</button><button type="button" data-nota="4" aria-label="4 estrela(s)">★</button><button type="button" data-nota="5" aria-label="5 estrela(s)">★</button></div>
+            <input type="hidden" name="nota" value="5"></div>
+          <div class="field"><label>Seu depoimento *</label><textarea class="input" name="texto" rows="5" required minlength="20" placeholder="Conte como foi: o que você conquistou, como foi o atendimento, o que mais gostou…"></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Nome que pode aparecer</label><input class="input" name="nome" placeholder="Ex.: Mariana S."></div>
+            <div class="field"><label>O que você conquistou</label><input class="input" name="detalhe" placeholder="Ex.: Apartamento com carta contemplada"></div>
+          </div>
+          <label class="check"><input type="checkbox" name="autoriza" required> Autorizo a J&amp;A Capital Prime a publicar este depoimento no site e nas redes sociais.</label>
+          <button class="btn btn-gold">Enviar depoimento</button>
+        </form>
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.1rem">Seus depoimentos</h3><div id="meus-depos" class="small"></div></div>
+      </div>
+    </section>
+
     <!-- Dados -->
     <section class="view" data-v="dados">
       <h2>Meus dados</h2>
@@ -151,7 +173,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     ["ir", "Declaração de Imposto de Renda", "Último exercício + recibo"],
     ["civil", "Certidão de estado civil", "Nascimento ou casamento"]
   ];
-  const sideLabels = { geral: ["grid", "Visão geral"], docs: ["doc", "Documentos"], sims: ["chart", "Simulações"], indique: ["gift", "Indique e ganhe"], dados: ["user", "Meus dados"] };
+  const sideLabels = { geral: ["grid", "Visão geral"], docs: ["doc", "Documentos"], sims: ["chart", "Simulações"], indique: ["gift", "Indique e ganhe"], experiencia: ["star", "Conte sua experiência"], dados: ["user", "Meus dados"] };
   document.querySelectorAll("[data-view]").forEach(b => { const [i, t] = sideLabels[b.dataset.view]; b.innerHTML = icon(i, 18) + t; });
   document.getElementById("logout").innerHTML = icon("logout", 18) + "Sair";
   document.getElementById("drop-ic").innerHTML = icon("upload", 34);
@@ -197,7 +219,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("wa-consultor").href = waLink(`Olá! Sou ${me.nome}, cliente pela Área do Cliente.`);
     document.getElementById("ref-link").value = new URL("index.html?utm_source=indicacao&utm_campaign=" + encodeURIComponent(me.id), location.href).href;
     const d = document.getElementById("f-dados"); ["nome", "cpf", "email", "telefone", "renda", "profissao", "cidade"].forEach(k => d[k].value = me[k] || "");
-    await Promise.all([loadDocs(), loadSims(), loadInd()]);
+    await Promise.all([loadDocs(), loadSims(), loadInd(), loadDepos()]);
   }
 
   // ---- Documentos ----
@@ -283,6 +305,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     fi.reset(); await loadInd(); toast("Indicação enviada. Obrigado!");
   };
   document.getElementById("copy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(document.getElementById("ref-link").value); toast("Link copiado!"); };
+
+  // ---- Depoimento ----
+  const fx = document.getElementById("f-exp");
+  const pintarEstrelas = n => document.querySelectorAll("#estrelas [data-nota]").forEach(b => b.classList.toggle("on", +b.dataset.nota <= n));
+  document.querySelectorAll("#estrelas [data-nota]").forEach(b => b.onclick = () => { fx.nota.value = b.dataset.nota; pintarEstrelas(+b.dataset.nota); });
+  pintarEstrelas(5);
+  const rotulo = { pendente: ["wait", "em revisão"], aprovado: ["ok", "publicado"], recusado: ["", "não publicado"] };
+  async function loadDepos() {
+    const l = (await api("/api/cliente/depoimentos")).depoimentos;
+    document.getElementById("meus-depos").innerHTML = l.map(d => `<div class="doc-item" style="grid-template-columns:1fr auto"><div>${"★".repeat(d.nota || 5)}<p class="mb-0 mt-1">${esc(d.texto)}</p><span class="muted">${fmt.date(d.criado_em)}</span></div><span class="badge ${rotulo[d.status][0]}">${rotulo[d.status][1]}</span></div>`).join("") || "<p class='muted'>Você ainda não enviou nenhum depoimento.</p>";
+  }
+  fx.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fx)); d.autoriza = !!d.autoriza;
+    await submitting(fx, () => api("/api/cliente/depoimentos", { method: "POST", body: d }));
+    fx.reset(); fx.nota.value = 5; pintarEstrelas(5); toast("Obrigado! Seu depoimento foi enviado para revisão."); loadDepos();
+  };
 
   // ---- Dados ----
   const fd = document.getElementById("f-dados");
