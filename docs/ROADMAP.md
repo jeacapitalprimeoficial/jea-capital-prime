@@ -1,6 +1,6 @@
 # Roadmap — J&A Capital Prime
 
-> Última revisão: 07/12/2026 · Atualize a cada entrega, decisão ou pendência nova (sempre com data).
+> Última revisão: 08/12/2026 · Atualize a cada entrega, decisão ou pendência nova (sempre com data).
 
 ## Norte do projeto (não perder de vista)
 
@@ -28,6 +28,7 @@
 | 07/12/2026 | Endereço (Rua Capitão João Gomide, 93 — São José do Rio Preto/SP) e horário de atendimento no site, editáveis no painel, com dados estruturados para o Google |
 | 07/12/2026 | **Site publicado** (GitHub Pages `twentzz/jea-capital-prime` + Supabase), nas contas do desenvolvedor, para transferir ao dono depois |
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
+| 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
 ## Em andamento / aguardando decisão
@@ -61,6 +62,7 @@
 | 07/12/2026 | A J&A é parceira/revendedora de PlayContempladas e Fraga e Bitello; uso e importação das cartas autorizados |
 | 07/12/2026 | Depoimentos: somente reais (não copiar de outros sites); seção oculta enquanto não houver aprovados |
 | 07/12/2026 | Cartas repetidas entre parceiros aparecem uma vez (versão com entrada) |
+| 08/12/2026 | Supabase em São Paulo (sa-east-1), perto do público; a função roda na mesma região do banco |
 | 07/12/2026 | Intermediação: valor fixo somado à **entrada** das cartas de parceiros — R$ 5.000 imóvel, R$ 2.000 veículo, editável no painel; recalculado a cada atualização sobre o valor do parceiro; cartas próprias sem acréscimo; crédito/parcelas nunca alterados (substitui o pedido inicial de 3%) |
 
 ## Decisões pendentes
@@ -78,5 +80,5 @@ Nenhuma no momento.
 
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
-- **Banco em us-west-2 (Oregon).** Funciona bem com a função na mesma região, mas o ideal para clientes no Brasil é São Paulo (sa-east-1). A região não muda depois de criada: recriar o projeto em São Paulo **antes de haver dados reais** (ou na entrega ao dono) e ajustar `SUPABASE_PROJECT_REF`/`SUPABASE_REGION`.
+- **Projeto antigo do Supabase (Oregon, `rvwfmtdumoknwqoikplo`)** pode ser apagado: o site já usa o de São Paulo.
 - **Taxas provisórias** no simulador até chegarem as tabelas oficiais.
