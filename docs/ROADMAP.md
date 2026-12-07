@@ -29,6 +29,8 @@
 | 07/12/2026 | **Site publicado** (GitHub Pages `twentzz/jea-capital-prime` + Supabase), nas contas do desenvolvedor, para transferir ao dono depois |
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
 | 08/12/2026 | Simulador com **tabela oficial** por administradora (faixas de crédito e parcela), editável no painel (Taxas); tabela da HS imóvel cadastrada (18 faixas, R$ 100 mil a R$ 800 mil) |
+| 08/12/2026 | Tabelas oficiais: **HS imóvel** (18 faixas, 220 meses) e **HS automóvel** (5 faixas, 120 meses) e **Serello automóvel** (9 faixas, 120 meses) com **meia parcela**; **Rodobens imóvel** (R$ 100 mil e R$ 200 mil) com parcela integral. Simulador mostra "Meia parcela — até a contemplação" e não calcula custo total nesses casos; tabelas novas chegam também ao banco publicado (`tabelaVersao`) |
+| 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
 | 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
@@ -36,8 +38,8 @@
 
 | Item | Situação | Depende de |
 |---|---|---|
-| Tabelas oficiais | HS imóvel recebida e cadastrada (08/12/2026). Faltam **Rodobens**, **Serello** e **HS automóvel** (se a HS vender automóvel) | Usuário |
-| Dúvidas da tabela HS imóvel | Confirmar: **prazo**; se a parcela é **reduzida** até a contemplação (e qual a parcela cheia); faixas fora do padrão (R$ 166 mil, 198 mil, 220 mil, 360 mil); "150.000,09" = 150.000,00? | Usuário/HS |
+| Tabelas oficiais (08/12/2026) | Cadastradas: HS imóvel e automóvel, Serello automóvel, Rodobens imóvel (2 faixas). Falta a **Serello imóvel** (usa estimativa por fórmula) | Usuário |
+| Dúvidas das tabelas (08/12/2026) | **Rodobens:** prazo, outras faixas de crédito, se 600/1.200 incluem seguro. **Meia parcela (HS/Serello):** quanto fica a parcela depois da contemplação e até quando vale a meia. **HS imóvel:** faixas fora do padrão (R$ 166 mil, 198 mil, 220 mil, 360 mil) e "150.000,09". **Todas:** data de vigência/reajuste, taxa de administração e fundo de reserva (para o custo total), seguro incluso ou não, lance embutido | Usuário/administradoras |
 
 ## Próximos passos (em ordem sugerida)
 
@@ -83,4 +85,5 @@ Nenhuma no momento.
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
 - **Projeto antigo do Supabase (Oregon, `rvwfmtdumoknwqoikplo`)** pode ser apagado: o site já usa o de São Paulo.
-- **Taxas provisórias** no simulador até chegarem as tabelas oficiais.
+- **Serello imóvel** ainda usa taxas provisórias (estimativa) até chegar a tabela oficial.
+- **Meia parcela:** o simulador mostra só o valor até a contemplação; o cliente precisa saber, no atendimento, quanto a parcela sobe depois (transparência/CDC).

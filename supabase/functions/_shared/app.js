@@ -111,10 +111,21 @@ async function seed() {
         await db.run("INSERT INTO parceira_taxas (parceira_id, segmento, adm, fundo, seguro, prazos, credito_min, credito_max) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (parceira_id, segmento) DO NOTHING", [pa.id, seg, t.adm, t.fundo, t.seguro, t.prazos, t.min, t.max]);
     }
   }
-  // tabelas oficiais das administradoras (data.js): aplicadas onde o banco ainda não tem tabela
-  for (const pa of DEFAULTS.parceiras) for (const [seg, tx] of Object.entries(pa.taxas))
-    if (Array.isArray(tx.tabela) && tx.tabela.length)
-      await db.run("UPDATE parceira_taxas SET tabela = ? WHERE parceira_id = ? AND segmento = ? AND tabela IS NULL", [tx.tabela, pa.id, seg]);
+  // Tabelas oficiais das administradoras (data.js). Cada tabela tem "tabelaVersao": quando ela muda,
+  // o banco recebe a tabela nova (com prazos) — inclusive bancos já existentes. Edições feitas no painel
+  // ficam valendo até a próxima versão publicada para aquela administradora/tipo de bem.
+  const aplicadas = (await getConfig("tabelas_versao")) || {};
+  let mudou = false;
+  for (const pa of DEFAULTS.parceiras) for (const [seg, tx] of Object.entries(pa.taxas)) {
+    if (!Array.isArray(tx.tabela) || !tx.tabela.length || !tx.tabelaVersao) continue;
+    const chave = `${pa.id}.${seg}`;
+    if (aplicadas[chave] === tx.tabelaVersao) continue;
+    await db.run("UPDATE parceira_taxas SET tabela = ?, prazos = ?, credito_min = ?, credito_max = ? WHERE parceira_id = ? AND segmento = ?",
+      [tx.tabela, tx.prazos, tx.min, tx.max, pa.id, seg]);
+    aplicadas[chave] = tx.tabelaVersao; mudou = true;
+  }
+  for (const pa of DEFAULTS.parceiras) if (pa.tabelaOficial) await db.run("UPDATE parceiras SET tabela_oficial = ? WHERE id = ? AND tabela_oficial = ?", [true, pa.id, false]);
+  if (mudou) await setConfig("tabelas_versao", aplicadas);
   for (const chave of ["empresa", "home", "financiamento"]) {
     const c = await db.get("SELECT chave FROM configuracoes WHERE chave = ?", [chave]);
     if (!c) await db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES (?,?,?) ON CONFLICT (chave) DO NOTHING", [chave, DEFAULTS[chave], now()]);
@@ -244,8 +255,8 @@ route("POST", "/api/simulacoes", async ({ req, body, user }) => {
   await db.run(`INSERT INTO simulacoes (id, lead_id, usuario_id, parceira_id, segmento, credito, prazo, parcela, parcela_reduzida, total, economia, lance, criado_em)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`, [id, lead.id, user && user.id, p.id, body.segmento, credito, prazo, r.parcela, r.parcelaReduzida, r.totalConsorcio, r.economia, str(body.lance, 20), now()]);
   await registrarLead({ ...lead, origem: "Simulação concluída", pagina: "simulador.html", administradora: p.curto, segmento: body.segmento, credito,
-    detalhe: { administradora: p.nome, segmento: body.segmento, credito, prazo: prazo || null, tabela: usaTabela, parcela: Math.round(r.parcela * 100) / 100, lance: str(body.lance, 20) } }, user);
-  return { ok: true, id, credito, prazo: prazo || null, parcela: r.parcela, modo: r.modo };
+    detalhe: { administradora: p.nome, segmento: body.segmento, credito, prazo: prazo || null, tabela: usaTabela, meia_parcela: !!r.meia, parcela: Math.round(r.parcela * 100) / 100, lance: str(body.lance, 20) } }, user);
+  return { ok: true, id, credito, prazo: prazo || null, parcela: r.parcela, meia: !!r.meia, modo: r.modo };
 }, { json: true });
 
 // Contas
@@ -427,6 +438,7 @@ route("PUT", "/api/admin/taxas", async ({ body, user }) => {
         const linha = { credito: Number(l.credito), parcela: Number(l.parcela) };
         if (!(linha.credito > 0) || !(linha.parcela > 0) || linha.parcela >= linha.credito) fail(400, `Tabela de ${p.id} (${seg}): linha inválida (crédito ${l.credito}, parcela ${l.parcela}).`);
         if (Number(l.prazo) > 0) linha.prazo = Math.round(Number(l.prazo));
+        if (l.meia) linha.meia = true;
         if (Number(l.parcela_cheia) > 0) linha.parcela_cheia = Number(l.parcela_cheia);
         tabela.push(linha);
       }

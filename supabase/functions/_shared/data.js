@@ -46,40 +46,54 @@ JEA_ROOT.JEA_DEFAULTS = {
      ATENÇÃO: taxas abaixo são PROVISÓRIAS e ilustrativas, apenas para o layout.
      Serão substituídas pelas tabelas oficiais de cada empresa. */
   parceiras: [
+    /* Tabelas oficiais (faixas de crédito e parcela) recebidas em 08/12/2026.
+       Cada linha: { credito, parcela, prazo, meia (true = meia parcela até a contemplação), parcela_cheia (integral, quando informada) }.
+       HS e Serello: o site mostra só a MEIA parcela (decisão de 08/12/2026). Rodobens: parcela INTEGRAL.
+       Ao trocar uma tabela aqui, mude "tabelaVersao": bancos já existentes recebem a tabela nova na próxima inicialização
+       (sobrescreve edições feitas no painel para aquela administradora/tipo). */
     {
       id: "rodobens", nome: "Rodobens Consórcio", curto: "Rodobens",
       segmentos: ["imovel"],
       destaque: "Rating AA+(bra) pela Fitch Ratings",
-      taxas: { imovel: { adm: 0.20, fundo: 0.02, seguro: 0.0003, prazos: [120, 150, 180, 200, 220], min: 100000, max: 1500000 } },
-      tabelaOficial: false
+      taxas: { imovel: { adm: 0.20, fundo: 0.02, seguro: 0.0003, prazos: [120, 150, 180, 200, 220], min: 100000, max: 200000,
+        // parcela INTEGRAL; prazo ainda não informado (pendente)
+        tabelaVersao: "2026-12-08b",
+        tabela: [{ credito: 100000, parcela: 600 }, { credito: 200000, parcela: 1200 }] } },
+      tabelaOficial: true
     },
     {
       id: "hs", nome: "HS Consórcios", curto: "HS",
       segmentos: ["imovel", "auto"],
       destaque: "Grupos em andamento para imóvel e automóvel",
       taxas: {
-        imovel: { adm: 0.19, fundo: 0.02, seguro: 0.0004, prazos: [120, 150, 180, 200, 240], min: 100000, max: 800000,
-          // Tabela oficial HS — imóvel (recebida em 08/12/2026). Prazo não informado na tabela.
-          // "150.000,09" na arte original foi considerado 150.000,00 (confirmar com a HS).
+        // MEIA parcela, 220 meses. "150.000,09" da arte foi considerado 150.000,00 (confirmar).
+        imovel: { adm: 0.19, fundo: 0.02, seguro: 0.0004, prazos: [220], min: 100000, max: 800000, tabelaVersao: "2026-12-08b",
           tabela: [
-            { credito: 100000, parcela: 279.54 }, { credito: 125000, parcela: 349 }, { credito: 150000, parcela: 419 },
-            { credito: 166000, parcela: 508 }, { credito: 180000, parcela: 503 }, { credito: 198000, parcela: 610 },
-            { credito: 200000, parcela: 559 }, { credito: 220000, parcela: 678 }, { credito: 250000, parcela: 698 },
-            { credito: 280000, parcela: 782 }, { credito: 300000, parcela: 838 }, { credito: 360000, parcela: 1027 },
-            { credito: 420000, parcela: 1174 }, { credito: 472000, parcela: 1321 }, { credito: 525000, parcela: 1467 },
-            { credito: 600000, parcela: 1677 }, { credito: 700000, parcela: 1957 }, { credito: 800000, parcela: 2236 }
-          ] },
-        auto:   { adm: 0.16, fundo: 0.02, seguro: 0.0005, prazos: [48, 60, 72, 80, 100], min: 30000, max: 400000 }
+            [100000, 279.54], [125000, 349], [150000, 419], [166000, 508], [180000, 503], [198000, 610],
+            [200000, 559], [220000, 678], [250000, 698], [280000, 782], [300000, 838], [360000, 1027],
+            [420000, 1174], [472000, 1321], [525000, 1467], [600000, 1677], [700000, 1957], [800000, 2236]
+          ].map(([credito, parcela]) => ({ credito, parcela, prazo: 220, meia: true })) },
+        // MEIA parcela, 120 meses (bate com taxa adm. 15% + fundo 1%)
+        auto: { adm: 0.15, fundo: 0.01, seguro: 0, prazos: [120], min: 150000, max: 250000, tabelaVersao: "2026-12-08b",
+          tabela: [[150000, 724.95], [180000, 869.94], [200000, 966.60], [220000, 1063.26], [250000, 1208.25]]
+            .map(([credito, parcela]) => ({ credito, parcela, prazo: 120, meia: true })) }
       },
-      tabelaOficial: false
+      tabelaOficial: true
     },
     {
       id: "serello", nome: "Serello Consórcios", curto: "Serello",
       segmentos: ["imovel", "auto"],
       destaque: "J&A é Escritório Destaque Serello",
       taxas: {
-        imovel: { adm: 0.21, fundo: 0.015, seguro: 0.0004, prazos: [120, 160, 180, 200, 220], min: 100000, max: 1500000 },
-        auto:   { adm: 0.17, fundo: 0.015, seguro: 0.0005, prazos: [50, 60, 72, 84, 100], min: 40000, max: 350000 }
+        // imóvel: tabela ainda não recebida — usa a fórmula (estimativa), prazo padrão 220 meses
+        imovel: { adm: 0.21, fundo: 0.015, seguro: 0.0004, prazos: [220], min: 100000, max: 1500000 },
+        // MEIA parcela, 120 meses, adm. 15% + fundo 1% — grupos 6101 (nov/2024) e 6102 (jul/2025)
+        auto: { adm: 0.15, fundo: 0.01, seguro: 0, prazos: [120], min: 50000, max: 210200, tabelaVersao: "2026-12-08b",
+          tabela: [
+            [50000, 241.66, 483.33], [60000, 290, 580], [70000, 338.33, 676.66], [105100, 507.94, 1016],
+            [126120, 609.54, 1219.20], [147140, 711.13, 1422.40], [168160, 812.71, 1625.60],
+            [189180, 914.31, 1828.80], [210200, 1015.90, 2032.01]
+          ].map(([credito, parcela, parcela_cheia]) => ({ credito, parcela, prazo: 120, meia: true, parcela_cheia })) }
       },
       tabelaOficial: false
     }

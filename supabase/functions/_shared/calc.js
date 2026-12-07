@@ -3,8 +3,11 @@
 
    Dois modos, por administradora e tipo de bem:
    1) TABELA (preferido): a administradora informa as faixas de crédito e a parcela de cada uma
-      (taxas.<segmento>.tabela = [{ credito, parcela, prazo?, parcela_cheia? }]). O simulador usa
+      (taxas.<segmento>.tabela = [{ credito, parcela, prazo?, meia?, parcela_cheia? }]). O simulador usa
       exatamente esses valores. Sem prazo informado, não calcula custo total nem comparativo.
+      "meia: true" = a parcela da tabela é a MEIA parcela (paga até a contemplação; depois ela sobe).
+      Nesse caso o simulador mostra só a meia parcela e não calcula custo total nem comparativo,
+      porque o valor depois da contemplação depende da regra da administradora.
    2) FÓRMULA (quando não há tabela, ou com usarFormula: true):
         parcela = crédito × (1 + taxa adm + fundo de reserva) / prazo + seguro mensal
 
@@ -44,13 +47,13 @@
       const l = tab.find(x => Math.abs(x.credito - credito) < 1);
       if (!l) return null; // na tabela só valem as faixas oficiais
       const pz = Number(l.prazo) > 0 ? Number(l.prazo) : null;
-      const cheia = Number(l.parcela_cheia) > 0 ? Number(l.parcela_cheia) : null;
-      // custo total só quando a tabela informa o prazo (e, se a parcela é reduzida, a parcela cheia)
-      const total = pz ? (cheia ? null : l.parcela * pz) : null;
-      const fin = pz ? financiamento(conteudo, segmento, l.credito, pz) : null;
+      const meia = !!l.meia;
+      // custo total e comparativo só quando a tabela informa o prazo e a parcela é integral
+      const total = pz && !meia ? l.parcela * pz : null;
+      const fin = total !== null ? financiamento(conteudo, segmento, l.credito, pz) : null;
       return {
-        modo: "tabela", parceira: p, taxas: t, credito: l.credito, prazo: pz, parcela: l.parcela,
-        parcelaCheia: cheia, parcelaReduzida: null, totalConsorcio: total,
+        modo: "tabela", parceira: p, taxas: t, credito: l.credito, prazo: pz, parcela: l.parcela, meia,
+        parcelaCheia: null, parcelaReduzida: null, totalConsorcio: total,
         custoConsorcio: total !== null ? total - l.credito : null,
         financiamento: fin, economia: fin && total !== null ? fin.total - total : null,
         lanceSugerido: l.credito * 0.25

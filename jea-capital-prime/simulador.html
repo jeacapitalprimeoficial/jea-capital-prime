@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const perto = fx.reduce((a, b) => Math.abs(b.credito - alvo) < Math.abs(a.credito - alvo) ? b : a);
       state.valor = perto.credito;
       const desenhar = () => {
-        document.getElementById("faixas").innerHTML = fx.map(l => `<button type="button" class="faixa ${l.credito === state.valor ? "on" : ""}" data-faixa="${l.credito}"><b>${fmt.brl0(l.credito)}</b><span>${fmt.brl(l.parcela)}/mês${l.prazo ? " · " + l.prazo + "x" : ""}</span></button>`).join("");
+        document.getElementById("faixas").innerHTML = fx.map(l => `<button type="button" class="faixa ${l.credito === state.valor ? "on" : ""}" data-faixa="${l.credito}"><b>${fmt.brl0(l.credito)}</b><span>${fmt.brl(l.parcela)}/mês${l.prazo ? " · " + l.prazo + "x" : ""}${l.meia ? " · meia parcela" : ""}</span></button>`).join("");
         document.querySelectorAll("[data-faixa]").forEach(b => b.onclick = () => { state.valor = +b.dataset.faixa; desenhar(); });
       };
       desenhar();
@@ -242,10 +242,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("r-title").textContent = `${r.parceira.nome} · ${segNome} de ${fmt.brl0(r.credito)}`;
     if (r.modo === "tabela") {
       document.getElementById("r-hero").innerHTML = `
-      <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">tabela oficial ${r.parceira.curto}</div></div>
+      <div><div class="l">${r.meia ? "Meia parcela" : "Parcela mensal"}</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${r.meia ? "até a contemplação" : "tabela oficial " + r.parceira.curto}</div></div>
       <div><div class="l">Crédito</div><div class="v">${fmt.brl0(r.credito)}</div><div class="small" style="opacity:.7">${prazoTxt}</div></div>
-      <div><div class="l">${r.parcelaCheia ? "Parcela após a contemplação" : (r.economia !== null ? "Economia vs. financiamento" : "Juros")}</div><div class="v">${r.parcelaCheia ? fmt.brl(r.parcelaCheia) : (r.economia !== null ? fmt.brl0(r.economia) : "R$ 0")}</div><div class="small" style="opacity:.7">${r.parcelaCheia ? "valor da tabela" : (r.economia !== null ? "no custo total" : "consórcio não tem juros")}</div></div>`;
-      document.getElementById("r-notice").innerHTML = `<b>Valores da tabela oficial da ${r.parceira.nome}.</b> Parcela sujeita a reajuste anual e às regras do grupo; disponibilidade confirmada pelo consultor.${r.prazo ? "" : " O prazo e as condições de cada grupo são informados no atendimento."}`;
+      <div><div class="l">${r.economia !== null ? "Economia vs. financiamento" : "Juros"}</div><div class="v">${r.economia !== null ? fmt.brl0(r.economia) : "R$ 0"}</div><div class="small" style="opacity:.7">${r.economia !== null ? "no custo total" : "consórcio não tem juros"}</div></div>`;
+      document.getElementById("r-notice").innerHTML = `<b>Valores da tabela oficial da ${r.parceira.nome}.</b> ${r.meia ? "<b>Meia parcela:</b> é o valor pago até a contemplação; depois dela a parcela aumenta, conforme as regras do grupo — o consultor informa o valor exato. " : ""}Parcela sujeita a reajuste anual e às regras do grupo; disponibilidade confirmada pelo consultor.${r.prazo ? "" : " O prazo e as condições de cada grupo são informados no atendimento."}`;
     } else {
     document.getElementById("r-hero").innerHTML = `
       <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${pz} meses</div></div>
@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // "Menor custo" só quando todas têm custo total (tabela sem prazo não permite comparar)
     const best = comTotal.length > 1 && comTotal.length === rows.length ? comTotal.reduce((a, b) => a.s.totalConsorcio < b.s.totalConsorcio ? a : b) : null;
     document.getElementById("r-table").innerHTML = `<thead><tr><th>Administradora</th><th>Crédito</th><th>Prazo</th><th>Parcela</th><th>Custo total</th><th></th></tr></thead><tbody>` +
-      rows.map(({ p, s }) => `<tr ${p.id === state.adm ? 'style="background:#fbf6ea"' : ""}><td><b>${p.nome}</b><div class="small muted">${s.modo === "tabela" ? "tabela oficial" : "estimativa"}</div></td><td>${fmt.brl0(s.credito)}</td><td>${s.prazo ? s.prazo + "m" : "conforme grupo"}</td><td>${fmt.brl(s.parcela)}</td><td>${s.totalConsorcio !== null ? fmt.brl0(s.totalConsorcio) : "—"}</td><td>${best && p === best.p ? '<span class="badge ok">Menor custo</span>' : ""}</td></tr>`).join("") + "</tbody>";
+      rows.map(({ p, s }) => `<tr ${p.id === state.adm ? 'style="background:#fbf6ea"' : ""}><td><b>${p.nome}</b><div class="small muted">${s.modo === "tabela" ? "tabela oficial" : "estimativa"}</div></td><td>${fmt.brl0(s.credito)}</td><td>${s.prazo ? s.prazo + "m" : "conforme grupo"}</td><td>${fmt.brl(s.parcela)}${s.meia ? '<div class="small muted">meia parcela</div>' : ""}</td><td>${s.totalConsorcio !== null ? fmt.brl0(s.totalConsorcio) : "—"}</td><td>${best && p === best.p ? '<span class="badge ok">Menor custo</span>' : ""}</td></tr>`).join("") + "</tbody>";
 
     document.getElementById("bloco-fin").classList.toggle("hide", !(r.financiamento && r.totalConsorcio !== null));
     const max = r.financiamento ? r.financiamento.total : 1;

@@ -15,7 +15,7 @@ function normalizeRow(row) {
   const o = { ...row };
   for (const k in o) {
     if (JSON_COLS.has(k) && typeof o[k] === "string") { try { o[k] = JSON.parse(o[k]); } catch (e) {} }
-    else if (BOOL_COLS.has(k) && o[k] !== null && o[k] !== undefined) o[k] = !!o[k];
+    else if (BOOL_COLS.has(k) && (typeof o[k] === "number" || typeof o[k] === "bigint")) o[k] = !!o[k]; // texto (ex.: destaque da administradora) fica como está
     else if (o[k] instanceof Date) o[k] = o[k].toISOString();
     else if (typeof o[k] === "bigint") o[k] = Number(o[k]);
   }
@@ -137,7 +137,7 @@ alter table stories enable row level security;
 
 /* Aumente ESQUEMA_VERSAO sempre que mudar tabelas/colunas (NOVAS_COLUNAS, PG_EXTRA, schema.sql)
    ou o preenchimento inicial (seed em app.js): o banco publicado só se prepara de novo quando ela muda. */
-export const ESQUEMA_VERSAO = "2026-12-08.1";
+export const ESQUEMA_VERSAO = "2026-12-08.2";
 
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");

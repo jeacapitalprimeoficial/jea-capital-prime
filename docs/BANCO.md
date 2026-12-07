@@ -1,6 +1,6 @@
 # Banco de dados
 
-> Última revisão: 07/12/2026
+> Última revisão: 08/12/2026
 > Esquema: `supabase/schema.sql` (PostgreSQL) e `SQLITE_SCHEMA` em `supabase/functions/_shared/db.js` (SQLite). Os dois devem ficar iguais.
 > Colunas acrescentadas depois da primeira versão ficam em `NOVAS_COLUNAS` (`db.js`) e são criadas sozinhas em bancos já existentes.
 > **Versão do esquema:** `ESQUEMA_VERSAO` em `db.js`, gravada em `configuracoes.versao_esquema`. No Supabase, a preparação (tabelas, colunas, conteúdo padrão, buckets) só roda quando essa versão muda — aumente-a a cada mudança de banco ou de preenchimento inicial.
@@ -39,7 +39,7 @@ Um por cliente e tipo (`rg`, `cpf`, `residencia`, `renda`, `ir`, `civil`).
 
 ### `parceiras` e `parceira_taxas`
 `parceiras`: `id` (`rodobens`, `hs`, `serello`) · `nome` · `curto` · `segmentos` (JSON) · `destaque` (texto) · `tabela_oficial` · `ordem`
-`parceira_taxas`: `parceira_id` · `segmento` (`imovel`\|`auto`) · `adm` · `fundo` · `seguro` (frações, ex.: 0.19 = 19%) · `prazos` (JSON) · `credito_min` · `credito_max` · `tabela` (JSON — faixas oficiais da administradora `[{ credito, parcela, prazo?, parcela_cheia? }]`; preenchida, o simulador usa só essas faixas; vazia/nula, usa a fórmula)
+`parceira_taxas`: `parceira_id` · `segmento` (`imovel`\|`auto`) · `adm` · `fundo` · `seguro` (frações, ex.: 0.19 = 19%) · `prazos` (JSON) · `credito_min` · `credito_max` · `tabela` (JSON — faixas oficiais da administradora `[{ credito, parcela, prazo?, meia?, parcela_cheia? }]`; `meia: true` = parcela da tabela é a meia parcela, paga até a contemplação — o simulador mostra só ela, sem custo total; `parcela_cheia` fica guardada só para referência; preenchida, o simulador usa só essas faixas; vazia/nula, usa a fórmula). As tabelas padrão vêm de `js/data.js` com `tabelaVersao`: quando a versão muda, o banco (inclusive o publicado) recebe a tabela nova; a versão aplicada fica em `configuracoes.tabelas_versao`
 
 ### `cartas`
 Chave: (`codigo`, `fonte`).
