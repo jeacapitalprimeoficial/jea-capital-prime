@@ -39,7 +39,7 @@ Um por cliente e tipo (`rg`, `cpf`, `residencia`, `renda`, `ir`, `civil`).
 
 ### `parceiras` e `parceira_taxas`
 `parceiras`: `id` (`rodobens`, `hs`, `serello`) · `nome` · `curto` · `segmentos` (JSON) · `destaque` (texto) · `tabela_oficial` · `ordem`
-`parceira_taxas`: `parceira_id` · `segmento` (`imovel`\|`auto`) · `adm` · `fundo` · `seguro` (frações, ex.: 0.19 = 19%) · `prazos` (JSON) · `credito_min` · `credito_max`
+`parceira_taxas`: `parceira_id` · `segmento` (`imovel`\|`auto`) · `adm` · `fundo` · `seguro` (frações, ex.: 0.19 = 19%) · `prazos` (JSON) · `credito_min` · `credito_max` · `tabela` (JSON — faixas oficiais da administradora `[{ credito, parcela, prazo?, parcela_cheia? }]`; preenchida, o simulador usa só essas faixas; vazia/nula, usa a fórmula)
 
 ### `cartas`
 Chave: (`codigo`, `fonte`).

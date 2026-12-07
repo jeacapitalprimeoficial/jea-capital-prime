@@ -90,6 +90,7 @@ create table if not exists parceira_taxas (
   adm double precision not null, fundo double precision not null, seguro double precision not null,
   prazos jsonb not null,
   credito_min double precision not null, credito_max double precision not null,
+  tabela jsonb, -- faixas oficiais da administradora: [{ credito, parcela, prazo?, parcela_cheia? }]
   primary key (parceira_id, segmento)
 );
 

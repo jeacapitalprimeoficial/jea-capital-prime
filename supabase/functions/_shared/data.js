@@ -58,7 +58,17 @@ JEA_ROOT.JEA_DEFAULTS = {
       segmentos: ["imovel", "auto"],
       destaque: "Grupos em andamento para imóvel e automóvel",
       taxas: {
-        imovel: { adm: 0.19, fundo: 0.02, seguro: 0.0004, prazos: [120, 150, 180, 200, 240], min: 80000, max: 2000000 },
+        imovel: { adm: 0.19, fundo: 0.02, seguro: 0.0004, prazos: [120, 150, 180, 200, 240], min: 100000, max: 800000,
+          // Tabela oficial HS — imóvel (recebida em 08/12/2026). Prazo não informado na tabela.
+          // "150.000,09" na arte original foi considerado 150.000,00 (confirmar com a HS).
+          tabela: [
+            { credito: 100000, parcela: 279.54 }, { credito: 125000, parcela: 349 }, { credito: 150000, parcela: 419 },
+            { credito: 166000, parcela: 508 }, { credito: 180000, parcela: 503 }, { credito: 198000, parcela: 610 },
+            { credito: 200000, parcela: 559 }, { credito: 220000, parcela: 678 }, { credito: 250000, parcela: 698 },
+            { credito: 280000, parcela: 782 }, { credito: 300000, parcela: 838 }, { credito: 360000, parcela: 1027 },
+            { credito: 420000, parcela: 1174 }, { credito: 472000, parcela: 1321 }, { credito: 525000, parcela: 1467 },
+            { credito: 600000, parcela: 1677 }, { credito: 700000, parcela: 1957 }, { credito: 800000, parcela: 2236 }
+          ] },
         auto:   { adm: 0.16, fundo: 0.02, seguro: 0.0005, prazos: [48, 60, 72, 80, 100], min: 30000, max: 400000 }
       },
       tabelaOficial: false

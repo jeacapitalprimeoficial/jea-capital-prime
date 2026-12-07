@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Comparativo
-  const r = simular({ parceiraId: "hs", segmento: "imovel", credito: 500000, prazo: 200 });
+  const r = simular({ parceiraId: "hs", segmento: "imovel", credito: 500000, prazo: 200, usarFormula: true }); // comparativo ilustrativo
   document.getElementById("cmp-tx").textContent = fmt.pct(r.financiamento.taxaAno);
   document.getElementById("compare").innerHTML = `
     <div class="col"><span class="eyebrow left" style="color:var(--muted)">Financiamento bancário</span>

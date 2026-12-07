@@ -59,7 +59,7 @@ Navegador ──► site estático (jea-capital-prime/)
 
 **Lead.** Toda captação chama `POST /api/leads`. A pessoa é identificada por e-mail e, se não houver, por telefone: o mesmo contato vira **um lead só**, e cada captação entra como uma interação no histórico. O navegador guarda `jea_me` (nome/telefone/e-mail) e `jea_lead_id` para não pedir os dados de novo.
 
-**Simulação.** O site calcula com `calc.js` e o servidor **recalcula** com as taxas vigentes ao gravar (`POST /api/simulacoes`), exigindo um `lead_id` válido. Taxas atuais são **provisórias** até chegarem as tabelas oficiais.
+**Simulação.** O site calcula com `calc.js` e o servidor **recalcula** ao gravar (`POST /api/simulacoes`), exigindo um `lead_id` válido. Dois modos por administradora e tipo de bem: **tabela oficial** (faixas de crédito com a parcela informada pela administradora; o cliente escolhe uma faixa; sem prazo na tabela não há custo total nem comparativo com financiamento) e **fórmula** (taxa adm. + fundo + seguro, provisória onde não há tabela). Hoje: HS imóvel em tabela oficial; HS automóvel, Rodobens e Serello na fórmula. O fundador cola/edita as tabelas em Painel › Taxas.
 
 **Cartas contempladas.** Ver [INTEGRACOES.md](INTEGRACOES.md#cartas-contempladas). Resumo: fontes remotas atualizadas a cada 30 min; a entrada das cartas de parceiros recebe o acréscimo fixo da J&A (R$ 5.000 imóvel / R$ 2.000 veículo, editável); repetidas entre fontes aparecem uma vez; a vitrine pública usa um id que não revela o parceiro (`P…`, `F…`, `J…`, `A…`); o lead registra código e parceiro para o fundador negociar.
 

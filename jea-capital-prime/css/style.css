@@ -538,3 +538,12 @@ body.sem-rolagem{overflow:hidden}
 .story-item.inativo b{color:var(--muted)}
 
 .rodape-horario{display:block;line-height:1.5;margin-top:6px;padding:4px 0}
+
+/* Simulador: faixas da tabela oficial */
+.faixas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.faixa{border:2px solid #e7dcc4;border-radius:12px;background:#fff;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;transition:.12s}
+.faixa b{color:var(--green-900);font-size:1rem}
+.faixa span{font-size:.8rem;color:var(--muted)}
+.faixa:hover{border-color:var(--gold-400)}
+.faixa.on{border-color:var(--green-700);background:#f3f8f5;box-shadow:0 0 0 3px rgba(21,68,52,.12)}
+.faixa.on span{color:var(--green-700);font-weight:600}

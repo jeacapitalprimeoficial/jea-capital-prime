@@ -19,7 +19,7 @@ const LIMITE_DOC_MB = () => Number(env("MAX_DOC_MB")) || 10;
 /* ---------- Dados padrão (vêm do próprio site: js/data.js) ---------- */
 // data.js e calc.js são cópias dos arquivos do site (scripts/sincronizar.js)
 const DEFAULTS = globalThis.JEA_DEFAULTS, CARTAS_AMOSTRA = globalThis.JEA_CARTAS_AMOSTRA;
-const { simular } = globalThis.JEACalc;
+const { simular, faixas } = globalThis.JEACalc;
 
 const uid = () => crypto.randomUUID();
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -111,6 +111,10 @@ async function seed() {
         await db.run("INSERT INTO parceira_taxas (parceira_id, segmento, adm, fundo, seguro, prazos, credito_min, credito_max) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (parceira_id, segmento) DO NOTHING", [pa.id, seg, t.adm, t.fundo, t.seguro, t.prazos, t.min, t.max]);
     }
   }
+  // tabelas oficiais das administradoras (data.js): aplicadas onde o banco ainda não tem tabela
+  for (const pa of DEFAULTS.parceiras) for (const [seg, tx] of Object.entries(pa.taxas))
+    if (Array.isArray(tx.tabela) && tx.tabela.length)
+      await db.run("UPDATE parceira_taxas SET tabela = ? WHERE parceira_id = ? AND segmento = ? AND tabela IS NULL", [tx.tabela, pa.id, seg]);
   for (const chave of ["empresa", "home", "financiamento"]) {
     const c = await db.get("SELECT chave FROM configuracoes WHERE chave = ?", [chave]);
     if (!c) await db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES (?,?,?) ON CONFLICT (chave) DO NOTHING", [chave, DEFAULTS[chave], now()]);
@@ -132,7 +136,7 @@ async function getConteudo() {
   const tx = await db.all("SELECT * FROM parceira_taxas");
   const parceiras = ps.map(p => ({
     id: p.id, nome: p.nome, curto: p.curto, segmentos: p.segmentos, destaque: p.destaque, tabelaOficial: !!p.tabela_oficial,
-    taxas: Object.fromEntries(tx.filter(t => t.parceira_id === p.id).map(t => [t.segmento, { adm: t.adm, fundo: t.fundo, seguro: t.seguro, prazos: t.prazos, min: t.credito_min, max: t.credito_max }]))
+    taxas: Object.fromEntries(tx.filter(t => t.parceira_id === p.id).map(t => [t.segmento, { adm: t.adm, fundo: t.fundo, seguro: t.seguro, prazos: t.prazos, min: t.credito_min, max: t.credito_max, tabela: Array.isArray(t.tabela) ? t.tabela : [] }]))
   }));
   return { empresa, home, depoimentos, financiamento, parceiras, vitrine: { entradaSoComCadastro: !!(vitrine && vitrine.entradaSoComCadastro) }, limites: { documentoMB: LIMITE_DOC_MB() } };
 }
@@ -230,15 +234,18 @@ route("POST", "/api/simulacoes", async ({ req, body, user }) => {
   const p = conteudo.parceiras.find(x => x.id === body.parceira_id);
   const t = p && p.taxas[body.segmento];
   if (!t) fail(400, "Administradora não atende este tipo de bem.");
-  const credito = Math.min(Math.max(Number(body.credito) || 0, t.min), t.max);
-  const prazo = t.prazos.includes(Number(body.prazo)) ? Number(body.prazo) : t.prazos[t.prazos.length - 1];
-  const r = simular(conteudo, { parceiraId: p.id, segmento: body.segmento, credito, prazo });
+  const usaTabela = faixas(conteudo, p.id, body.segmento).length > 0;
+  const credito = usaTabela ? Number(body.credito) || 0 : Math.min(Math.max(Number(body.credito) || 0, t.min), t.max);
+  const prazoPedido = t.prazos.includes(Number(body.prazo)) ? Number(body.prazo) : t.prazos[t.prazos.length - 1];
+  const r = simular(conteudo, { parceiraId: p.id, segmento: body.segmento, credito, prazo: prazoPedido });
+  if (!r) fail(400, usaTabela ? "Escolha uma das faixas de crédito da tabela da administradora." : "Não foi possível simular com esses valores.");
+  const prazo = r.prazo || 0; // 0 = prazo não informado pela tabela da administradora
   const id = uid();
   await db.run(`INSERT INTO simulacoes (id, lead_id, usuario_id, parceira_id, segmento, credito, prazo, parcela, parcela_reduzida, total, economia, lance, criado_em)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`, [id, lead.id, user && user.id, p.id, body.segmento, credito, prazo, r.parcela, r.parcelaReduzida, r.totalConsorcio, r.economia, str(body.lance, 20), now()]);
   await registrarLead({ ...lead, origem: "Simulação concluída", pagina: "simulador.html", administradora: p.curto, segmento: body.segmento, credito,
-    detalhe: { administradora: p.nome, segmento: body.segmento, credito, prazo, parcela: Math.round(r.parcela * 100) / 100, lance: str(body.lance, 20) } }, user);
-  return { ok: true, id, credito, prazo, parcela: r.parcela };
+    detalhe: { administradora: p.nome, segmento: body.segmento, credito, prazo: prazo || null, tabela: usaTabela, parcela: Math.round(r.parcela * 100) / 100, lance: str(body.lance, 20) } }, user);
+  return { ok: true, id, credito, prazo: prazo || null, parcela: r.parcela, modo: r.modo };
 }, { json: true });
 
 // Contas
@@ -414,8 +421,18 @@ route("PUT", "/api/admin/taxas", async ({ body, user }) => {
     for (const [seg, t] of Object.entries(p.taxas || {})) {
       const prazos = (t.prazos || []).map(Number).filter(n => n > 0 && n <= 400);
       if (!prazos.length || !(t.max > t.min)) fail(400, `Revise os valores de ${p.id} (${seg}).`);
-      await db.run("UPDATE parceira_taxas SET adm = ?, fundo = ?, seguro = ?, prazos = ?, credito_min = ?, credito_max = ? WHERE parceira_id = ? AND segmento = ?",
-        [Number(t.adm), Number(t.fundo), Number(t.seguro), prazos, Number(t.min), Number(t.max), p.id, seg]);
+      // tabela oficial: [{ credito, parcela, prazo?, parcela_cheia? }] — vazia volta a usar a fórmula
+      const tabela = [];
+      for (const l of Array.isArray(t.tabela) ? t.tabela.slice(0, 300) : []) {
+        const linha = { credito: Number(l.credito), parcela: Number(l.parcela) };
+        if (!(linha.credito > 0) || !(linha.parcela > 0) || linha.parcela >= linha.credito) fail(400, `Tabela de ${p.id} (${seg}): linha inválida (crédito ${l.credito}, parcela ${l.parcela}).`);
+        if (Number(l.prazo) > 0) linha.prazo = Math.round(Number(l.prazo));
+        if (Number(l.parcela_cheia) > 0) linha.parcela_cheia = Number(l.parcela_cheia);
+        tabela.push(linha);
+      }
+      tabela.sort((a, b) => a.credito - b.credito);
+      await db.run("UPDATE parceira_taxas SET adm = ?, fundo = ?, seguro = ?, prazos = ?, credito_min = ?, credito_max = ?, tabela = ? WHERE parceira_id = ? AND segmento = ?",
+        [Number(t.adm), Number(t.fundo), Number(t.seguro), prazos, Number(t.min), Number(t.max), tabela.length ? tabela : null, p.id, seg]);
     }
   }
   if (body.financiamento) await setConfig("financiamento", body.financiamento);

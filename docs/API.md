@@ -36,7 +36,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 | POST | `/api/stories/:id/visto` | público | — | `{ ok }` — soma uma visualização (o navegador chama uma vez por story) |
 | POST | `/api/eventos` | público | `{ tipo: "pageview", pagina, utm }` | `{ ok }` — usado para visitas e taxa de conversão |
 | POST | `/api/leads` | público | `{ nome*, telefone e/ou email*, origem, pagina, cidade, objetivo, optin, segmento, credito, administradora, utm, detalhe }` · `detalhe.carta_id` ou `detalhe.juncao_ids[]` são completados pelo servidor com código, parceiro e valores · `website` (anti-robô, deve vir vazio) | `{ ok, id }` — mesmo e-mail/telefone reaproveita o lead e soma uma interação |
-| POST | `/api/simulacoes` | público | `{ lead_id*, parceira_id*, segmento* ("imovel"\|"auto"), credito*, prazo*, lance }` | `{ ok, id, credito, prazo, parcela }` — o servidor recalcula com as taxas vigentes e registra a interação "Simulação concluída" |
+| POST | `/api/simulacoes` | público | `{ lead_id*, parceira_id*, segmento* ("imovel"\|"auto"), credito*, prazo, lance }` | `{ ok, id, credito, prazo (null se a tabela não informa), parcela, modo: "tabela"\|"formula" }` — com tabela oficial o crédito precisa ser uma das faixas (senão 400); registra a interação "Simulação concluída" |
 
 ## Contas
 
@@ -77,7 +77,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 | GET | `/api/admin/documentos/:id/arquivo` | fundador | — | arquivo (registrado na auditoria) |
 | PATCH | `/api/admin/documentos/:id` | fundador | `{ status: em análise\|aprovado\|reenviar, observacao }` | `{ ok }` |
 | PUT | `/api/admin/conteudo` | fundador | `{ empresa, home }` | `{ ok, conteudo }` |
-| PUT | `/api/admin/taxas` | fundador | `{ parceiras: [{ id, tabelaOficial, taxas: { imovel\|auto: { adm, fundo, seguro, prazos[], min, max } } }], financiamento }` | `{ ok, conteudo }` |
+| PUT | `/api/admin/taxas` | fundador | `{ parceiras: [{ id, tabelaOficial, taxas: { imovel\|auto: { adm, fundo, seguro, prazos[], min, max, tabela: [{ credito, parcela, prazo?, parcela_cheia? }] } } }], financiamento }` | `{ ok, conteudo }` — tabela vazia volta a usar a fórmula |
 | POST | `/api/admin/imagem` | fundador | corpo = imagem JPG/PNG/WEBP (até 3 MB) | `{ ok, url }` (bucket público `site`) |
 | GET | `/api/admin/cartas/fontes` | fundador | — | `{ fontes: [{ fonte, nome, remota, ativa, quantidade, destaques, ocultas, atualizadoEm, erro }], vitrine, comissao: { imovel, veiculo } }` |
 | PUT | `/api/admin/cartas/fontes` | fundador | `{ fontes: { playcontempladas: bool, fraga: bool, propria: bool, amostra: bool }, vitrine: { entradaSoComCadastro: bool }, comissao: { imovel: R$, veiculo: R$ } }` (todos opcionais) | `{ ok, fontes }` |

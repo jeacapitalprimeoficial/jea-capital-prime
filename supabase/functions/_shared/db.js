@@ -7,7 +7,7 @@ import { Buffer } from "node:buffer";
 import { env, emSupabase } from "./env.js";
 import { SCHEMA_SQL } from "./schema.js";
 
-const JSON_COLS = new Set(["detalhe", "utm", "segmentos", "prazos", "valor", "dados"]);
+const JSON_COLS = new Set(["detalhe", "utm", "segmentos", "prazos", "valor", "dados", "tabela"]);
 const BOOL_COLS = new Set(["optin", "tabela_oficial", "ativo", "destaque", "oculta", "autoriza", "fixo"]);
 
 function normalizeRow(row) {
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS parceiras (
 CREATE TABLE IF NOT EXISTS parceira_taxas (
   parceira_id TEXT NOT NULL REFERENCES parceiras(id) ON DELETE CASCADE, segmento TEXT NOT NULL,
   adm REAL NOT NULL, fundo REAL NOT NULL, seguro REAL NOT NULL, prazos TEXT NOT NULL,
-  credito_min REAL NOT NULL, credito_max REAL NOT NULL, PRIMARY KEY (parceira_id, segmento)
+  credito_min REAL NOT NULL, credito_max REAL NOT NULL, tabela TEXT, PRIMARY KEY (parceira_id, segmento)
 );
 CREATE TABLE IF NOT EXISTS configuracoes (chave TEXT PRIMARY KEY, valor TEXT NOT NULL, atualizado_em TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS cartas (
@@ -115,7 +115,8 @@ const NOVAS_COLUNAS = [
   ["cartas", "seguro", "REAL", "double precision"],
   ["cartas", "observacoes", "TEXT", "text"],
   ["cartas", "destaque", "INTEGER DEFAULT 0", "boolean default false"],
-  ["cartas", "oculta", "INTEGER DEFAULT 0", "boolean default false"]
+  ["cartas", "oculta", "INTEGER DEFAULT 0", "boolean default false"],
+  ["parceira_taxas", "tabela", "TEXT", "jsonb"] // faixas oficiais: [{ credito, parcela, prazo?, parcela_cheia? }]
 ];
 const PG_EXTRA = `
 create table if not exists depoimentos (
@@ -136,7 +137,7 @@ alter table stories enable row level security;
 
 /* Aumente ESQUEMA_VERSAO sempre que mudar tabelas/colunas (NOVAS_COLUNAS, PG_EXTRA, schema.sql)
    ou o preenchimento inicial (seed em app.js): o banco publicado só se prepara de novo quando ela muda. */
-export const ESQUEMA_VERSAO = "2026-12-07.3";
+export const ESQUEMA_VERSAO = "2026-12-08.1";
 
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");
@@ -185,8 +186,11 @@ export async function connect() {
   const s = new DatabaseSync(file);
   s.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   s.exec(SQLITE_SCHEMA);
-  const existentes = new Set(s.prepare("PRAGMA table_info(cartas)").all().map(c => c.name));
-  for (const [t, c, tipo] of NOVAS_COLUNAS) if (t === "cartas" && !existentes.has(c)) s.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${tipo}`);
+  const colunas = {};
+  for (const [t, c, tipo] of NOVAS_COLUNAS) {
+    colunas[t] = colunas[t] || new Set(s.prepare(`PRAGMA table_info(${t})`).all().map(x => x.name));
+    if (!colunas[t].has(c)) s.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${tipo}`);
+  }
   const db = {
     dialect: "sqlite", file,
     async all(sql, params) { return s.prepare(sql).all(...prepParams(params, "sqlite")).map(normalizeRow); },

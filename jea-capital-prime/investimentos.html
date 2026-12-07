@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const calc = () => {
     const v = Object.fromEntries(new FormData(f));
     const cr = +v.credito, q = +v.qtd, prazo = 200;
-    const s = simular({ parceiraId: "hs", segmento: "imovel", credito: cr, prazo });
+    const s = simular({ parceiraId: "hs", segmento: "imovel", credito: cr, prazo, usarFormula: true });
     const parcelaTotal = s.parcela * q, aluguel = cr * q * +v.aluguel;
     const pat10 = cr * q * Math.pow(1 + +v.valoriz, 10);
     document.getElementById("alav-out").innerHTML = `

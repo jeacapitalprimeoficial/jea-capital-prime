@@ -77,13 +77,17 @@
       <div class="step-pane" data-step="4">
         <span class="eyebrow left">Etapa 4 de 5</span>
         <h2 class="mt-1">Defina o crédito e o prazo</h2>
-        <div class="field mt-2">
+        <div class="field mt-2 hide" id="campo-faixas">
+          <label>Escolha o valor do crédito <span class="muted">(tabela oficial da administradora)</span></label>
+          <div class="faixas" id="faixas"></div>
+        </div>
+        <div class="field mt-2" id="campo-range">
           <label>Valor do crédito</label>
           <div class="range-value" id="v-out"></div>
           <input type="range" id="v-range">
           <div class="flex between small muted"><span id="v-min"></span><span id="v-max"></span></div>
         </div>
-        <div class="field"><label>Prazo (meses)</label><select class="input" id="prazo"></select></div>
+        <div class="field" id="campo-prazo"><label>Prazo (meses)</label><select class="input" id="prazo"></select></div>
         <div class="field"><label>Possui valor para lance?</label>
           <select class="input" id="lance"><option value="0">Não, por enquanto</option><option value="0.1">Sim, até 10% do crédito</option><option value="0.25">Sim, até 25% do crédito</option><option value="0.4">Sim, acima de 30%</option><option value="fgts">Quero usar FGTS</option></select></div>
         <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Voltar</button><button class="btn btn-gold" id="calc">Calcular simulação →</button></div>
@@ -99,8 +103,8 @@
         <h3 class="mt-4" style="color:var(--green-800);font-size:1.15rem">Comparativo entre as parceiras</h3>
         <div class="table-wrap"><table class="table" id="r-table"></table></div>
 
-        <h3 class="mt-4" style="color:var(--green-800);font-size:1.15rem">Consórcio x Financiamento</h3>
-        <div class="bar-compare" id="r-bars"></div>
+        <div id="bloco-fin"><h3 class="mt-4" style="color:var(--green-800);font-size:1.15rem">Consórcio x Financiamento</h3>
+        <div class="bar-compare" id="r-bars"></div></div>
 
         <div class="cta-band mt-4" style="padding:28px">
           <div><h2 style="font-size:1.3rem">Próximo passo: garantir sua cota</h2><p class="mb-0 small">Envie seus documentos na Área do Cliente e receba a análise mais rápido.</p></div>
@@ -184,8 +188,29 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 4. Valores
   const range = document.getElementById("v-range"), out = document.getElementById("v-out"), prazo = document.getElementById("prazo");
+  const faixasDe = (adm, seg) => JEACalc.faixas(c, adm, seg);
   const renderValues = () => {
     const t = c.parceiras.find(p => p.id === state.adm).taxas[state.seg];
+    const fx = faixasDe(state.adm, state.seg);
+    document.getElementById("campo-faixas").classList.toggle("hide", !fx.length);
+    document.getElementById("campo-range").classList.toggle("hide", !!fx.length);
+    if (fx.length) {
+      // tabela oficial: o cliente escolhe uma das faixas (começa pela mais próxima do valor pedido)
+      const alvo = state.valor || 300000;
+      const perto = fx.reduce((a, b) => Math.abs(b.credito - alvo) < Math.abs(a.credito - alvo) ? b : a);
+      state.valor = perto.credito;
+      const desenhar = () => {
+        document.getElementById("faixas").innerHTML = fx.map(l => `<button type="button" class="faixa ${l.credito === state.valor ? "on" : ""}" data-faixa="${l.credito}"><b>${fmt.brl0(l.credito)}</b><span>${fmt.brl(l.parcela)}/mês${l.prazo ? " · " + l.prazo + "x" : ""}</span></button>`).join("");
+        document.querySelectorAll("[data-faixa]").forEach(b => b.onclick = () => { state.valor = +b.dataset.faixa; desenhar(); });
+      };
+      desenhar();
+      // prazo só aparece se a tabela informar
+      const prazosTab = [...new Set(fx.map(l => l.prazo).filter(Boolean))];
+      document.getElementById("campo-prazo").classList.toggle("hide", !prazosTab.length);
+      if (prazosTab.length) { prazo.innerHTML = prazosTab.map(p => `<option value="${p}">${p} meses</option>`).join(""); }
+      return;
+    }
+    document.getElementById("campo-prazo").classList.remove("hide");
     range.min = t.min; range.max = t.max; range.step = state.seg === "auto" ? 5000 : 10000;
     range.value = Math.min(Math.max(state.valor || (state.seg === "auto" ? 100000 : 500000), t.min), t.max);
     document.getElementById("v-min").textContent = fmt.brl0(t.min);
@@ -198,7 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 5. Resultado
   document.getElementById("calc").onclick = async () => {
-    state.valor = +range.value;
+    if (!faixasDe(state.adm, state.seg).length) state.valor = +range.value;
     const pz = +prazo.value, lance = document.getElementById("lance");
     const btnCalc = document.getElementById("calc"); btnCalc.disabled = true;
     // grava a simulação no banco (o servidor confere o cálculo com as taxas vigentes)
@@ -213,30 +238,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnCalc.disabled = false;
     const r = simular({ parceiraId: state.adm, segmento: state.seg, credito: state.valor, prazo: pz });
     const segNome = state.seg === "imovel" ? "imóvel" : "automóvel";
+    const prazoTxt = r.prazo ? r.prazo + " meses" : "prazo conforme o grupo";
     document.getElementById("r-title").textContent = `${r.parceira.nome} · ${segNome} de ${fmt.brl0(r.credito)}`;
+    if (r.modo === "tabela") {
+      document.getElementById("r-hero").innerHTML = `
+      <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">tabela oficial ${r.parceira.curto}</div></div>
+      <div><div class="l">Crédito</div><div class="v">${fmt.brl0(r.credito)}</div><div class="small" style="opacity:.7">${prazoTxt}</div></div>
+      <div><div class="l">${r.parcelaCheia ? "Parcela após a contemplação" : (r.economia !== null ? "Economia vs. financiamento" : "Juros")}</div><div class="v">${r.parcelaCheia ? fmt.brl(r.parcelaCheia) : (r.economia !== null ? fmt.brl0(r.economia) : "R$ 0")}</div><div class="small" style="opacity:.7">${r.parcelaCheia ? "valor da tabela" : (r.economia !== null ? "no custo total" : "consórcio não tem juros")}</div></div>`;
+      document.getElementById("r-notice").innerHTML = `<b>Valores da tabela oficial da ${r.parceira.nome}.</b> Parcela sujeita a reajuste anual e às regras do grupo; disponibilidade confirmada pelo consultor.${r.prazo ? "" : " O prazo e as condições de cada grupo são informados no atendimento."}`;
+    } else {
     document.getElementById("r-hero").innerHTML = `
       <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${pz} meses</div></div>
       <div><div class="l">Parcela reduzida*</div><div class="v">${fmt.brl(r.parcelaReduzida)}</div><div class="small" style="opacity:.7">até a contemplação</div></div>
       <div><div class="l">Economia vs. financiamento</div><div class="v">${fmt.brl0(r.economia)}</div><div class="small" style="opacity:.7">no custo total</div></div>`;
     document.getElementById("r-notice").innerHTML = `<b>Simulação ilustrativa.</b> Taxa de administração ${fmt.pct(r.taxas.adm)} + fundo de reserva ${fmt.pct(r.taxas.fundo)} + seguro ${fmt.pct(r.taxas.seguro)} a.m. ${r.parceira.tabelaOficial ? "" : "<br>⚠ Taxas provisórias — serão substituídas pela tabela oficial da " + r.parceira.curto + "."} *Disponibilidade de parcela reduzida varia por grupo.`;
+    }
 
     // comparativo entre parceiras do mesmo segmento
     const rows = c.parceiras.filter(p => p.segmentos.includes(state.seg)).map(p => {
-      const t = p.taxas[state.seg];
-      const pzz = t.prazos.includes(pz) ? pz : t.prazos.reduce((a, b) => Math.abs(b - pz) < Math.abs(a - pz) ? b : a);
-      const cr = Math.min(Math.max(state.valor, t.min), t.max);
-      return { p, s: simular({ parceiraId: p.id, segmento: state.seg, credito: cr, prazo: pzz }), pzz };
-    });
-    const best = rows.reduce((a, b) => a.s.totalConsorcio < b.s.totalConsorcio ? a : b);
-    document.getElementById("r-table").innerHTML = `<thead><tr><th>Administradora</th><th>Prazo</th><th>Taxa adm.</th><th>Parcela</th><th>Custo total</th><th></th></tr></thead><tbody>` +
-      rows.map(({ p, s, pzz }) => `<tr ${p.id === state.adm ? 'style="background:#fbf6ea"' : ""}><td><b>${p.nome}</b></td><td>${pzz}m</td><td>${fmt.pct(s.taxas.adm)}</td><td>${fmt.brl(s.parcela)}</td><td>${fmt.brl0(s.totalConsorcio)}</td><td>${p === best.p ? '<span class="badge ok">Menor custo</span>' : ""}</td></tr>`).join("") + "</tbody>";
+      const t = p.taxas[state.seg], fx = faixasDe(p.id, state.seg);
+      // com tabela: a faixa mais próxima do crédito escolhido; sem tabela: fórmula com o mesmo crédito
+      const cr = fx.length ? fx.reduce((a, b) => Math.abs(b.credito - state.valor) < Math.abs(a.credito - state.valor) ? b : a).credito : Math.min(Math.max(state.valor, t.min), t.max);
+      const alvoPz = pz || t.prazos[t.prazos.length - 2];
+      const pzz = t.prazos.includes(alvoPz) ? alvoPz : t.prazos.reduce((a, b) => Math.abs(b - alvoPz) < Math.abs(a - alvoPz) ? b : a);
+      return { p, s: simular({ parceiraId: p.id, segmento: state.seg, credito: cr, prazo: pzz }) };
+    }).filter(x => x.s);
+    const comTotal = rows.filter(x => x.s.totalConsorcio !== null);
+    // "Menor custo" só quando todas têm custo total (tabela sem prazo não permite comparar)
+    const best = comTotal.length > 1 && comTotal.length === rows.length ? comTotal.reduce((a, b) => a.s.totalConsorcio < b.s.totalConsorcio ? a : b) : null;
+    document.getElementById("r-table").innerHTML = `<thead><tr><th>Administradora</th><th>Crédito</th><th>Prazo</th><th>Parcela</th><th>Custo total</th><th></th></tr></thead><tbody>` +
+      rows.map(({ p, s }) => `<tr ${p.id === state.adm ? 'style="background:#fbf6ea"' : ""}><td><b>${p.nome}</b><div class="small muted">${s.modo === "tabela" ? "tabela oficial" : "estimativa"}</div></td><td>${fmt.brl0(s.credito)}</td><td>${s.prazo ? s.prazo + "m" : "conforme grupo"}</td><td>${fmt.brl(s.parcela)}</td><td>${s.totalConsorcio !== null ? fmt.brl0(s.totalConsorcio) : "—"}</td><td>${best && p === best.p ? '<span class="badge ok">Menor custo</span>' : ""}</td></tr>`).join("") + "</tbody>";
 
-    const max = r.financiamento.total;
-    document.getElementById("r-bars").innerHTML = `
+    document.getElementById("bloco-fin").classList.toggle("hide", !(r.financiamento && r.totalConsorcio !== null));
+    const max = r.financiamento ? r.financiamento.total : 1;
+    if (r.financiamento && r.totalConsorcio !== null) document.getElementById("r-bars").innerHTML = `
       <div class="bar-row"><span>Financiamento (${fmt.pct(r.financiamento.taxaAno)} a.a.)</span><div class="bar"><i style="width:100%"></i></div><b>${fmt.brl0(r.financiamento.total)}</b></div>
       <div class="bar-row"><span>Consórcio ${r.parceira.curto}</span><div class="bar"><i class="gold" style="width:${r.totalConsorcio / max * 100}%"></i></div><b>${fmt.brl0(r.totalConsorcio)}</b></div>`;
 
-    const msg = `Olá! Fiz uma simulação no site: ${r.parceira.nome}, ${segNome} de ${fmt.brl0(r.credito)} em ${pz} meses (parcela ${fmt.brl(r.parcela)}). Quero falar com um consultor.`;
+    const msg = `Olá! Fiz uma simulação no site: ${r.parceira.nome}, ${segNome} de ${fmt.brl0(r.credito)}${r.prazo ? " em " + r.prazo + " meses" : ""} (parcela ${fmt.brl(r.parcela)}). Quero falar com um consultor.`;
     document.getElementById("r-wa").href = waLink(msg);
 
     go(5);

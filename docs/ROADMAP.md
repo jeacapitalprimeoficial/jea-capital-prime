@@ -28,6 +28,7 @@
 | 07/12/2026 | Endereço (Rua Capitão João Gomide, 93 — São José do Rio Preto/SP) e horário de atendimento no site, editáveis no painel, com dados estruturados para o Google |
 | 07/12/2026 | **Site publicado** (GitHub Pages `twentzz/jea-capital-prime` + Supabase), nas contas do desenvolvedor, para transferir ao dono depois |
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
+| 08/12/2026 | Simulador com **tabela oficial** por administradora (faixas de crédito e parcela), editável no painel (Taxas); tabela da HS imóvel cadastrada (18 faixas, R$ 100 mil a R$ 800 mil) |
 | 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
@@ -35,7 +36,8 @@
 
 | Item | Situação | Depende de |
 |---|---|---|
-| Tabelas oficiais de Rodobens, HS e Serello | Simulador usa taxas **provisórias** | Tabelas (usuário está providenciando) |
+| Tabelas oficiais | HS imóvel recebida e cadastrada (08/12/2026). Faltam **Rodobens**, **Serello** e **HS automóvel** (se a HS vender automóvel) | Usuário |
+| Dúvidas da tabela HS imóvel | Confirmar: **prazo**; se a parcela é **reduzida** até a contemplação (e qual a parcela cheia); faixas fora do padrão (R$ 166 mil, 198 mil, 220 mil, 360 mil); "150.000,09" = 150.000,00? | Usuário/HS |
 
 ## Próximos passos (em ordem sugerida)
 

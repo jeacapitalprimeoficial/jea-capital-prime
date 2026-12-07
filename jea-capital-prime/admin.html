@@ -414,6 +414,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="field"><label>Crédito mín.</label><input class="input" type="number" data-raw="${pi}.${seg}.min" value="${t.min}"></div>
         <div class="field"><label>Crédito máx.</label><input class="input" type="number" data-raw="${pi}.${seg}.max" value="${t.max}"></div>
         <div class="field"><label>Prazos (meses)</label><input class="input" data-pz="${pi}.${seg}" value="${t.prazos.join(", ")}"></div>
+        <div class="field" style="grid-column:1/-1"><label>Tabela oficial de parcelas — uma faixa por linha: <b>crédito; parcela; prazo</b> (prazo opcional). Preenchida, o simulador usa só estas faixas; vazia, usa as taxas acima.</label>
+          <textarea class="input" rows="${Math.min(10, Math.max(3, (t.tabela || []).length + 1))}" data-tab="${pi}.${seg}" placeholder="100.000,00; 279,54&#10;125.000,00; 349,00; 200">${(t.tabela || []).map(l => [fmt.brl(l.credito).replace("R$", "").trim(), fmt.brl(l.parcela).replace("R$", "").trim(), l.prazo || ""].filter(x => x !== "").join("; ")).join("\n")}</textarea></div>
       </div>`).join("")}</div>`).join("");
     ft["fin.imovel"].value = +(C.financiamento.imovel.jurosAno * 100).toFixed(2);
     ft["fin.auto"].value = +(C.financiamento.auto.jurosAno * 100).toFixed(2);
@@ -425,6 +427,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     ft.querySelectorAll("[data-raw]").forEach(i => { const [p, s, k] = i.dataset.raw.split("."); parceiras[p].taxas[s][k] = +i.value; });
     ft.querySelectorAll("[data-pz]").forEach(i => { const [p, s] = i.dataset.pz.split("."); parceiras[p].taxas[s].prazos = i.value.split(/[,; ]+/).map(Number).filter(Boolean).sort((a, b) => a - b); });
     ft.querySelectorAll("[data-of]").forEach(i => parceiras[i.dataset.of].tabelaOficial = i.checked);
+    // tabela colada: "100.000,00; 279,54; 200" (aceita R$, pontos de milhar e vírgula decimal)
+    const numBR = v => { const x = String(v || "").replace(/[R$\s]/g, ""); return Number(x.includes(",") ? x.replace(/\./g, "").replace(",", ".") : x.replace(/\.(?=\d{3}(\D|$))/g, "")); };
+    let erroTab = null;
+    ft.querySelectorAll("[data-tab]").forEach(i => {
+      const [p, s] = i.dataset.tab.split(".");
+      parceiras[p].taxas[s].tabela = i.value.split("\n").map(l => l.trim()).filter(Boolean).map((l, n) => {
+        const [c, pa, pz] = l.split(/\s*[;\t|]\s*/);
+        const linha = { credito: numBR(c), parcela: numBR(pa) };
+        if (pz) linha.prazo = Math.round(numBR(pz));
+        if (!(linha.credito > 0 && linha.parcela > 0)) erroTab = `${parceiras[p].nome} (${s === "imovel" ? "imóvel" : "automóvel"}), linha ${n + 1}: "${l}"`;
+        return linha;
+      });
+    });
+    if (erroTab) return toast("Linha inválida na tabela de parcelas — " + erroTab);
     const financiamento = { imovel: { ...C.financiamento.imovel, jurosAno: ft["fin.imovel"].value / 100 }, auto: { ...C.financiamento.auto, jurosAno: ft["fin.auto"].value / 100 } };
     const r = await submitting(ft, () => api("/api/admin/taxas", { method: "PUT", body: { parceiras, financiamento } }));
     C = r.conteudo; toast("Taxas salvas. O simulador já usa os novos valores.");
