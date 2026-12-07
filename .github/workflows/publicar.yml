@@ -1,0 +1,64 @@
+# Publicação automática a cada envio para a branch "main":
+#   1) API  → Supabase Edge Function "api"
+#   2) Site → GitHub Pages (pasta jea-capital-prime), já apontando para a API
+#
+# Configuração única no repositório (Settings):
+#   - Pages › Source: "GitHub Actions"
+#   - Secrets and variables › Actions › Variables:  SUPABASE_PROJECT_REF  (ex.: abcdefghijklmnop)
+#   - Secrets and variables › Actions › Secrets:    SUPABASE_ACCESS_TOKEN (Supabase › Account › Access Tokens)
+name: Publicar site e API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  api:
+    name: API (Supabase Edge Function)
+    runs-on: ubuntu-latest
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sincronizar arquivos compartilhados
+        run: node scripts/sincronizar.js
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Publicar a função "api"
+        run: supabase functions deploy api --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+
+  site:
+    name: Site (GitHub Pages)
+    runs-on: ubuntu-latest
+    needs: api
+    if: ${{ always() && (needs.api.result == 'success' || needs.api.result == 'skipped') }}
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apontar o site para a API do Supabase
+        if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+        run: echo "window.JEA_API_BASE = \"https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co/functions/v1\";" > jea-capital-prime/js/config.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: jea-capital-prime
+      - id: publicar
+        uses: actions/deploy-pages@v4

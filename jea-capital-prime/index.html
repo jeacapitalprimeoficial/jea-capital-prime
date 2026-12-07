@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J&A Capital Prime | Consórcio de Imóveis e Automóveis</title>
+<meta name="description" content="Consórcio de imóveis e automóveis, cartas contempladas e estratégias de patrimônio com Rodobens, HS Consórcios e Serello. Simule grátis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- HERO + simulador rápido -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow left">Investimentos · Estratégias · Patrimônio</span>
+      <h1 id="hero-title"></h1>
+      <p class="lead" id="hero-sub"></p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="simulador.html">Simular meu consórcio</a>
+        <a class="btn btn-outline" href="contempladas.html">Ver cartas contempladas</a>
+      </div>
+      <div class="trust-row">
+        <span id="t1"></span><span id="t2"></span><span id="t3"></span>
+      </div>
+    </div>
+
+    <form class="quick-card" id="quick">
+      <h3>Simulação em 30 segundos</h3>
+      <p class="muted small mb-0">Descubra quanto custa conquistar seu bem sem juros.</p>
+      <div class="seg-toggle" role="tablist">
+        <button type="button" class="on" data-seg="imovel"></button>
+        <button type="button" data-seg="auto"></button>
+      </div>
+      <div class="field">
+        <label for="q-val">Valor do crédito desejado</label>
+        <div class="range-value" id="q-val-out">R$ 500.000</div>
+        <input type="range" id="q-val" min="100000" max="1500000" step="10000" value="500000">
+      </div>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="field"><label>Nome</label><input class="input" name="nome" required placeholder="Seu nome"></div>
+      <div class="grid-2">
+        <div class="field"><label>WhatsApp</label><input class="input" name="telefone" required placeholder="(00) 00000-0000"></div>
+        <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required placeholder="voce@email.com"></div>
+      </div>
+      <label class="check"><input type="checkbox" required checked> Aceito receber a simulação e o contato de um consultor (LGPD).</label>
+      <button class="btn btn-gold btn-block">Ver minha parcela</button>
+    </form>
+  </div>
+</section>
+
+<!-- KPIs da J&A -->
+<div class="container"><div class="kpis" id="kpis"></div></div>
+
+<!-- Ticker de cartas -->
+<div class="ticker mt-4" aria-label="Cartas contempladas disponíveis"><div class="ticker-track" id="ticker"></div></div>
+
+<!-- Cartas contempladas em destaque -->
+<section class="section" id="contempladas">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Crédito liberado</span>
+      <h2>Cartas contempladas em destaque</h2>
+      <p>Cartas já sorteadas, prontas para comprar seu imóvel ou veículo agora — sem esperar pela contemplação. Atualizadas diariamente.</p>
+    </div>
+    <div class="cards" id="destaques"></div>
+    <div class="center mt-3"><a class="btn btn-outline on-light" href="contempladas.html">Ver todas as cartas →</a></div>
+  </div>
+</section>
+
+<!-- Consórcio x Financiamento -->
+<section class="section" style="background:#fff">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Análise real</span>
+      <h2>Consórcio ou financiamento?</h2>
+      <p>Uma casa de <b id="cmp-val">R$ 500 mil</b> pode custar muito mais do que você imagina. Compare o custo total no mesmo prazo.</p>
+    </div>
+    <div class="compare" id="compare"></div>
+    <div class="bar-compare" id="bars"></div>
+    <p class="small muted center mt-2">Financiamento com CET de <span id="cmp-tx"></span> a.a. e 20% de entrada; consórcio com taxas ilustrativas da parceira. Valores apenas para comparação.</p>
+  </div>
+</section>
+
+<!-- Dados de mercado -->
+<section class="section dark">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Mercado em números</span>
+      <h2>O consórcio nunca cresceu tanto no Brasil</h2>
+      <p>Com juros altos, cada vez mais brasileiros trocam o financiamento pelo consórcio para comprar à vista e construir patrimônio.</p>
+    </div>
+    <div class="cards" id="mercado"></div>
+  </div>
+</section>
+
+<!-- Soluções -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Soluções</span>
+      <h2>Uma estratégia para cada objetivo</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="icon-badge" data-ic="house"></div><h3>Consórcio de Imóvel</h3><p class="muted">Casa, apartamento, terreno, construção, reforma ou quitação de financiamento. Créditos de R$ 80 mil a R$ 2 milhões.</p><a class="btn btn-ghost btn-sm" href="simulador.html?seg=imovel">Simular imóvel</a></div>
+      <div class="card"><div class="icon-badge" data-ic="car"></div><h3>Consórcio de Automóvel</h3><p class="muted">Carros novos ou seminovos, motos e utilitários, com parcelas que cabem no planejamento.</p><a class="btn btn-ghost btn-sm" href="simulador.html?seg=auto">Simular automóvel</a></div>
+      <div class="card"><div class="icon-badge" data-ic="key"></div><h3>Carta Contemplada</h3><p class="muted">Crédito já liberado: pague a entrada, transfira a carta e use em poucos dias.</p><a class="btn btn-ghost btn-sm" href="contempladas.html">Ver cartas</a></div>
+      <div class="card"><div class="icon-badge" data-ic="chart"></div><h3>Investimento Patrimonial</h3><p class="muted">Alavancagem com imóveis para renda, venda de cartas e proteção contra a inflação.</p><a class="btn btn-ghost btn-sm" href="investimentos.html">Conhecer estratégias</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- Como funciona -->
+<section class="section dark" id="como-funciona">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Passo a passo</span>
+      <h2>Como funciona com a J&amp;A</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><h4>Diagnóstico</h4><p class="muted small">Entendemos seu objetivo, prazo e capacidade de pagamento.</p></div>
+      <div class="step"><h4>Simulação comparada</h4><p class="muted small">Comparamos Rodobens, HS e Serello para encontrar o melhor grupo.</p></div>
+      <div class="step"><h4>Estratégia de lance</h4><p class="muted small">Planejamos lance livre, fixo ou embutido para antecipar sua contemplação.</p></div>
+      <div class="step"><h4>Contemplação e compra</h4><p class="muted small">Acompanhamos análise de documentos, avaliação do bem e liberação do crédito.</p></div>
+    </div>
+    <div class="center mt-4"><a class="btn btn-gold" href="simulador.html">Começar meu planejamento</a></div>
+  </div>
+</section>
+
+<!-- Parceiros -->
+<section class="section" id="parceiros">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Parcerias</span>
+      <h2>Trabalhamos com as melhores administradoras</h2>
+      <p>Solidez e confiança · Mais oportunidades · Segurança em cada etapa · Atendimento especializado</p>
+    </div>
+    <div class="partners" id="partners"></div>
+  </div>
+</section>
+
+<!-- Benefícios / fidelização -->
+<section class="section" style="background:#fff">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Clube Prime</span>
+      <h2>Vantagens de ser cliente J&amp;A</h2>
+      <p>Acompanhamento do início ao fim — e benefícios para quem continua construindo patrimônio com a gente.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="icon-badge" data-ic="target"></div><h3>Estratégia de lance mensal</h3><p class="muted">Relatório com os lances vencedores do seu grupo e recomendação personalizada todo mês.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="bell"></div><h3>Alerta de contemplação</h3><p class="muted">Aviso no WhatsApp assim que sair o resultado da assembleia.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="gift"></div><h3>Indique e ganhe</h3><p class="muted">Indicou um amigo que fechou? Você recebe bônus a cada indicação concretizada.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="lock"></div><h3>Área do cliente</h3><p class="muted">Documentos, simulações e status do processo em um só lugar, com respostas mais rápidas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Depoimentos -->
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Quem já conquistou</span><h2>Histórias de clientes</h2></div>
+    <div class="testimonials" id="depo"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="background:#fff">
+  <div class="container" style="max-width:860px">
+    <div class="section-head"><span class="eyebrow">Dúvidas</span><h2>Perguntas frequentes</h2></div>
+    <div class="faq">
+      <details><summary>Consórcio tem juros?</summary><p>Não. Você paga o valor do crédito mais uma taxa de administração diluída nas parcelas, além de fundo de reserva e seguro, conforme cada administradora.</p></details>
+      <details><summary>O que é carta contemplada?</summary><p>É uma cota de consórcio que já foi sorteada ou contemplada por lance. Você paga uma entrada ao titular, assume as parcelas restantes e usa o crédito após a transferência aprovada pela administradora.</p></details>
+      <details><summary>Como aumentar as chances de ser contemplado?</summary><p>Com uma estratégia de lance (livre, fixo ou embutido). O lance embutido permite usar parte da própria carta como lance. Nossos consultores analisam o histórico do grupo para indicar o melhor valor.</p></details>
+      <details><summary>Posso usar o FGTS?</summary><p>Sim, em consórcios de imóvel o FGTS pode ser usado para lance, complemento de crédito ou amortização, seguindo as regras da Caixa.</p></details>
+      <details><summary>Quais documentos preciso enviar?</summary><p>Documento com foto, CPF, comprovante de residência e de renda. Você pode anexá-los com segurança na Área do Cliente para agilizar a análise.</p></details>
+      <details><summary>As administradoras são seguras?</summary><p>Rodobens, HS Consórcios e Serello são autorizadas e fiscalizadas pelo Banco Central do Brasil.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div><h2>Mais que crédito. É planejamento para os seus sonhos.</h2><p class="mb-0">Fale agora com um especialista da J&amp;A Capital Prime.</p></div>
+      <div class="flex"><a class="btn btn-green" href="simulador.html">Simular agora</a><a class="btn btn-ghost" id="cta-wa" target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { content, fmt, icon, cartaCard, leadModal, simular, leads, phoneMask, waLink } = JEA;
+  const c = content();
+
+  // Hero
+  document.getElementById("hero-title").innerHTML = c.home.heroTitulo;
+  document.getElementById("hero-sub").textContent = c.home.heroSubtitulo;
+  if (c.home.heroImagem) document.getElementById("hero").style.setProperty("--hero-img", `url('${c.home.heroImagem}')`);
+  document.getElementById("t1").innerHTML = icon("shield", 18) + " Administradoras autorizadas pelo BACEN";
+  document.getElementById("t2").innerHTML = icon("percent", 18) + " Sem juros";
+  document.getElementById("t3").innerHTML = icon("star", 18) + " Escritório Destaque Serello";
+  document.querySelectorAll("[data-ic]").forEach(e => e.innerHTML = icon(e.dataset.ic, 26));
+
+  // KPIs
+  document.getElementById("kpis").innerHTML = c.home.kpis.map(k =>
+    `<div class="kpi"><div class="value">${k.valor}</div><div class="label">${k.label}</div><div class="src">${k.fonte}</div></div>`).join("");
+  document.getElementById("mercado").innerHTML = c.home.mercado.map(k =>
+    `<div class="card"><div class="value gold-text" style="font-family:var(--font-display);font-size:2.2rem;font-weight:700">${k.valor}</div><p class="mb-0">${k.label}</p><p class="small muted mb-0 mt-1">Fonte: ${k.fonte}</p></div>`).join("");
+
+  // Cartas (banco de dados / PlayContempladas)
+  const todas = await JEA.cartas();
+  const cartas = todas.filter(x => x.status.startsWith("dispon"));
+  const parceirasNomes = /rodobens|hs|serello/i;
+  const destaque = cartas.filter(x => parceirasNomes.test(x.administradora)).slice(0, 4)
+    .concat(cartas.filter(x => x.segmento !== "imóvel").slice(0, 2));
+  document.getElementById("destaques").innerHTML = destaque.map(cartaCard).join("");
+  const tk = cartas.slice(0, 40).map(x => `<span>${x.segmento === "imóvel" ? "🏠" : "🚗"} ${JEA.esc(x.administradora)} · Crédito <b>${fmt.brl0(x.credito)}</b> · Entrada ${fmt.brl0(x.entrada)} · ${x.prazo}× ${fmt.brl0(x.parcela)}</span>`).join("");
+  document.getElementById("ticker").innerHTML = tk + tk;
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-quero]");
+    if (!b) return;
+    const carta = todas.find(x => String(x.codigo) === b.dataset.quero);
+    leadModal({ titulo: `Reservar carta #${carta.codigo}`, texto: `${carta.administradora} · crédito de ${fmt.brl0(carta.credito)} com entrada de ${fmt.brl0(carta.entrada)}. Um consultor confirma a disponibilidade com você.`, origem: "Carta contemplada", detalhe: { carta: carta.codigo, credito: carta.credito, administradora: carta.administradora } });
+  });
+
+  // Comparativo
+  const r = simular({ parceiraId: "hs", segmento: "imovel", credito: 500000, prazo: 200 });
+  document.getElementById("cmp-tx").textContent = fmt.pct(r.financiamento.taxaAno);
+  document.getElementById("compare").innerHTML = `
+    <div class="col"><span class="eyebrow left" style="color:var(--muted)">Financiamento bancário</span>
+      <div class="big mt-1">${fmt.brl0(r.financiamento.total)}</div><p class="muted small">custo total do imóvel de R$ 500 mil</p>
+      <ul><li><span>Entrada</span><b>${fmt.brl0(r.financiamento.entrada)}</b></li><li><span>Parcela (200×)</span><b>${fmt.brl0(r.financiamento.parcela)}</b></li><li><span>Juros pagos</span><b style="color:var(--danger)">${fmt.brl0(r.financiamento.juros)}</b></li></ul></div>
+    <div class="col win"><span class="eyebrow left">Consórcio J&amp;A</span>
+      <div class="big mt-1 gold-text">${fmt.brl0(r.totalConsorcio)}</div><p class="small" style="opacity:.75">custo total do mesmo crédito</p>
+      <ul><li><span>Entrada</span><b>R$ 0</b></li><li><span>Parcela (200×)</span><b>${fmt.brl0(r.parcela)}</b></li><li><span>Economia estimada</span><b style="color:var(--gold-300)">${fmt.brl0(r.economia)}</b></li></ul></div>`;
+  const max = r.financiamento.total;
+  document.getElementById("bars").innerHTML = `
+    <div class="bar-row"><span>Financiamento</span><div class="bar"><i style="width:100%"></i></div><b>${fmt.brl0(r.financiamento.total)}</b></div>
+    <div class="bar-row"><span>Consórcio</span><div class="bar"><i class="gold" style="width:${r.totalConsorcio / max * 100}%"></i></div><b>${fmt.brl0(r.totalConsorcio)}</b></div>`;
+
+  // Parceiros
+  const logoClass = { rodobens: "rodobens", hs: "hs", serello: "serello" };
+  document.getElementById("partners").innerHTML = c.parceiras.map(p => `
+    <div class="partner"><div class="partner-logo ${logoClass[p.id]}">${p.id === "hs" ? "HS consórcio" : p.id === "serello" ? "✿ serello" : "Rodobens"}</div>
+      <h3 style="font-size:1.05rem;color:var(--green-800)">${p.nome}</h3>
+      <div class="chips">${p.segmentos.map(s => `<span class="chip">${s === "imovel" ? "Imóvel" : "Automóvel"}</span>`).join("")}</div>
+      <p class="muted small">${p.destaque}</p>
+      <a class="btn btn-ghost btn-sm" href="simulador.html?adm=${p.id}">Simular com ${p.curto}</a></div>`).join("");
+
+  // Depoimentos
+  document.getElementById("depo").innerHTML = c.depoimentos.map(d =>
+    `<blockquote class="quote"><div class="stars">★★★★★</div>“${d.texto}”<footer><b>${d.autor}</b> · ${d.detalhe}</footer></blockquote>`).join("");
+  document.getElementById("cta-wa").href = waLink();
+
+  // Simulador rápido
+  let seg = "imovel";
+  const range = document.getElementById("q-val"), out = document.getElementById("q-val-out");
+  const segBtns = document.querySelectorAll(".seg-toggle button");
+  segBtns[0].innerHTML = icon("house", 18) + " Imóvel"; segBtns[1].innerHTML = icon("car", 18) + " Automóvel";
+  segBtns.forEach(b => b.onclick = () => {
+    segBtns.forEach(x => x.classList.toggle("on", x === b)); seg = b.dataset.seg;
+    if (seg === "auto") { range.min = 30000; range.max = 400000; range.step = 5000; range.value = 100000; }
+    else { range.min = 100000; range.max = 1500000; range.step = 10000; range.value = 500000; }
+    out.textContent = fmt.brl0(range.value);
+  });
+  range.oninput = () => out.textContent = fmt.brl0(range.value);
+  const q = document.getElementById("quick");
+  phoneMask(q.telefone);
+  q.onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(q));
+    await JEA.submitting(q, () => leads.add({ ...fd, optin: true, origem: "Simulação rápida (home)", segmento: seg, credito: Number(range.value), detalhe: { segmento: seg, credito: Number(range.value) } }));
+    location.href = `simulador.html?seg=${seg}&valor=${range.value}&step=2`;
+  };
+
+  JEA.exitIntent();
+});
+</script>
+</body>
+</html>

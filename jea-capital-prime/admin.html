@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Fundador | J&A Capital Prime</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="login-wrap" id="login">
+  <!-- Primeira configuração -->
+  <form class="login-card hide" id="f-setup">
+    <div class="center"><span class="eyebrow">Primeiro acesso</span></div>
+    <h1 class="mt-1">Criar conta de fundador</h1>
+    <p class="muted small center">Esta tela só aparece uma vez. A conta criada terá acesso total ao painel.</p>
+    <div class="field"><label>Nome</label><input class="input" name="nome" required autocomplete="name"></div>
+    <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="username"></div>
+    <div class="field"><label>Senha (mínimo 10 caracteres)</label><input class="input" type="password" name="senha" required minlength="10" autocomplete="new-password"></div>
+    <div class="field hide" id="setup-code"><label>Código de configuração</label><input class="input" name="codigo" autocomplete="off"></div>
+    <button class="btn btn-gold btn-block">Criar conta e entrar</button>
+  </form>
+  <!-- Login -->
+  <form class="login-card hide" id="f-login">
+    <div class="center"><span class="eyebrow">Acesso restrito</span></div>
+    <h1 class="mt-1">Painel do Fundador</h1>
+    <p class="muted small center">Leads, relatórios e edição do conteúdo do site.</p>
+    <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="username"></div>
+    <div class="field"><label>Senha</label><input class="input" type="password" name="senha" required autocomplete="current-password"></div>
+    <button class="btn btn-gold btn-block">Entrar</button>
+  </form>
+</div>
+
+<div class="app-shell hide" id="app">
+  <aside class="sidebar">
+    <div class="who"><span class="small" style="color:rgba(247,242,232,.6)">Fundador</span><b id="who"></b></div>
+    <button data-view="dash" class="on"></button>
+    <button data-view="leads"></button>
+    <button data-view="docs"></button>
+    <button data-view="site"></button>
+    <button data-view="taxas"></button>
+    <button data-view="cartas"></button>
+    <button data-view="audit"></button>
+    <button id="logout"></button>
+  </aside>
+  <main class="app-main">
+
+    <!-- Dashboard -->
+    <section class="view on" data-v="dash">
+      <div class="flex between"><h2 class="mb-0">Visão geral</h2>
+        <div class="flex no-print"><button class="btn btn-ghost btn-sm" id="refresh">Atualizar</button><button class="btn btn-gold btn-sm" onclick="window.print()">Imprimir relatório</button></div></div>
+      <div class="stat-grid mt-2" id="stats"></div>
+      <div class="editor-grid">
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Leads nos últimos 7 dias</h3><div class="mini-chart" id="chart-days"></div></div>
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Origem das captações</h3><div id="chart-origem" class="mt-2"></div></div>
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Interesse por administradora</h3><div id="chart-adm" class="mt-2"></div></div>
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.05rem">Funil</h3><div id="chart-funil" class="mt-2"></div></div>
+      </div>
+    </section>
+
+    <!-- Leads -->
+    <section class="view" data-v="leads">
+      <div class="flex between"><h2 class="mb-0">Relatório de leads</h2>
+        <div class="flex no-print"><button class="btn btn-ghost btn-sm" id="csv">Exportar Excel (CSV)</button><button class="btn btn-gold btn-sm" onclick="window.print()">Salvar PDF</button></div></div>
+      <form class="filters lead-filters mt-2 no-print" id="lf" onsubmit="return false">
+        <div class="field"><label>Buscar</label><input class="input" name="q" placeholder="Nome, e-mail ou telefone"></div>
+        <div class="field"><label>Origem</label><select class="input" name="origem"><option value="">Todas</option></select></div>
+        <div class="field"><label>Status</label><select class="input" name="status"><option value="">Todos</option><option>novo</option><option>em contato</option><option>proposta</option><option>fechado</option><option>perdido</option></select></div>
+        <div class="field"><label>De</label><input class="input" type="date" name="de"></div>
+        <div class="field"><label>Até</label><input class="input" type="date" name="ate"></div>
+      </form>
+      <p class="small muted" id="lcount"></p>
+      <div class="table-wrap"><table class="table" id="ltable"></table></div>
+    </section>
+
+    <!-- Documentos -->
+    <section class="view" data-v="docs">
+      <h2>Documentos recebidos</h2>
+      <p class="muted">Documentos anexados pelos clientes na Área do Cliente. Aprove ou peça reenvio — o cliente vê o status na conta dele.</p>
+      <div class="table-wrap"><table class="table" id="dtable"></table></div>
+    </section>
+
+    <!-- Editar site -->
+    <section class="view" data-v="site">
+      <div class="flex between"><h2 class="mb-0">Editar conteúdo do site</h2>
+        <a class="btn btn-outline on-light btn-sm" href="index.html" target="_blank">Ver site</a></div>
+      <form id="f-site" class="mt-2">
+        <div class="editor-grid">
+          <div class="panel">
+            <h3 style="color:var(--green-800);font-size:1.05rem">Empresa e contato</h3>
+            <div class="field"><label>Nome</label><input class="input" name="empresa.nome"></div>
+            <div class="field"><label>Slogan</label><input class="input" name="empresa.slogan"></div>
+            <div class="field"><label>Bio</label><textarea class="input" rows="3" name="empresa.bio"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>WhatsApp (DDI+DDD+número)</label><input class="input" name="empresa.whatsapp"></div>
+              <div class="field"><label>Telefone exibido</label><input class="input" name="empresa.telefone"></div>
+              <div class="field"><label>E-mail</label><input class="input" name="empresa.email"></div>
+              <div class="field"><label>CNPJ</label><input class="input" name="empresa.cnpj"></div>
+            </div>
+            <div class="field"><label>Endereço</label><input class="input" name="empresa.endereco"></div>
+            <div class="field"><label>Instagram (URL)</label><input class="input" name="empresa.instagram"></div>
+            <div class="field"><label>Logo</label><input class="input" name="empresa.logoUrl" placeholder="URL ou envie um arquivo"><input type="file" accept="image/png,image/jpeg,image/webp" data-img="empresa.logoUrl" class="small mt-1"></div>
+          </div>
+          <div class="panel">
+            <h3 style="color:var(--green-800);font-size:1.05rem">Página inicial</h3>
+            <div class="field"><label>Título principal (aceita &lt;span class='gold-text'&gt;)</label><textarea class="input" rows="2" name="home.heroTitulo"></textarea></div>
+            <div class="field"><label>Subtítulo</label><textarea class="input" rows="4" name="home.heroSubtitulo"></textarea></div>
+            <div class="field"><label>Imagem de fundo</label><input class="input" name="home.heroImagem"><input type="file" accept="image/png,image/jpeg,image/webp" data-img="home.heroImagem" class="small mt-1"></div>
+            <h3 class="mt-3" style="color:var(--green-800);font-size:1.05rem">Resultados em destaque (valor · texto · fonte)</h3>
+            <div id="kpi-edit"></div>
+          </div>
+          <div class="panel" style="grid-column:1/-1">
+            <h3 style="color:var(--green-800);font-size:1.05rem">Depoimentos</h3>
+            <div class="grid-3" id="depo-edit"></div>
+          </div>
+        </div>
+        <button class="btn btn-gold mt-3">Salvar e publicar</button>
+      </form>
+    </section>
+
+    <!-- Taxas -->
+    <section class="view" data-v="taxas">
+      <h2>Taxas das administradoras</h2>
+      <p class="muted">Atualize as taxas de cada parceira quando receber as tabelas oficiais. O simulador passa a usar os novos valores na hora.</p>
+      <form id="f-taxas"><div class="editor-grid" id="taxas-edit"></div>
+        <div class="panel mt-3"><h3 style="color:var(--green-800);font-size:1.05rem">Financiamento (comparativo)</h3>
+          <div class="grid-2"><div class="field"><label>CET imóvel (% a.a.)</label><input class="input" name="fin.imovel" type="number" step="0.1"></div><div class="field"><label>CET automóvel (% a.a.)</label><input class="input" name="fin.auto" type="number" step="0.1"></div></div></div>
+        <button class="btn btn-gold mt-3">Salvar taxas</button></form>
+    </section>
+
+    <!-- Cartas -->
+    <section class="view" data-v="cartas">
+      <h2>Cartas contempladas</h2>
+      <div class="panel" style="max-width:720px">
+        <div class="field"><label>Fonte das cartas exibidas no site</label>
+          <select class="input" id="fonte"><option value="amostra">Amostra fixa (22 cartas de exemplo)</option><option value="playcontempladas">PlayContempladas — atualização automática a cada 30 min</option></select></div>
+        <p class="notice small">Use o PlayContempladas somente após autorização deles para exibir as cartas no site da J&amp;A.</p>
+        <p class="small muted" id="fonte-info"></p>
+        <button class="btn btn-gold" id="salvar-fonte">Salvar e atualizar agora</button>
+      </div>
+    </section>
+
+    <!-- Auditoria -->
+    <section class="view" data-v="audit">
+      <h2>Registro de alterações</h2>
+      <p class="muted">Tudo o que é feito no painel fica registrado.</p>
+      <div class="table-wrap"><table class="table" id="atable"></table></div>
+    </section>
+  </main>
+</div>
+
+<!-- Detalhe do lead -->
+<div class="modal" id="lead-detail"><div class="modal-box" style="max-width:720px"><button class="modal-close" aria-label="Fechar">×</button><div id="ld-body"></div></div></div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { api: apiBase, auth, icon, fmt, esc, toast, submitting } = JEA;
+  const api = (p, o = {}) => apiBase(p, { ...o, as: "fundador" }).catch(err => { if (err.status === 401) { toast("Sessão expirada. Entre novamente."); setTimeout(() => location.reload(), 1200); } throw err; });
+  const labels = { dash: ["grid", "Dashboard"], leads: ["user", "Leads"], docs: ["doc", "Documentos"], site: ["edit", "Editar site"], taxas: ["percent", "Taxas"], cartas: ["key", "Cartas contempladas"], audit: ["eye", "Registro de alterações"] };
+  document.querySelectorAll("[data-view]").forEach(b => { const [i, t] = labels[b.dataset.view]; b.innerHTML = icon(i, 18) + t; });
+  document.getElementById("logout").innerHTML = icon("logout", 18) + "Sair";
+  const loaders = {};
+  const show = v => { document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.dataset.v === v)); document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v)); loaders[v] && loaders[v]().catch(e => toast(e.message)); };
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
+
+  // ---- Acesso ----
+  const fS = document.getElementById("f-setup"), fL = document.getElementById("f-login");
+  const entrar = (r) => { auth.set("fundador", r.token); document.getElementById("who").textContent = r.usuario.nome; document.getElementById("login").classList.add("hide"); document.getElementById("app").classList.remove("hide"); show("dash"); };
+  fS.onsubmit = async e => { e.preventDefault(); entrar(await submitting(fS, () => apiBase("/api/admin/configurar", { method: "POST", body: Object.fromEntries(new FormData(fS)) }))); };
+  fL.onsubmit = async e => { e.preventDefault(); entrar(await submitting(fL, () => apiBase("/api/login", { method: "POST", body: { ...Object.fromEntries(new FormData(fL)), tipo: "fundador" }, as: "fundador" }))); };
+  document.getElementById("logout").onclick = async () => { await api("/api/logout", { method: "POST" }).catch(() => {}); auth.clear("fundador"); location.reload(); };
+
+  // ---- Dashboard ----
+  const barList = (obj, total) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="bar-row" style="grid-template-columns:170px 1fr 40px"><span class="small">${esc(k)}</span><div class="bar"><i class="gold" style="width:${v / Math.max(1, total) * 100}%"></i></div><b>${v}</b></div>`).join("") || "<p class='muted small'>Sem dados ainda.</p>";
+  loaders.dash = async () => {
+    const r = await api("/api/admin/resumo");
+    document.getElementById("stats").innerHTML = [
+      [r.totalLeads, "leads captados"], [r.leads7, `nos últimos 7 dias · ${r.visitas7} visitas${r.conversao7 !== null ? " · " + fmt.pct(r.conversao7) + " conversão" : ""}`],
+      [r.leadsComSimulacao, `fizeram simulação (${r.simulacoes} simulações)`], [r.interesseCartas, "interesse em carta contemplada"],
+      [r.documentos, `documentos recebidos · ${r.documentosPendentes} aguardando análise`]
+    ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+    const mx = Math.max(1, ...r.dias.map(d => d.leads));
+    document.getElementById("chart-days").innerHTML = r.dias.map(d => `<div class="col"><b style="color:var(--green-800)">${d.leads}</b><i style="height:${d.leads / mx * 120}px"></i>${new Date(d.dia + "T12:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}</div>`).join("");
+    const totInter = Object.values(r.porOrigem).reduce((a, b) => a + b, 0);
+    document.getElementById("chart-origem").innerHTML = barList(r.porOrigem, totInter);
+    document.getElementById("chart-adm").innerHTML = barList(r.porAdministradora, r.totalLeads);
+    const st = r.porStatus;
+    document.getElementById("chart-funil").innerHTML = barList({ "novo": st.novo || 0, "em contato": st["em contato"] || 0, "proposta": st.proposta || 0, "fechado": st.fechado || 0, "perdido": st.perdido || 0 }, r.totalLeads);
+  };
+  document.getElementById("refresh").onclick = () => loaders.dash().then(() => toast("Atualizado."));
+
+  // ---- Leads ----
+  const lf = document.getElementById("lf");
+  const interesse = d => !d ? "" : d.carta ? `Carta #${esc(d.carta)} · ${fmt.brl0(d.credito)}` : d.credito ? `${esc(d.administradora || d.segmento || "")} ${fmt.brl0(d.credito)}${d.prazo ? " · " + d.prazo + "m" : ""}` : d.indicadoPor ? `Indicado por ${esc(d.indicadoPor)}` : "";
+  const qsFiltro = () => new URLSearchParams(Object.entries(Object.fromEntries(new FormData(lf))).filter(([, v]) => v)).toString();
+  let tmr;
+  lf.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => loaders.leads(), 300); };
+  loaders.leads = async () => {
+    const r = await api("/api/admin/leads?" + qsFiltro());
+    const cur = lf.origem.value;
+    lf.origem.innerHTML = `<option value="">Todas</option>` + r.origens.map(o => `<option ${o === cur ? "selected" : ""}>${esc(o)}</option>`).join("");
+    document.getElementById("lcount").textContent = `${r.leads.length} lead(s) · relatório gerado em ${fmt.date(new Date().toISOString())}`;
+    document.getElementById("ltable").innerHTML = `<thead><tr><th>Atualizado</th><th>Nome</th><th>Contato</th><th>Última origem</th><th>Interesse</th><th>Status</th><th class="no-print"></th></tr></thead><tbody>` +
+      (r.leads.map(l => `<tr><td class="small">${fmt.date(l.atualizado_em)}</td><td><b>${esc(l.nome || "—")}</b>${l.cidade ? `<div class="small muted">${esc(l.cidade)}</div>` : ""}</td>
+        <td class="small">${esc(l.telefone || "")}<br>${esc(l.email || "")}</td>
+        <td class="small">${esc(l.origem)}<div class="muted">${l.interacoes} interaç${l.interacoes === 1 ? "ão" : "ões"}${l.simulacoes ? ` · ${l.simulacoes} simulaç${l.simulacoes === 1 ? "ão" : "ões"}` : ""}</div>${l.utm && l.utm.source ? `<div class="muted">utm: ${esc(l.utm.source)}</div>` : ""}</td>
+        <td class="small">${interesse(l.detalhe)}</td>
+        <td><select class="input" style="padding:.35em .5em;font-size:.8rem" data-st="${l.id}">${["novo", "em contato", "proposta", "fechado", "perdido"].map(s => `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td class="no-print"><div class="flex" style="flex-wrap:nowrap"><button class="btn btn-sm btn-ghost" data-det="${l.id}">Detalhes</button>${l.telefone ? `<a class="btn btn-sm btn-green" target="_blank" rel="noopener" href="https://wa.me/55${esc((l.telefone || "").replace(/\D/g, ""))}">WhatsApp</a>` : ""}</div></td></tr>`).join("")
+      || `<tr><td colspan="7" class="muted">Nenhum lead encontrado.</td></tr>`) + "</tbody>";
+    document.querySelectorAll("[data-st]").forEach(s => s.onchange = async () => { await api(`/api/admin/leads/${s.dataset.st}`, { method: "PATCH", body: { status: s.value } }); toast("Status atualizado."); });
+    document.querySelectorAll("[data-det]").forEach(b => b.onclick = () => detalhe(b.dataset.det));
+  };
+  document.getElementById("csv").onclick = async () => {
+    try {
+      const blob = await api("/api/admin/leads.csv?" + qsFiltro(), { blob: true });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `leads-jea-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    } catch (e) { toast(e.message); }
+  };
+  const md = document.getElementById("lead-detail");
+  md.querySelector(".modal-close").onclick = () => md.classList.remove("open");
+  md.onclick = e => { if (e.target === md) md.classList.remove("open"); };
+  async function detalhe(id) {
+    const r = await api(`/api/admin/leads/${id}`), l = r.lead;
+    document.getElementById("ld-body").innerHTML = `
+      <span class="eyebrow left">Lead</span><h3 class="mt-1" style="color:var(--green-800)">${esc(l.nome)}</h3>
+      <p class="small mb-2">${esc(l.telefone || "")} · ${esc(l.email || "")}${l.cidade ? " · " + esc(l.cidade) : ""}${l.objetivo ? "<br>Objetivo: " + esc(l.objetivo) : ""}<br>Aceita WhatsApp: ${l.optin ? "sim" : "não"} · Criado em ${fmt.date(l.criado_em)}</p>
+      <div class="field"><label>Observações internas</label><textarea class="input" rows="3" id="ld-obs">${esc(l.observacoes || "")}</textarea></div>
+      <div class="flex"><button class="btn btn-gold btn-sm" id="ld-save">Salvar observação</button><button class="btn btn-ghost btn-sm" id="ld-del" style="color:var(--danger)">Excluir lead (LGPD)</button></div>
+      <h4 class="mt-3" style="color:var(--green-800)">Simulações</h4>
+      <div class="table-wrap"><table class="table"><tbody>${r.simulacoes.map(s => `<tr><td class="small">${fmt.date(s.criado_em)}</td><td>${esc(s.parceira_id)}</td><td>${s.segmento === "imovel" ? "Imóvel" : "Auto"}</td><td>${fmt.brl0(s.credito)}</td><td>${s.prazo}m</td><td><b>${fmt.brl(s.parcela)}</b></td></tr>`).join("") || "<tr><td class='muted'>Nenhuma.</td></tr>"}</tbody></table></div>
+      <h4 class="mt-3" style="color:var(--green-800)">Histórico de interações</h4>
+      <ul class="timeline mt-2">${r.interacoes.map(i => `<li><b>${esc(i.origem)}</b><div class="small muted">${fmt.date(i.criado_em)}${i.pagina ? " · " + esc(i.pagina) : ""} ${interesse(i.detalhe)}</div></li>`).join("")}</ul>`;
+    md.classList.add("open");
+    document.getElementById("ld-save").onclick = async () => { await api(`/api/admin/leads/${id}`, { method: "PATCH", body: { observacoes: document.getElementById("ld-obs").value } }); toast("Observação salva."); };
+    document.getElementById("ld-del").onclick = async () => {
+      if (!confirm(`Excluir definitivamente o lead "${l.nome}" e seu histórico? Esta ação não pode ser desfeita.`)) return;
+      await api(`/api/admin/leads/${id}`, { method: "DELETE" }); md.classList.remove("open"); toast("Lead excluído."); loaders.leads();
+    };
+  }
+
+  // ---- Documentos ----
+  const nomesDoc = { rg: "RG/CNH", cpf: "CPF", residencia: "Comprovante de residência", renda: "Comprovante de renda", ir: "Imposto de Renda", civil: "Estado civil" };
+  loaders.docs = async () => {
+    const r = await api("/api/admin/documentos");
+    document.getElementById("dtable").innerHTML = `<thead><tr><th>Cliente</th><th>Documento</th><th>Arquivo</th><th>Enviado</th><th>Status</th><th></th></tr></thead><tbody>` +
+      (r.documentos.map(d => `<tr><td><b>${esc(d.cliente)}</b><div class="small muted">${esc(d.email)}<br>${esc(d.telefone || "")}</div></td><td>${nomesDoc[d.tipo] || esc(d.tipo)}</td>
+        <td class="small">${esc(d.nome_arquivo)}<div class="muted">${(d.tamanho / 1024).toFixed(0)} KB</div></td><td class="small">${fmt.date(d.atualizado_em)}</td>
+        <td><select class="input" style="padding:.35em .5em;font-size:.8rem" data-dst="${d.id}">${["em análise", "aprovado", "reenviar"].map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td><button class="btn btn-sm btn-green" data-abrir="${d.id}">Abrir</button></td></tr>`).join("")
+        || `<tr><td colspan="6" class="muted">Nenhum documento recebido ainda.</td></tr>`) + "</tbody>";
+    document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = async () => { try { const blob = await api(`/api/admin/documentos/${b.dataset.abrir}/arquivo`, { blob: true }); window.open(URL.createObjectURL(blob), "_blank"); } catch (e) { toast(e.message); } });
+    document.querySelectorAll("[data-dst]").forEach(s => s.onchange = async () => {
+      const observacao = s.value === "reenviar" ? prompt("Motivo do reenvio (o cliente verá esta mensagem):", "Documento ilegível. Envie novamente, por favor.") : null;
+      await api(`/api/admin/documentos/${s.dataset.dst}`, { method: "PATCH", body: { status: s.value, observacao } }); toast("Status do documento atualizado.");
+    });
+  };
+
+  // ---- Editor de conteúdo ----
+  const get = (o, p) => p.split(".").reduce((a, k) => a && a[k], o);
+  const set = (o, p, v) => { const ks = p.split("."); let x = o; ks.slice(0, -1).forEach(k => x = x[k] = x[k] || {}); x[ks.at(-1)] = v; };
+  const fs = document.getElementById("f-site");
+  let C;
+  loaders.site = async () => {
+    C = await api("/api/conteudo");
+    fs.querySelectorAll("[name]").forEach(i => i.value = get(C, i.name) ?? "");
+    document.getElementById("kpi-edit").innerHTML = C.home.kpis.map((k, i) => `<div class="grid-3"><input class="input" data-kpi="${i}.valor" value="${esc(k.valor)}"><input class="input" data-kpi="${i}.label" value="${esc(k.label)}"><input class="input" data-kpi="${i}.fonte" value="${esc(k.fonte)}"></div>`).join("<div style='height:8px'></div>");
+    document.getElementById("depo-edit").innerHTML = C.depoimentos.map((d, i) => `<div><textarea class="input" rows="4" data-dep="${i}.texto">${esc(d.texto)}</textarea><input class="input mt-1" data-dep="${i}.autor" value="${esc(d.autor)}"><input class="input mt-1" data-dep="${i}.detalhe" value="${esc(d.detalhe)}"></div>`).join("");
+  };
+  fs.querySelectorAll("[data-img]").forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    if (file.size > 3 * 1024 * 1024) return toast("Imagem acima de 3 MB — comprima antes de enviar.");
+    try {
+      toast("Enviando imagem...");
+      const r = await api("/api/admin/imagem", { method: "POST", raw: file, headers: { "Content-Type": file.type } });
+      fs.querySelector(`[name="${inp.dataset.img}"]`).value = r.url; toast("Imagem enviada. Clique em Salvar e publicar.");
+    } catch (e) { toast(e.message); }
+  });
+  fs.onsubmit = async e => {
+    e.preventDefault();
+    const body = { empresa: { ...C.empresa }, home: JSON.parse(JSON.stringify(C.home)), depoimentos: C.depoimentos.map(d => ({ ...d })) };
+    fs.querySelectorAll("[name]").forEach(i => set(body, i.name, i.value));
+    fs.querySelectorAll("[data-kpi]").forEach(i => { const [n, k] = i.dataset.kpi.split("."); body.home.kpis[n][k] = i.value; });
+    fs.querySelectorAll("[data-dep]").forEach(i => { const [n, k] = i.dataset.dep.split("."); body.depoimentos[n][k] = i.value; });
+    const r = await submitting(fs, () => api("/api/admin/conteudo", { method: "PUT", body }));
+    C = r.conteudo; toast("Conteúdo salvo e publicado no site.");
+  };
+
+  // ---- Taxas ----
+  const ft = document.getElementById("f-taxas");
+  loaders.taxas = async () => {
+    C = await api("/api/conteudo");
+    document.getElementById("taxas-edit").innerHTML = C.parceiras.map((p, pi) => `<div class="panel"><div class="flex between"><h3 class="mb-0" style="color:var(--green-800);font-size:1.05rem">${esc(p.nome)}</h3>
+      <label class="check mb-0"><input type="checkbox" data-of="${pi}" ${p.tabelaOficial ? "checked" : ""}> Tabela oficial</label></div>
+      ${Object.entries(p.taxas).map(([seg, t]) => `<p class="small mt-2 mb-0"><b>${seg === "imovel" ? "Imóvel" : "Automóvel"}</b></p>
+      <div class="grid-3">
+        <div class="field"><label>Taxa adm. (%)</label><input class="input" type="number" step="0.01" data-tx="${pi}.${seg}.adm" value="${+(t.adm * 100).toFixed(2)}"></div>
+        <div class="field"><label>Fundo reserva (%)</label><input class="input" type="number" step="0.01" data-tx="${pi}.${seg}.fundo" value="${+(t.fundo * 100).toFixed(2)}"></div>
+        <div class="field"><label>Seguro (% a.m.)</label><input class="input" type="number" step="0.001" data-tx="${pi}.${seg}.seguro" value="${+(t.seguro * 100).toFixed(3)}"></div>
+        <div class="field"><label>Crédito mín.</label><input class="input" type="number" data-raw="${pi}.${seg}.min" value="${t.min}"></div>
+        <div class="field"><label>Crédito máx.</label><input class="input" type="number" data-raw="${pi}.${seg}.max" value="${t.max}"></div>
+        <div class="field"><label>Prazos (meses)</label><input class="input" data-pz="${pi}.${seg}" value="${t.prazos.join(", ")}"></div>
+      </div>`).join("")}</div>`).join("");
+    ft["fin.imovel"].value = +(C.financiamento.imovel.jurosAno * 100).toFixed(2);
+    ft["fin.auto"].value = +(C.financiamento.auto.jurosAno * 100).toFixed(2);
+  };
+  ft.onsubmit = async e => {
+    e.preventDefault();
+    const parceiras = JSON.parse(JSON.stringify(C.parceiras));
+    ft.querySelectorAll("[data-tx]").forEach(i => { const [p, s, k] = i.dataset.tx.split("."); parceiras[p].taxas[s][k] = (+i.value) / 100; });
+    ft.querySelectorAll("[data-raw]").forEach(i => { const [p, s, k] = i.dataset.raw.split("."); parceiras[p].taxas[s][k] = +i.value; });
+    ft.querySelectorAll("[data-pz]").forEach(i => { const [p, s] = i.dataset.pz.split("."); parceiras[p].taxas[s].prazos = i.value.split(/[,; ]+/).map(Number).filter(Boolean).sort((a, b) => a - b); });
+    ft.querySelectorAll("[data-of]").forEach(i => parceiras[i.dataset.of].tabelaOficial = i.checked);
+    const financiamento = { imovel: { ...C.financiamento.imovel, jurosAno: ft["fin.imovel"].value / 100 }, auto: { ...C.financiamento.auto, jurosAno: ft["fin.auto"].value / 100 } };
+    const r = await submitting(ft, () => api("/api/admin/taxas", { method: "PUT", body: { parceiras, financiamento } }));
+    C = r.conteudo; toast("Taxas salvas. O simulador já usa os novos valores.");
+  };
+
+  // ---- Cartas ----
+  loaders.cartas = async () => {
+    const r = await api("/api/admin/cartas-fonte");
+    document.getElementById("fonte").value = r.fonte;
+    document.getElementById("fonte-info").innerHTML = r.contagem.map(c => `${c.fonte === "amostra" ? "Amostra" : "PlayContempladas"}: <b>${c.n}</b> cartas · atualizado em ${fmt.date(c.t)}`).join("<br>");
+  };
+  document.getElementById("salvar-fonte").onclick = async () => {
+    try {
+      toast("Salvando...");
+      const r = await api("/api/admin/cartas-fonte", { method: "PUT", body: { fonte: document.getElementById("fonte").value } });
+      toast(r.erro ? "Fonte salva, mas a atualização falhou: " + r.erro : r.importadas !== null ? `${r.importadas} cartas importadas.` : "Fonte salva.");
+      loaders.cartas();
+    } catch (e) { toast(e.message); }
+  };
+
+  // ---- Auditoria ----
+  const acoes = { conta_fundador_criada: "Conta de fundador criada", lead_atualizado: "Lead atualizado", lead_excluido: "Lead excluído", documento_aberto: "Documento aberto", documento_status: "Status de documento", conteudo_editado: "Conteúdo do site editado", taxas_editadas: "Taxas editadas", imagem_enviada: "Imagem enviada", cartas_fonte: "Fonte de cartas alterada" };
+  loaders.audit = async () => {
+    const r = await api("/api/admin/auditoria");
+    document.getElementById("atable").innerHTML = `<thead><tr><th>Data</th><th>Quem</th><th>Ação</th></tr></thead><tbody>` +
+      r.registros.map(a => `<tr><td class="small">${fmt.date(a.criado_em)}</td><td>${esc(a.nome || "—")}</td><td>${acoes[a.acao] || esc(a.acao)}</td></tr>`).join("") + "</tbody>";
+  };
+
+  // ---- Início ----
+  try {
+    if (auth.token("fundador")) {
+      const me = (await api("/api/me")).usuario;
+      if (me && me.tipo === "fundador") return entrar({ token: auth.token("fundador"), usuario: me });
+    }
+  } catch (e) {}
+  const st = await apiBase("/api/admin/status").catch(() => ({ precisaConfigurar: false }));
+  if (st.precisaConfigurar) { fS.classList.remove("hide"); if (st.exigeCodigo) { document.getElementById("setup-code").classList.remove("hide"); fS.codigo.required = true; } }
+  else fL.classList.remove("hide");
+});
+</script>
+</body>
+</html>

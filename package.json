@@ -1,0 +1,18 @@
+{
+  "name": "jea-capital-prime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Site J&A Capital Prime — consórcio, cartas contempladas, área do cliente e painel do fundador",
+  "scripts": {
+    "sincronizar": "node scripts/sincronizar.js",
+    "start": "node scripts/sincronizar.js && node server/server.js",
+    "migrar-supabase": "node scripts/sincronizar.js && node server/scripts/migrar-para-supabase.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

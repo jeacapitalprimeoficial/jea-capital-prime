@@ -1,0 +1,6 @@
+# Configuração mínima para publicar a Edge Function com a CLI do Supabase.
+project_id = "jea-capital-prime"
+
+[functions.api]
+# O site usa o próprio login (token no cabeçalho Authorization), não o JWT do Supabase.
+verify_jwt = false

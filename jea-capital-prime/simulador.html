@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Consórcio | J&A Capital Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Início</a> / Simulador</div>
+    <h1>Simule seu consórcio</h1>
+    <p>Compare as administradoras parceiras — Rodobens, HS Consórcios e Serello — e veja quanto você economiza em relação ao financiamento.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:48px">
+  <div class="container wizard">
+    <aside class="wizard-steps">
+      <ol id="steps">
+        <li><span class="n">1</span><span class="t">Seus dados</span></li>
+        <li><span class="n">2</span><span class="t">Tipo de bem</span></li>
+        <li><span class="n">3</span><span class="t">Administradora</span></li>
+        <li><span class="n">4</span><span class="t">Crédito e prazo</span></li>
+        <li><span class="n">5</span><span class="t">Resultado</span></li>
+      </ol>
+      <div class="notice mt-2 small">🔒 Seus dados são protegidos pela LGPD e usados apenas para seu atendimento.</div>
+    </aside>
+
+    <div class="panel">
+      <!-- 1. Lead -->
+      <form class="step-pane" data-step="1" id="f-lead">
+        <span class="eyebrow left">Etapa 1 de 5</span>
+        <h2 class="mt-1">Para quem é a simulação?</h2>
+        <p class="muted">Enviamos o resultado completo no seu WhatsApp e e-mail.</p>
+        <div class="field"><label>Nome completo *</label><input class="input" name="nome" required autocomplete="name"></div>
+        <div class="grid-2">
+          <div class="field"><label>Telefone / WhatsApp *</label><input class="input" name="telefone" required placeholder="(00) 00000-0000" autocomplete="tel"></div>
+          <div class="field"><label>E-mail *</label><input class="input" type="email" name="email" required autocomplete="email"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Cidade</label><input class="input" name="cidade" autocomplete="address-level2"></div>
+          <div class="field"><label>Objetivo principal</label>
+            <select class="input" name="objetivo"><option>Comprar meu primeiro bem</option><option>Trocar de imóvel/veículo</option><option>Investir / renda com aluguel</option><option>Sair do aluguel</option><option>Quitar financiamento</option><option>Outro</option></select></div>
+        </div>
+        <label class="check"><input type="checkbox" name="lgpd" required checked> Li e aceito a política de privacidade e autorizo o contato da J&amp;A Capital Prime.</label>
+        <label class="check"><input type="checkbox" name="optin" checked> Quero receber cartas contempladas e oportunidades pelo WhatsApp.</label>
+        <button class="btn btn-gold">Continuar →</button>
+      </form>
+
+      <!-- 2. Tipo -->
+      <div class="step-pane" data-step="2">
+        <span class="eyebrow left">Etapa 2 de 5</span>
+        <h2 class="mt-1">O que você quer conquistar?</h2>
+        <div class="type-choice mt-2" id="types">
+          <button class="choice" data-seg="imovel"><div class="icon-badge" data-ic="house"></div><b>Imóvel</b><p class="muted small mb-0">Casa, apartamento, terreno, construção ou reforma.</p></button>
+          <button class="choice" data-seg="auto"><div class="icon-badge" data-ic="car"></div><b>Automóvel</b><p class="muted small mb-0">Carro, moto ou utilitário, novo ou seminovo.</p></button>
+        </div>
+        <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Voltar</button><button class="btn btn-gold" data-next id="n2" disabled>Continuar →</button></div>
+      </div>
+
+      <!-- 3. Administradora -->
+      <div class="step-pane" data-step="3">
+        <span class="eyebrow left">Etapa 3 de 5</span>
+        <h2 class="mt-1">Escolha a administradora</h2>
+        <p class="muted">Cada parceira tem taxas e grupos diferentes. Não sabe qual escolher? Compare todas no resultado.</p>
+        <div class="choice-grid mt-2" id="adms"></div>
+        <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Voltar</button><button class="btn btn-gold" data-next id="n3" disabled>Continuar →</button></div>
+      </div>
+
+      <!-- 4. Valores -->
+      <div class="step-pane" data-step="4">
+        <span class="eyebrow left">Etapa 4 de 5</span>
+        <h2 class="mt-1">Defina o crédito e o prazo</h2>
+        <div class="field mt-2">
+          <label>Valor do crédito</label>
+          <div class="range-value" id="v-out"></div>
+          <input type="range" id="v-range">
+          <div class="flex between small muted"><span id="v-min"></span><span id="v-max"></span></div>
+        </div>
+        <div class="field"><label>Prazo (meses)</label><select class="input" id="prazo"></select></div>
+        <div class="field"><label>Possui valor para lance?</label>
+          <select class="input" id="lance"><option value="0">Não, por enquanto</option><option value="0.1">Sim, até 10% do crédito</option><option value="0.25">Sim, até 25% do crédito</option><option value="0.4">Sim, acima de 30%</option><option value="fgts">Quero usar FGTS</option></select></div>
+        <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Voltar</button><button class="btn btn-gold" id="calc">Calcular simulação →</button></div>
+      </div>
+
+      <!-- 5. Resultado -->
+      <div class="step-pane" data-step="5">
+        <span class="eyebrow left">Resultado</span>
+        <h2 class="mt-1" id="r-title"></h2>
+        <div class="result-hero mt-2" id="r-hero"></div>
+        <div class="notice mt-2" id="r-notice"></div>
+
+        <h3 class="mt-4" style="color:var(--green-800);font-size:1.15rem">Comparativo entre as parceiras</h3>
+        <div class="table-wrap"><table class="table" id="r-table"></table></div>
+
+        <h3 class="mt-4" style="color:var(--green-800);font-size:1.15rem">Consórcio x Financiamento</h3>
+        <div class="bar-compare" id="r-bars"></div>
+
+        <div class="cta-band mt-4" style="padding:28px">
+          <div><h2 style="font-size:1.3rem">Próximo passo: garantir sua cota</h2><p class="mb-0 small">Envie seus documentos na Área do Cliente e receba a análise mais rápido.</p></div>
+          <div class="flex"><a class="btn btn-green" href="cliente.html">Enviar documentos</a><a class="btn btn-ghost" id="r-wa" target="_blank" rel="noopener">Falar com consultor</a></div>
+        </div>
+        <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Ajustar valores</button><button class="btn btn-ghost" onclick="window.print()">Imprimir / salvar PDF</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { content, fmt, icon, leads, simular, phoneMask, LS, waLink } = JEA;
+  const c = content();
+  const qs = new URLSearchParams(location.search);
+  const state = { seg: qs.get("seg"), adm: qs.get("adm"), valor: Number(qs.get("valor")) || 0, lead: leads.me() };
+  document.querySelectorAll("[data-ic]").forEach(e => e.innerHTML = icon(e.dataset.ic, 26));
+
+  const panes = [...document.querySelectorAll(".step-pane")], lis = [...document.querySelectorAll("#steps li")];
+  let step = 1;
+  const go = n => {
+    step = n;
+    panes.forEach(p => p.classList.toggle("on", +p.dataset.step === n));
+    lis.forEach((l, i) => { l.classList.toggle("on", i + 1 === n); l.classList.toggle("done", i + 1 < n); });
+    if (n === 2) markType();
+    if (n === 3) renderAdms();
+    if (n === 4) renderValues();
+    window.scrollTo({ top: document.querySelector(".wizard").offsetTop - 100, behavior: "smooth" });
+  };
+  document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => go(step - 1));
+  document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => go(step + 1));
+
+  // 1. Lead (obrigatório)
+  const f = document.getElementById("f-lead");
+  phoneMask(f.telefone);
+  if (state.lead) { f.nome.value = state.lead.nome || ""; f.telefone.value = state.lead.telefone || ""; f.email.value = state.lead.email || ""; }
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(f));
+    await JEA.submitting(f, () => leads.add({ ...fd, optin: !!fd.optin, origem: "Simulador — início" }));
+    state.lead = leads.me();
+    go(state.seg ? (state.adm ? 4 : 3) : 2);
+  };
+
+  // 2. Tipo
+  const n2 = document.getElementById("n2");
+  const markType = () => {
+    document.querySelectorAll("#types .choice").forEach(b => b.classList.toggle("on", b.dataset.seg === state.seg));
+    n2.disabled = !state.seg;
+  };
+  document.querySelectorAll("#types .choice").forEach(b => b.onclick = () => {
+    state.seg = b.dataset.seg;
+    const p = c.parceiras.find(x => x.id === state.adm);
+    if (p && !p.segmentos.includes(state.seg)) state.adm = null;
+    markType();
+  });
+
+  // 3. Administradora
+  const logo = { rodobens: ["rodobens", "Rodobens"], hs: ["hs", "HS consórcio"], serello: ["serello", "✿ serello"] };
+  const n3 = document.getElementById("n3");
+  const renderAdms = () => {
+    const el = document.getElementById("adms");
+    el.innerHTML = c.parceiras.map(p => {
+      const ok = p.segmentos.includes(state.seg);
+      return `<button class="choice ${state.adm === p.id ? "on" : ""}" data-adm="${p.id}" ${ok ? "" : "disabled"}>
+        <div class="partner-logo ${logo[p.id][0]}">${logo[p.id][1]}</div>
+        <b>${p.nome}</b>
+        <div class="chips" style="justify-content:flex-start">${p.segmentos.map(s => `<span class="chip">${s === "imovel" ? "Imóvel" : "Automóvel"}</span>`).join("")}</div>
+        <p class="muted small mb-0">${ok ? p.destaque : "Disponível apenas para imóvel"}</p></button>`;
+    }).join("");
+    el.querySelectorAll(".choice").forEach(b => b.onclick = () => { state.adm = b.dataset.adm; renderAdms(); });
+    n3.disabled = !state.adm;
+  };
+
+  // 4. Valores
+  const range = document.getElementById("v-range"), out = document.getElementById("v-out"), prazo = document.getElementById("prazo");
+  const renderValues = () => {
+    const t = c.parceiras.find(p => p.id === state.adm).taxas[state.seg];
+    range.min = t.min; range.max = t.max; range.step = state.seg === "auto" ? 5000 : 10000;
+    range.value = Math.min(Math.max(state.valor || (state.seg === "auto" ? 100000 : 500000), t.min), t.max);
+    document.getElementById("v-min").textContent = fmt.brl0(t.min);
+    document.getElementById("v-max").textContent = fmt.brl0(t.max);
+    out.textContent = fmt.brl0(range.value);
+    prazo.innerHTML = t.prazos.map(p => `<option value="${p}">${p} meses</option>`).join("");
+    prazo.value = t.prazos[t.prazos.length - 2];
+  };
+  range.oninput = () => { state.valor = +range.value; out.textContent = fmt.brl0(range.value); };
+
+  // 5. Resultado
+  document.getElementById("calc").onclick = async () => {
+    state.valor = +range.value;
+    const pz = +prazo.value, lance = document.getElementById("lance");
+    const btnCalc = document.getElementById("calc"); btnCalc.disabled = true;
+    // grava a simulação no banco (o servidor confere o cálculo com as taxas vigentes)
+    try {
+      if (!leads.leadId()) await leads.add({ ...leads.me(), origem: "Simulador — início" });
+      await JEA.api("/api/simulacoes", { method: "POST", body: { lead_id: leads.leadId(), parceira_id: state.adm, segmento: state.seg, credito: state.valor, prazo: pz, lance: lance.value } });
+    } catch (err) {
+      btnCalc.disabled = false;
+      if (err.status === 400 && /dados/.test(err.message)) { JEA.LS.del("jea_lead_id"); JEA.toast(err.message); return go(1); }
+      return JEA.toast(err.message);
+    }
+    btnCalc.disabled = false;
+    const r = simular({ parceiraId: state.adm, segmento: state.seg, credito: state.valor, prazo: pz });
+    const segNome = state.seg === "imovel" ? "imóvel" : "automóvel";
+    document.getElementById("r-title").textContent = `${r.parceira.nome} · ${segNome} de ${fmt.brl0(r.credito)}`;
+    document.getElementById("r-hero").innerHTML = `
+      <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${pz} meses</div></div>
+      <div><div class="l">Parcela reduzida*</div><div class="v">${fmt.brl(r.parcelaReduzida)}</div><div class="small" style="opacity:.7">até a contemplação</div></div>
+      <div><div class="l">Economia vs. financiamento</div><div class="v">${fmt.brl0(r.economia)}</div><div class="small" style="opacity:.7">no custo total</div></div>`;
+    document.getElementById("r-notice").innerHTML = `<b>Simulação ilustrativa.</b> Taxa de administração ${fmt.pct(r.taxas.adm)} + fundo de reserva ${fmt.pct(r.taxas.fundo)} + seguro ${fmt.pct(r.taxas.seguro)} a.m. ${r.parceira.tabelaOficial ? "" : "<br>⚠ Taxas provisórias — serão substituídas pela tabela oficial da " + r.parceira.curto + "."} *Disponibilidade de parcela reduzida varia por grupo.`;
+
+    // comparativo entre parceiras do mesmo segmento
+    const rows = c.parceiras.filter(p => p.segmentos.includes(state.seg)).map(p => {
+      const t = p.taxas[state.seg];
+      const pzz = t.prazos.includes(pz) ? pz : t.prazos.reduce((a, b) => Math.abs(b - pz) < Math.abs(a - pz) ? b : a);
+      const cr = Math.min(Math.max(state.valor, t.min), t.max);
+      return { p, s: simular({ parceiraId: p.id, segmento: state.seg, credito: cr, prazo: pzz }), pzz };
+    });
+    const best = rows.reduce((a, b) => a.s.totalConsorcio < b.s.totalConsorcio ? a : b);
+    document.getElementById("r-table").innerHTML = `<thead><tr><th>Administradora</th><th>Prazo</th><th>Taxa adm.</th><th>Parcela</th><th>Custo total</th><th></th></tr></thead><tbody>` +
+      rows.map(({ p, s, pzz }) => `<tr ${p.id === state.adm ? 'style="background:#fbf6ea"' : ""}><td><b>${p.nome}</b></td><td>${pzz}m</td><td>${fmt.pct(s.taxas.adm)}</td><td>${fmt.brl(s.parcela)}</td><td>${fmt.brl0(s.totalConsorcio)}</td><td>${p === best.p ? '<span class="badge ok">Menor custo</span>' : ""}</td></tr>`).join("") + "</tbody>";
+
+    const max = r.financiamento.total;
+    document.getElementById("r-bars").innerHTML = `
+      <div class="bar-row"><span>Financiamento (${fmt.pct(r.financiamento.taxaAno)} a.a.)</span><div class="bar"><i style="width:100%"></i></div><b>${fmt.brl0(r.financiamento.total)}</b></div>
+      <div class="bar-row"><span>Consórcio ${r.parceira.curto}</span><div class="bar"><i class="gold" style="width:${r.totalConsorcio / max * 100}%"></i></div><b>${fmt.brl0(r.totalConsorcio)}</b></div>`;
+
+    const msg = `Olá! Fiz uma simulação no site: ${r.parceira.nome}, ${segNome} de ${fmt.brl0(r.credito)} em ${pz} meses (parcela ${fmt.brl(r.parcela)}). Quero falar com um consultor.`;
+    document.getElementById("r-wa").href = waLink(msg);
+
+    go(5);
+  };
+
+  // início
+  const startAt = Number(qs.get("step")) === 2 && state.lead && leads.leadId() ?(state.seg ? (state.adm ? 4 : 3) : 2) : 1;
+  go(startAt);
+});
+</script>
+</body>
+</html>

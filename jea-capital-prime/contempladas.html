@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartas Contempladas | J&A Capital Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Início</a> / Cartas contempladas</div>
+    <h1>Cartas contempladas</h1>
+    <p>Crédito já liberado para comprar seu imóvel ou veículo agora. Filtre pelo valor de crédito, entrada ou parcela e reserve com um consultor.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:40px">
+  <div class="container">
+    <form class="filters" id="filters">
+      <div class="field"><label>Segmento</label><select class="input" name="seg"><option value="">Todos</option><option value="imóvel">Imóvel</option><option value="veículo">Veículo</option></select></div>
+      <div class="field"><label>Administradora</label><select class="input" name="adm"><option value="">Todas</option></select></div>
+      <div class="field"><label>Crédito mínimo</label><input class="input" name="min" inputmode="numeric" placeholder="R$"></div>
+      <div class="field"><label>Entrada máxima</label><input class="input" name="ent" inputmode="numeric" placeholder="R$"></div>
+      <div class="field"><label>Ordenar por</label><select class="input" name="ord"><option value="credito-desc">Maior crédito</option><option value="credito-asc">Menor crédito</option><option value="entrada-asc">Menor entrada</option><option value="parcela-asc">Menor parcela</option></select></div>
+      <button type="reset" class="btn btn-ghost">Limpar</button>
+    </form>
+
+    <div class="flex between mb-2">
+      <p class="muted mb-0" id="count"></p>
+      <button class="btn btn-outline on-light btn-sm" id="alerta">🔔 Receber novas cartas no WhatsApp</button>
+    </div>
+    <div class="cards" id="list"></div>
+    <p class="small muted mt-3">*A transferência da cota depende de análise e aprovação da administradora. Valores e disponibilidade podem mudar sem aviso; confirme com nosso setor comercial. Cartas atualizadas automaticamente a partir dos parceiros de cartas contempladas.</p>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* Integração PlayContempladas
+   A vitrine pública consome GET https://api.playcontempladas.com.br/v1/playcontempladas.com.br/contempladas/list
+   → { total, cotas:[{codigo, segmento, administradora, status, credito, entrada, parcela, prazo, ...}] }.
+   A API não envia cabeçalho CORS, então quem busca é o servidor da J&A (/api/cartas), que guarda
+   as cartas no banco (cache de 30 min). A fonte (amostra ou PlayContempladas) é escolhida no Painel do Fundador. */
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { fmt, cartaCard, leadModal, moneyMask, parseMoney, esc } = JEA;
+  document.getElementById("alerta").textContent = "🔔 Receber novas cartas no WhatsApp";
+  const cartas = await JEA.cartas();
+  const f = document.getElementById("filters");
+  [...new Set(cartas.map(c => c.administradora))].sort().forEach(a => f.adm.insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
+  moneyMask(f.min); moneyMask(f.ent);
+  const seg = new URLSearchParams(location.search).get("segmento");
+  if (seg) f.seg.value = seg;
+
+  const render = () => {
+    const v = Object.fromEntries(new FormData(f));
+    let l = cartas.filter(c => (!v.seg || c.segmento === v.seg) && (!v.adm || c.administradora === v.adm)
+      && c.credito >= parseMoney(v.min) && (!parseMoney(v.ent) || c.entrada <= parseMoney(v.ent)));
+    const [k, dir] = v.ord.split("-");
+    l.sort((a, b) => dir === "asc" ? a[k] - b[k] : b[k] - a[k]);
+    document.getElementById("count").textContent = `${l.length} carta${l.length === 1 ? "" : "s"} encontrada${l.length === 1 ? "" : "s"}`;
+    document.getElementById("list").innerHTML = l.map(cartaCard).join("") || `<p class="muted">Nenhuma carta com esses filtros. Deixe seu contato e avisamos quando surgir.</p>`;
+  };
+  f.oninput = render; f.onreset = () => setTimeout(render);
+  render();
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-quero]");
+    if (!b) return;
+    const c = cartas.find(x => String(x.codigo) === b.dataset.quero);
+    leadModal({ titulo: `Reservar carta #${c.codigo}`, texto: `${c.administradora} · ${c.segmento} · crédito de ${fmt.brl0(c.credito)}, entrada de ${fmt.brl0(c.entrada)} e ${c.prazo}× ${fmt.brl0(c.parcela)}.`, origem: "Carta contemplada", detalhe: { carta: c.codigo, credito: c.credito, administradora: c.administradora }, botao: "Reservar com um consultor" });
+  });
+  document.getElementById("alerta").onclick = () => leadModal({ titulo: "Alerta de cartas contempladas", texto: "Avisamos no WhatsApp quando surgir uma carta no perfil que você procura.", origem: "Alerta de cartas", detalhe: Object.fromEntries(new FormData(f)), botao: "Ativar alerta" });
+  JEA.exitIntent();
+});
+</script>
+</body>
+</html>

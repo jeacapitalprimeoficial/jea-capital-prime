@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área do Cliente | J&A Capital Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<!-- Login / cadastro -->
+<div class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="center"><span class="eyebrow">Área do Cliente</span></div>
+    <div class="seg-toggle mt-2" id="tabs"><button type="button" class="on" data-tab="entrar">Entrar</button><button type="button" data-tab="criar">Criar conta</button></div>
+
+    <form id="f-entrar">
+      <h1 class="mt-1">Acesse sua conta</h1>
+      <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="username"></div>
+      <div class="field"><label>Senha</label><input class="input" type="password" name="senha" required autocomplete="current-password"></div>
+      <button class="btn btn-gold btn-block">Entrar</button>
+    </form>
+
+    <form id="f-criar" class="hide">
+      <h1 class="mt-1">Crie seu acesso</h1>
+      <p class="muted small center">Acompanhe sua proposta, envie documentos e veja suas simulações.</p>
+      <div class="field"><label>Nome completo</label><input class="input" name="nome" required autocomplete="name"></div>
+      <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="email"></div>
+      <div class="field"><label>WhatsApp</label><input class="input" name="telefone" required placeholder="(00) 00000-0000" autocomplete="tel"></div>
+      <div class="field"><label>Senha (mínimo 8 caracteres)</label><input class="input" type="password" name="senha" required minlength="8" autocomplete="new-password"></div>
+      <label class="check"><input type="checkbox" required checked> Aceito os termos de uso e a política de privacidade (LGPD).</label>
+      <label class="check"><input type="checkbox" name="optin" checked> Quero receber oportunidades pelo WhatsApp.</label>
+      <button class="btn btn-gold btn-block">Criar conta</button>
+    </form>
+  </div>
+</div>
+
+<!-- Painel do cliente -->
+<div class="app-shell hide" id="app">
+  <aside class="sidebar">
+    <div class="who"><span class="small" style="color:rgba(247,242,232,.6)">Olá,</span><b id="who-name"></b></div>
+    <button data-view="geral" class="on"></button>
+    <button data-view="docs"></button>
+    <button data-view="sims"></button>
+    <button data-view="indique"></button>
+    <button data-view="dados"></button>
+    <button id="logout"></button>
+  </aside>
+  <main class="app-main">
+    <!-- Visão geral -->
+    <section class="view on" data-v="geral">
+      <h2>Visão geral</h2>
+      <div class="stat-grid">
+        <div class="stat"><div class="v" id="s-docs">0/6</div><div class="l">documentos enviados</div></div>
+        <div class="stat"><div class="v" id="s-sims">0</div><div class="l">simulações salvas</div></div>
+        <div class="stat"><div class="v" id="s-status">Cadastro</div><div class="l">etapa atual</div></div>
+        <div class="stat"><div class="v">24h</div><div class="l">prazo médio de retorno</div></div>
+      </div>
+      <div class="editor-grid">
+        <div class="panel">
+          <h3 style="color:var(--green-800);font-size:1.1rem">Andamento da sua proposta</h3>
+          <ul class="timeline mt-2" id="timeline"></ul>
+        </div>
+        <div class="panel">
+          <h3 style="color:var(--green-800);font-size:1.1rem">Documentação</h3>
+          <div class="progress mt-2"><i id="doc-bar" style="width:0"></i></div>
+          <p class="small muted mt-1" id="doc-txt"></p>
+          <button class="btn btn-gold btn-sm" data-go="docs">Enviar documentos</button>
+          <hr style="border:0;border-top:1px solid #eee4d0;margin:20px 0">
+          <h3 style="color:var(--green-800);font-size:1.1rem">Seu consultor</h3>
+          <p class="mb-2 small">Equipe J&amp;A Capital Prime · atendimento de seg. a sáb.</p>
+          <a class="btn btn-green btn-sm" id="wa-consultor" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentos -->
+    <section class="view" data-v="docs">
+      <h2>Meus documentos</h2>
+      <p class="muted">Envie fotos ou PDFs legíveis. Com a documentação completa, a análise de crédito e a transferência de cartas ficam muito mais rápidas.</p>
+      <div class="dropzone mb-2" id="drop">
+        <div style="color:var(--gold-600)" id="drop-ic"></div>
+        <b>Arraste arquivos aqui</b> ou clique para selecionar
+        <p class="small muted mb-0">PDF, JPG ou PNG · fotos grandes são reduzidas automaticamente · enviado para o próximo documento pendente</p>
+        <input type="file" id="file-any" multiple accept=".pdf,.jpg,.jpeg,.png" hidden>
+      </div>
+      <div class="doc-list" id="doc-list"></div>
+      <p class="notice small mt-2">🔒 Seus documentos ficam em armazenamento privado. Só você e a equipe da J&amp;A Capital Prime têm acesso.</p>
+    </section>
+
+    <!-- Simulações -->
+    <section class="view" data-v="sims">
+      <div class="flex between"><h2 class="mb-0">Minhas simulações</h2><a class="btn btn-gold btn-sm" href="simulador.html">Nova simulação</a></div>
+      <div class="table-wrap mt-2"><table class="table" id="sims-table"></table></div>
+    </section>
+
+    <!-- Indique -->
+    <section class="view" data-v="indique">
+      <h2>Indique e ganhe</h2>
+      <p class="muted">Indique amigos e familiares. A cada indicação que fechar negócio, você recebe um bônus (regras definidas pela J&amp;A).</p>
+      <div class="editor-grid">
+        <form class="panel" id="f-ind">
+          <div class="field"><label>Nome do indicado</label><input class="input" name="nome" required></div>
+          <div class="field"><label>WhatsApp do indicado</label><input class="input" name="telefone" required></div>
+          <div class="field"><label>Interesse</label><select class="input" name="interesse"><option>Imóvel</option><option>Automóvel</option><option>Carta contemplada</option><option>Investimento</option></select></div>
+          <button class="btn btn-gold">Enviar indicação</button>
+        </form>
+        <div class="panel"><h3 style="color:var(--green-800);font-size:1.1rem">Seu link de indicação</h3>
+          <input class="input" id="ref-link" readonly>
+          <button class="btn btn-ghost btn-sm mt-1" id="copy">Copiar link</button>
+          <h3 class="mt-3" style="color:var(--green-800);font-size:1.1rem">Indicações enviadas</h3>
+          <ul id="ind-list" class="small"></ul></div>
+      </div>
+    </section>
+
+    <!-- Dados -->
+    <section class="view" data-v="dados">
+      <h2>Meus dados</h2>
+      <form class="panel" id="f-dados" style="max-width:640px">
+        <div class="grid-2">
+          <div class="field"><label>Nome</label><input class="input" name="nome"></div>
+          <div class="field"><label>CPF</label><input class="input" name="cpf" placeholder="000.000.000-00"></div>
+          <div class="field"><label>E-mail</label><input class="input" name="email" type="email" disabled></div>
+          <div class="field"><label>WhatsApp</label><input class="input" name="telefone"></div>
+          <div class="field"><label>Renda mensal</label><input class="input" name="renda" placeholder="R$"></div>
+          <div class="field"><label>Profissão</label><input class="input" name="profissao"></div>
+          <div class="field"><label>Cidade</label><input class="input" name="cidade"></div>
+        </div>
+        <button class="btn btn-gold">Salvar</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { LS, api, auth, icon, fmt, esc, toast, phoneMask, waLink, submitting } = JEA;
+  const DOCS = [
+    ["rg", "Documento com foto (RG ou CNH)", "Frente e verso"],
+    ["cpf", "CPF", "Dispensável se constar na CNH"],
+    ["residencia", "Comprovante de residência", "Emitido há no máximo 90 dias"],
+    ["renda", "Comprovante de renda", "3 últimos holerites ou extratos"],
+    ["ir", "Declaração de Imposto de Renda", "Último exercício + recibo"],
+    ["civil", "Certidão de estado civil", "Nascimento ou casamento"]
+  ];
+  const sideLabels = { geral: ["grid", "Visão geral"], docs: ["doc", "Documentos"], sims: ["chart", "Simulações"], indique: ["gift", "Indique e ganhe"], dados: ["user", "Meus dados"] };
+  document.querySelectorAll("[data-view]").forEach(b => { const [i, t] = sideLabels[b.dataset.view]; b.innerHTML = icon(i, 18) + t; });
+  document.getElementById("logout").innerHTML = icon("logout", 18) + "Sair";
+  document.getElementById("drop-ic").innerHTML = icon("upload", 34);
+
+  // ---- Abas entrar / criar ----
+  const fE = document.getElementById("f-entrar"), fC = document.getElementById("f-criar");
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+    fE.classList.toggle("hide", b.dataset.tab !== "entrar"); fC.classList.toggle("hide", b.dataset.tab !== "criar");
+  });
+  phoneMask(fC.telefone);
+  const me0 = JEA.leads.me();
+  if (me0) { fC.nome.value = me0.nome || ""; fC.email.value = me0.email || ""; fC.telefone.value = me0.telefone || ""; fE.email.value = me0.email || ""; }
+  if (new URLSearchParams(location.search).get("criar") || (me0 && !LS.get("jea_tem_conta"))) document.querySelector('[data-tab="criar"]').click();
+
+  let me = null, docs = [];
+
+  fE.onsubmit = async e => {
+    e.preventDefault();
+    const r = await submitting(fE, () => api("/api/login", { method: "POST", body: { ...Object.fromEntries(new FormData(fE)), tipo: "cliente" } }));
+    auth.set("cliente", r.token); LS.set("jea_tem_conta", true); me = r.usuario; open();
+  };
+  fC.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(fC));
+    const r = await submitting(fC, () => api("/api/cliente/registro", { method: "POST", body: { ...d, optin: !!d.optin } }));
+    auth.set("cliente", r.token); LS.set("jea_tem_conta", true); LS.set("jea_me", { nome: d.nome, email: d.email, telefone: d.telefone });
+    me = r.usuario; toast("Conta criada! Bem-vindo(a)."); open();
+  };
+  document.getElementById("logout").onclick = async () => { await api("/api/logout", { method: "POST" }).catch(() => {}); auth.clear("cliente"); location.reload(); };
+
+  const show = v => {
+    document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.dataset.v === v));
+    document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  };
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+  async function open() {
+    document.getElementById("login").classList.add("hide");
+    document.getElementById("app").classList.remove("hide");
+    document.getElementById("who-name").textContent = me.nome;
+    document.getElementById("wa-consultor").href = waLink(`Olá! Sou ${me.nome}, cliente pela Área do Cliente.`);
+    document.getElementById("ref-link").value = new URL("index.html?utm_source=indicacao&utm_campaign=" + encodeURIComponent(me.id), location.href).href;
+    const d = document.getElementById("f-dados"); ["nome", "cpf", "email", "telefone", "renda", "profissao", "cidade"].forEach(k => d[k].value = me[k] || "");
+    await Promise.all([loadDocs(), loadSims(), loadInd()]);
+  }
+
+  // ---- Documentos ----
+  const statusDoc = { "em análise": "wait", "aprovado": "ok", "reenviar": "hot" };
+  async function loadDocs() { docs = (await api("/api/cliente/documentos")).documentos; renderDocs(); renderOverview(); }
+  const LIMITE_MB = (JEA.content().limites || {}).documentoMB || 4;
+  // Fotos de celular costumam passar do limite: reduz para no máx. 2200 px em JPEG, mantendo legível.
+  async function comprimir(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= 1.5 * 1024 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const esc = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc);
+      const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+      return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+    } catch (e) { return file; }
+  }
+  async function upload(tipo, file) {
+    file = await comprimir(file);
+    if (file.size > LIMITE_MB * 1024 * 1024) return toast(`Arquivo acima de ${LIMITE_MB} MB. Para PDF, use um compressor (ex.: “comprimir PDF”) e envie de novo.`);
+    toast(`Enviando “${file.name}”...`);
+    try {
+      await api(`/api/cliente/documentos?tipo=${tipo}`, { method: "POST", raw: file, headers: { "X-Filename": encodeURIComponent(file.name), "Content-Type": file.type || "application/octet-stream" } });
+      toast(`“${file.name}” enviado para análise.`); await loadDocs();
+    } catch (err) { toast(err.message); }
+  }
+  function renderDocs() {
+    document.getElementById("doc-list").innerHTML = DOCS.map(([k, t, h]) => {
+      const d = docs.find(x => x.tipo === k);
+      return `<div class="doc-item ${d ? "sent" : ""}"><div class="ic">${icon(d ? "check" : "doc", 20)}</div>
+        <div><b>${t}</b><div class="small muted">${d ? `${esc(d.nome_arquivo)} · ${(d.tamanho / 1024).toFixed(0)} KB · ${fmt.date(d.atualizado_em)}` : h}</div>
+          ${d && d.observacao ? `<div class="small" style="color:var(--danger)">${esc(d.observacao)}</div>` : ""}</div>
+        <div class="flex">${d ? `<span class="badge ${statusDoc[d.status] || ""}">${esc(d.status)}</span><button class="btn btn-sm btn-ghost" data-ver="${d.id}">Ver</button>` : `<span class="badge">pendente</span>`}
+          <label class="btn btn-sm ${d ? "btn-ghost" : "btn-green"}">${d ? "Substituir" : "Anexar"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" data-tipo="${k}"></label></div></div>`;
+    }).join("");
+    document.querySelectorAll("[data-tipo]").forEach(inp => inp.onchange = () => inp.files[0] && upload(inp.dataset.tipo, inp.files[0]));
+    document.querySelectorAll("[data-ver]").forEach(b => b.onclick = async () => {
+      try { const blob = await api(`/api/cliente/documentos/${b.dataset.ver}/arquivo`, { blob: true }); window.open(URL.createObjectURL(blob), "_blank"); } catch (err) { toast(err.message); }
+    });
+  }
+  const drop = document.getElementById("drop"), any = document.getElementById("file-any");
+  const pendentes = () => DOCS.map(([k]) => k).filter(k => !docs.find(d => d.tipo === k));
+  const enviarVarios = async files => { const p = pendentes(); for (const [i, fl] of [...files].entries()) await upload(p[i] || "rg", fl); };
+  drop.onclick = () => any.click();
+  any.onchange = () => enviarVarios(any.files);
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+  drop.addEventListener("drop", e => enviarVarios(e.dataTransfer.files));
+
+  // ---- Simulações ----
+  let sims = [];
+  async function loadSims() {
+    sims = (await api("/api/cliente/simulacoes")).simulacoes;
+    document.getElementById("sims-table").innerHTML = `<thead><tr><th>Data</th><th>Administradora</th><th>Bem</th><th>Crédito</th><th>Prazo</th><th>Parcela</th></tr></thead><tbody>` +
+      (sims.length ? sims.map(x => `<tr><td>${fmt.date(x.criado_em)}</td><td>${esc(x.administradora || x.parceira_id)}</td><td>${x.segmento === "imovel" ? "Imóvel" : "Automóvel"}</td><td>${fmt.brl0(x.credito)}</td><td>${x.prazo}m</td><td><b>${fmt.brl(x.parcela)}</b></td></tr>`).join("")
+        : `<tr><td colspan="6" class="muted">Nenhuma simulação ainda. <a href="simulador.html">Fazer a primeira</a></td></tr>`) + "</tbody>";
+    renderOverview();
+  }
+
+  // ---- Visão geral ----
+  function renderOverview() {
+    const n = docs.length, aprovados = docs.filter(d => d.status === "aprovado").length;
+    document.getElementById("s-docs").textContent = `${n}/${DOCS.length}`;
+    document.getElementById("s-sims").textContent = sims.length;
+    document.getElementById("doc-bar").style.width = (n / DOCS.length * 100) + "%";
+    document.getElementById("doc-txt").textContent = n === DOCS.length ? (aprovados === DOCS.length ? "Documentação aprovada!" : "Documentação completa! Nossa equipe está analisando.") : `Faltam ${DOCS.length - n} documento(s) para a análise completa.`;
+    const etapas = [["Cadastro realizado", true], ["Simulação feita", sims.length > 0], ["Documentos enviados", n === DOCS.length], ["Análise de crédito", aprovados === DOCS.length], ["Adesão ao grupo / transferência da carta", false], ["Contemplação e compra do bem", false]];
+    const atual = etapas.find(e => !e[1]);
+    document.getElementById("s-status").textContent = atual ? atual[0].split(" ")[0] : "Concluído";
+    document.getElementById("timeline").innerHTML = etapas.map(([t, ok]) => `<li class="${ok ? "" : "pending"}"><b>${t}</b><div class="small muted">${ok ? "Concluído" : "Pendente"}</div></li>`).join("");
+  }
+
+  // ---- Indicações ----
+  const fi = document.getElementById("f-ind"); phoneMask(fi.telefone);
+  async function loadInd() {
+    const l = (await api("/api/cliente/indicacoes")).indicacoes;
+    document.getElementById("ind-list").innerHTML = l.map(i => `<li>${esc(i.nome)} — ${esc(i.interesse)} <span class="badge new">enviada</span></li>`).join("") || "<li class='muted'>Nenhuma ainda.</li>";
+  }
+  fi.onsubmit = async e => {
+    e.preventDefault();
+    await submitting(fi, () => api("/api/cliente/indicacoes", { method: "POST", body: Object.fromEntries(new FormData(fi)) }));
+    fi.reset(); await loadInd(); toast("Indicação enviada. Obrigado!");
+  };
+  document.getElementById("copy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(document.getElementById("ref-link").value); toast("Link copiado!"); };
+
+  // ---- Dados ----
+  const fd = document.getElementById("f-dados");
+  fd.onsubmit = async e => {
+    e.preventDefault();
+    const r = await submitting(fd, () => api("/api/cliente/dados", { method: "PUT", body: Object.fromEntries(new FormData(fd)) }));
+    me = r.usuario; document.getElementById("who-name").textContent = me.nome; toast("Dados atualizados.");
+  };
+
+  // ---- Sessão existente ----
+  if (auth.token("cliente")) {
+    try { me = (await api("/api/me")).usuario; if (me && me.tipo === "cliente") open(); } catch (e) {}
+  }
+});
+</script>
+</body>
+</html>

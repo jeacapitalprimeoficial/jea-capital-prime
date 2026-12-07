@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investir com Consórcio | J&A Capital Prime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Início</a> / Investimentos</div>
+    <h1>Consórcio como estratégia de patrimônio</h1>
+    <p>Mais do que comprar um bem: use o consórcio para alavancar patrimônio, gerar renda e se proteger da inflação, sem pagar juros.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cards">
+      <div class="card"><div class="icon-badge" data-ic="house"></div><h3>Imóvel para renda</h3><p class="muted">Use a carta para comprar um imóvel e deixe o aluguel ajudar a pagar as parcelas. Patrimônio crescendo com o dinheiro de terceiros.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="coins"></div><h3>Venda de carta contemplada</h3><p class="muted">Cartas contempladas têm valor de mercado. Quem é contemplado pode vender a cota com ágio para quem precisa de crédito imediato.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="chart"></div><h3>Proteção contra a inflação</h3><p class="muted">O crédito é reajustado anualmente (INCC/IPCA), preservando seu poder de compra ao longo do plano.</p></div>
+      <div class="card"><div class="icon-badge" data-ic="target"></div><h3>Planejamento sucessório</h3><p class="muted">Construa patrimônio para a família de forma disciplinada, com seguro prestamista incluso nas parcelas.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Simulador de alavancagem</span><h2>Quanto patrimônio você pode construir?</h2><p>Estimativa simples: imóvel comprado com consórcio e alugado após a contemplação.</p></div>
+    <div class="editor-grid">
+      <form class="card" id="alav" style="background:rgba(255,255,255,.05)">
+        <div class="field"><label>Crédito por carta</label><select class="input" name="credito"><option value="300000">R$ 300.000</option><option value="500000" selected>R$ 500.000</option><option value="800000">R$ 800.000</option><option value="1000000">R$ 1.000.000</option></select></div>
+        <div class="field"><label>Quantidade de cartas</label><select class="input" name="qtd"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        <div class="field"><label>Aluguel estimado (% do imóvel ao mês)</label><select class="input" name="aluguel"><option value="0.004">0,4%</option><option value="0.005" selected>0,5%</option><option value="0.006">0,6%</option></select></div>
+        <div class="field"><label>Valorização do imóvel ao ano</label><select class="input" name="valoriz"><option value="0.04">4%</option><option value="0.06" selected>6%</option><option value="0.08">8%</option></select></div>
+      </form>
+      <div class="card" style="background:rgba(255,255,255,.05)" id="alav-out"></div>
+    </div>
+    <p class="small muted center mt-2">Projeção ilustrativa, não é promessa de rentabilidade. Depende de contemplação, mercado imobiliário e condições do grupo.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div><h2>Monte sua estratégia com um especialista</h2><p class="mb-0">Análise gratuita da sua carteira e do seu objetivo patrimonial.</p></div>
+      <button class="btn btn-green" id="consult">Quero uma consultoria</button>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  await JEA.ready;
+  const { fmt, icon, simular, leadModal } = JEA;
+  document.querySelectorAll("[data-ic]").forEach(e => e.innerHTML = icon(e.dataset.ic, 26));
+  const f = document.getElementById("alav");
+  const calc = () => {
+    const v = Object.fromEntries(new FormData(f));
+    const cr = +v.credito, q = +v.qtd, prazo = 200;
+    const s = simular({ parceiraId: "hs", segmento: "imovel", credito: cr, prazo });
+    const parcelaTotal = s.parcela * q, aluguel = cr * q * +v.aluguel;
+    const pat10 = cr * q * Math.pow(1 + +v.valoriz, 10);
+    document.getElementById("alav-out").innerHTML = `
+      <h3>Projeção</h3>
+      <div class="stat-grid" style="grid-template-columns:1fr 1fr">
+        <div><div class="muted small">Parcelas somadas</div><div class="gold-text" style="font-family:var(--font-display);font-size:1.6rem">${fmt.brl0(parcelaTotal)}/mês</div></div>
+        <div><div class="muted small">Aluguel estimado</div><div class="gold-text" style="font-family:var(--font-display);font-size:1.6rem">${fmt.brl0(aluguel)}/mês</div></div>
+        <div><div class="muted small">Aluguel cobre</div><div style="font-family:var(--font-display);font-size:1.6rem">${Math.round(aluguel / parcelaTotal * 100)}% das parcelas</div></div>
+        <div><div class="muted small">Patrimônio em 10 anos</div><div style="font-family:var(--font-display);font-size:1.6rem">${fmt.brl0(pat10)}</div></div>
+      </div>
+      <p class="small muted mb-0">Base: ${q} carta(s) de ${fmt.brl0(cr)}, ${prazo} meses, taxas ilustrativas.</p>`;
+  };
+  f.oninput = calc; calc();
+  document.getElementById("consult").onclick = () => leadModal({ titulo: "Consultoria patrimonial", texto: "Um especialista vai analisar seu objetivo e montar uma estratégia com consórcio.", origem: "Consultoria de investimento", detalhe: Object.fromEntries(new FormData(f)) });
+});
+</script>
+</body>
+</html>
