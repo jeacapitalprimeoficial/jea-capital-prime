@@ -588,7 +588,7 @@ function cors(origin) {
     "Access-Control-Allow-Origin": permitido,
     "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, content-type, x-filename, apikey, x-client-info",
-    "Access-Control-Expose-Headers": "content-disposition",
+    "Access-Control-Expose-Headers": "content-disposition, server-timing",
     "Access-Control-Max-Age": "86400",
     ...(lista.length ? { Vary: "Origin" } : {})
   };
@@ -596,14 +596,19 @@ function cors(origin) {
 // Na Edge Function o caminho chega como /api/... (ou /functions/v1/api/...): normaliza para /api/...
 const normalizaCaminho = p => { const i = p.indexOf("/api/"); return i >= 0 ? p.slice(i) : (p.endsWith("/api") ? "/api/" : p); };
 let iniciando = null;
+const tempos = { conexao: 0, preparo: 0, partidas: 0 }; // medições para o cabeçalho Server-Timing
 function init() {
   if (!iniciando) iniciando = (async () => {
+    tempos.partidas++;
+    let t0 = Date.now();
     db = await connect();
+    tempos.conexao = Date.now() - t0; t0 = Date.now();
     if (db.precisaPreparar) { // só na primeira vez de cada versão (ver ESQUEMA_VERSAO em db.js)
       await seed();
       await storage.garantirBuckets();
       await db.marcarPreparado();
     }
+    tempos.preparo = Date.now() - t0;
     return db;
   })().catch(e => { iniciando = null; throw e; });
   return iniciando;
@@ -611,8 +616,11 @@ function init() {
 async function handle(req) {
   const c = cors(req.headers.origin);
   if (req.method === "OPTIONS") return { status: 204, headers: c, body: null };
+  const t0 = Date.now(), jaIniciado = !!iniciando;
   const r = await processa({ ...req, pathname: normalizaCaminho(req.pathname) });
-  r.headers = { ...r.headers, ...c };
+  // Server-Timing: mostra no navegador/curl onde o tempo foi gasto (sem dados sensíveis)
+  const timing = `total;dur=${Date.now() - t0}, conexao;dur=${jaIniciado ? 0 : tempos.conexao}, preparo;dur=${jaIniciado ? 0 : tempos.preparo}, partida;desc="${jaIniciado ? "reaproveitada" : "nova"}"`;
+  r.headers = { ...r.headers, ...c, "Server-Timing": timing, "Timing-Allow-Origin": "*" };
   return r;
 }
 async function processa(req) {
