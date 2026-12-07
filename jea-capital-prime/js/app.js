@@ -164,9 +164,8 @@
 
   const brandMark = () => {
     const c = content();
-    return c.empresa.logoUrl
-      ? `<span class="brand-mark"><img src="${c.empresa.logoUrl}" alt=""></span>`
-      : `<span class="brand-mark">J&amp;A</span>`;
+    // logo enviada no painel; sem ela, o monograma oficial (img/logo-marca.png)
+    return `<span class="brand-mark"><img src="${c.empresa.logoUrl || "img/logo-marca.png"}" alt=""></span>`;
   };
 
   // Número válido: DDI 55 + DDD + número (12 ou 13 dígitos), diferente do provisório 5500000000000
@@ -229,7 +228,7 @@
       <footer class="site-footer"><div class="container">
         <div class="footer-grid">
           <div>
-            <a class="brand" href="index.html">${brandMark()}<span class="brand-name"><strong>J&amp;A</strong><span>CAPITAL PRIME</span></span></a>
+            <a class="footer-logo" href="index.html" aria-label="${c.empresa.nome} — início"><img src="img/logo-completa.png" alt="J&amp;A Capital Prime — Investimentos, Estratégias, Patrimônio" width="640" height="549" loading="lazy"></a>
             <p class="mt-2">${c.empresa.bio}</p>
             <p class="small">Representante autorizada das administradoras Rodobens, HS Consórcios e Serello Consórcios, todas autorizadas e fiscalizadas pelo Banco Central do Brasil.</p>
           </div>

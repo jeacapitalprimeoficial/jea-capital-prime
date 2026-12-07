@@ -59,7 +59,7 @@
     V.innerHTML = `<div class="sv-fundo"></div>
       <div class="sv-caixa">
         <div class="sv-barras"></div>
-        <div class="sv-topo"><span class="sv-avatar">J&amp;A</span><b>J&amp;A Capital Prime</b><span class="sv-quando"></span><button class="sv-fechar" aria-label="Fechar">×</button></div>
+        <div class="sv-topo"><span class="sv-avatar"><img src="img/logo-marca.png" alt=""></span><b>J&amp;A Capital Prime</b><span class="sv-quando"></span><button class="sv-fechar" aria-label="Fechar">×</button></div>
         <img class="sv-img" alt="">
         <button class="sv-zona esq" aria-label="Story anterior"></button><button class="sv-zona dir" aria-label="Próximo story"></button>
         <div class="sv-base"><p class="sv-legenda"></p><div class="sv-acao"></div></div>

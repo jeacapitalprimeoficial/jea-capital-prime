@@ -30,6 +30,7 @@
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
 | 08/12/2026 | Simulador com **tabela oficial** por administradora (faixas de crédito e parcela), editável no painel (Taxas); tabela da HS imóvel cadastrada (18 faixas, R$ 100 mil a R$ 800 mil) |
 | 08/12/2026 | Tabelas oficiais: **HS imóvel** (18 faixas, 220 meses) e **HS automóvel** (5 faixas, 120 meses) e **Serello automóvel** (9 faixas, 120 meses) com **meia parcela**; **Rodobens imóvel** (R$ 100 mil e R$ 200 mil) com parcela integral. Simulador mostra "Meia parcela — até a contemplação" e não calcula custo total nesses casos; tabelas novas chegam também ao banco publicado (`tabelaVersao`) |
+| 08/12/2026 | **Logo oficial** aplicada: monograma no cabeçalho e nos stories, logo completa no rodapé, ícone da aba/celular e imagem de compartilhamento (WhatsApp/Instagram) em `jea-capital-prime/img/`. A logo enviada no painel continua tendo prioridade no cabeçalho |
 | 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
 | 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
 | 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
@@ -44,7 +45,7 @@
 
 ## Próximos passos (em ordem sugerida)
 
-1. **Dados reais da empresa** no painel: e-mail, CNPJ e logo oficial (WhatsApp, endereço e horário já cadastrados).
+1. **Dados reais da empresa** no painel: e-mail e CNPJ (logo, WhatsApp, endereço e horário já cadastrados).
 2. Avaliar aviso na vitrine de que "os valores de entrada incluem a intermediação da J&A" (transparência ao consumidor).
 3. **Tabelas oficiais** das administradoras → ajustar `calc.js` se a fórmula delas for diferente.
 4. **Página de Política de Privacidade e Termos de Uso** (os formulários já citam a política, mas a página ainda não existe) — exigência da LGPD.
@@ -78,11 +79,13 @@ Nenhuma no momento.
 ## Pendências do dono / externas
 
 - Novos convites no GitHub (colaborador) e no Supabase (Developer) quando for publicar.
-- Logo, CNPJ, e-mail oficial.
+- CNPJ e e-mail oficial.
 - Tabelas das administradoras.
 - Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
 
 ## Riscos conhecidos
+
+- **Imagem de compartilhamento** (`og:image` nas páginas) aponta para `twentzz.github.io/jea-capital-prime`: trocar o endereço ao mudar para o domínio próprio.
 
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
