@@ -84,8 +84,8 @@ jobs:
         if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
         env:
           REF: ${{ vars.SUPABASE_PROJECT_REF }}
-          # Região do banco no Supabase (Project Settings > General). Padrão deste projeto: us-west-2 (Oregon).
-          REGIAO: ${{ vars.SUPABASE_REGION || 'us-west-2' }}
+          # Região do banco no Supabase (Project Settings > General). Padrão: sa-east-1 (São Paulo).
+          REGIAO: ${{ vars.SUPABASE_REGION || 'sa-east-1' }}
         run: |
           echo "window.JEA_API_BASE = \"https://$REF.supabase.co/functions/v1\";" > jea-capital-prime/js/config.js
           echo "window.JEA_API_REGIAO = \"$REGIAO\";" >> jea-capital-prime/js/config.js
