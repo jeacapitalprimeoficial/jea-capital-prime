@@ -107,8 +107,8 @@
         <div class="bar-compare" id="r-bars"></div></div>
 
         <div class="cta-band mt-4" style="padding:28px">
-          <div><h2 style="font-size:1.3rem">Próximo passo: garantir sua cota</h2><p class="mb-0 small">Envie seus documentos na Área do Cliente e receba a análise mais rápido.</p></div>
-          <div class="flex"><a class="btn btn-green" href="cliente.html">Enviar documentos</a><a class="btn btn-ghost" id="r-wa" target="_blank" rel="noopener">Falar com consultor</a></div>
+          <div><h2 style="font-size:1.3rem">Próximo passo: falar com um consultor</h2><p class="mb-0 small">Ele confirma os valores, os grupos disponíveis e a melhor estratégia de lance para você. Se preferir, já envie seus documentos na Área do Cliente.</p></div>
+          <div class="flex"><a class="btn btn-green" id="r-wa" target="_blank" rel="noopener">Falar com consultor</a><a class="btn btn-ghost" href="cliente.html">Enviar documentos</a></div>
         </div>
         <div class="flex mt-3"><button class="btn btn-ghost" data-back>← Ajustar valores</button><button class="btn btn-ghost" onclick="window.print()">Imprimir / salvar PDF</button></div>
       </div>
@@ -233,10 +233,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (err) {
       btnCalc.disabled = false;
       if (err.status === 400 && /dados/.test(err.message)) { JEA.LS.del("jea_lead_id"); JEA.toast(err.message); return go(1); }
-      return JEA.toast(err.message);
+      // os dados de contato já foram salvos: um erro ao gravar a simulação não impede o cliente de ver o resultado
+      console.warn("Simulação não gravada:", err.message);
     }
     btnCalc.disabled = false;
     const r = simular({ parceiraId: state.adm, segmento: state.seg, credito: state.valor, prazo: pz });
+    if (!r) return JEA.toast("Escolha um dos valores de crédito da tabela para ver a simulação.");
     const segNome = state.seg === "imovel" ? "imóvel" : "automóvel";
     const prazoTxt = r.prazo ? r.prazo + " meses" : "prazo conforme o grupo";
     document.getElementById("r-title").textContent = `${r.parceira.nome} · ${segNome} de ${fmt.brl0(r.credito)}`;
@@ -245,7 +247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div><div class="l">${r.meia ? "Meia parcela" : "Parcela mensal"}</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${r.meia ? "até a contemplação" : "tabela oficial " + r.parceira.curto}</div></div>
       <div><div class="l">Crédito</div><div class="v">${fmt.brl0(r.credito)}</div><div class="small" style="opacity:.7">${prazoTxt}</div></div>
       <div><div class="l">${r.economia !== null ? "Economia vs. financiamento" : "Juros"}</div><div class="v">${r.economia !== null ? fmt.brl0(r.economia) : "R$ 0"}</div><div class="small" style="opacity:.7">${r.economia !== null ? "no custo total" : "consórcio não tem juros"}</div></div>`;
-      document.getElementById("r-notice").innerHTML = `<b>Valores da tabela oficial da ${r.parceira.nome}.</b> ${r.meia ? "<b>Meia parcela:</b> é o valor pago até a contemplação; depois dela a parcela aumenta, conforme as regras do grupo — o consultor informa o valor exato. " : ""}Parcela sujeita a reajuste anual e às regras do grupo; disponibilidade confirmada pelo consultor.${r.prazo ? "" : " O prazo e as condições de cada grupo são informados no atendimento."}`;
+      document.getElementById("r-notice").innerHTML = `<b>Valores da tabela oficial da ${r.parceira.nome}.</b> ${r.meia ? "<b>Meia parcela:</b> valor pago até a contemplação. Depois dela, a parcela é recalculada conforme o lance ofertado e as regras do grupo. " : ""}${r.seguroIncluso ? "Parcela com seguro incluso. " : ""}Simulação de referência, sujeita a reajuste e às regras do grupo — <b>um consultor confirma com você os valores finais</b>.${r.prazo ? "" : " O prazo e as condições de cada grupo são informados no atendimento."}`;
     } else {
     document.getElementById("r-hero").innerHTML = `
       <div><div class="l">Parcela mensal</div><div class="v">${fmt.brl(r.parcela)}</div><div class="small" style="opacity:.7">${pz} meses</div></div>

@@ -56,8 +56,8 @@ JEA_ROOT.JEA_DEFAULTS = {
       destaque: "Rating AA+(bra) pela Fitch Ratings",
       taxas: { imovel: { adm: 0.20, fundo: 0.02, seguro: 0.0003, prazos: [120, 150, 180, 200, 220], min: 100000, max: 200000,
         // parcela INTEGRAL; prazo ainda não informado (pendente)
-        tabelaVersao: "2026-12-08b",
-        tabela: [{ credito: 100000, parcela: 600 }, { credito: 200000, parcela: 1200 }] } },
+        tabelaVersao: "2026-12-08c",
+        tabela: [{ credito: 100000, parcela: 600, seguro: true }, { credito: 200000, parcela: 1200, seguro: true }] } },
       tabelaOficial: true
     },
     {

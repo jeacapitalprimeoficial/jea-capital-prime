@@ -137,7 +137,7 @@ alter table stories enable row level security;
 
 /* Aumente ESQUEMA_VERSAO sempre que mudar tabelas/colunas (NOVAS_COLUNAS, PG_EXTRA, schema.sql)
    ou o preenchimento inicial (seed em app.js): o banco publicado só se prepara de novo quando ela muda. */
-export const ESQUEMA_VERSAO = "2026-12-08.2";
+export const ESQUEMA_VERSAO = "2026-12-08.3";
 
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");

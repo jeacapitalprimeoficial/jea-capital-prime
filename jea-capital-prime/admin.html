@@ -443,6 +443,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (meia) linha.meia = true;
         const ant = antiga.find(a => Math.abs(a.credito - linha.credito) < 1);
         if (ant && ant.parcela_cheia) linha.parcela_cheia = ant.parcela_cheia; // guardada só para referência
+        if (ant && ant.seguro) linha.seguro = true; // parcela com seguro incluso
         if (!(linha.credito > 0 && linha.parcela > 0)) erroTab = `${parceiras[p].nome} (${s === "imovel" ? "imóvel" : "automóvel"}), linha ${n + 1}: "${l}"`;
         return linha;
       });

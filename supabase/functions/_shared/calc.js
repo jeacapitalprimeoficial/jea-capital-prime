@@ -3,7 +3,7 @@
 
    Dois modos, por administradora e tipo de bem:
    1) TABELA (preferido): a administradora informa as faixas de crédito e a parcela de cada uma
-      (taxas.<segmento>.tabela = [{ credito, parcela, prazo?, meia?, parcela_cheia? }]). O simulador usa
+      (taxas.<segmento>.tabela = [{ credito, parcela, prazo?, meia?, seguro?, parcela_cheia? }]). O simulador usa
       exatamente esses valores. Sem prazo informado, não calcula custo total nem comparativo.
       "meia: true" = a parcela da tabela é a MEIA parcela (paga até a contemplação; depois ela sobe).
       Nesse caso o simulador mostra só a meia parcela e não calcula custo total nem comparativo,
@@ -47,12 +47,12 @@
       const l = tab.find(x => Math.abs(x.credito - credito) < 1);
       if (!l) return null; // na tabela só valem as faixas oficiais
       const pz = Number(l.prazo) > 0 ? Number(l.prazo) : null;
-      const meia = !!l.meia;
+      const meia = !!l.meia, seguroIncluso = !!l.seguro;
       // custo total e comparativo só quando a tabela informa o prazo e a parcela é integral
       const total = pz && !meia ? l.parcela * pz : null;
       const fin = total !== null ? financiamento(conteudo, segmento, l.credito, pz) : null;
       return {
-        modo: "tabela", parceira: p, taxas: t, credito: l.credito, prazo: pz, parcela: l.parcela, meia,
+        modo: "tabela", parceira: p, taxas: t, credito: l.credito, prazo: pz, parcela: l.parcela, meia, seguroIncluso,
         parcelaCheia: null, parcelaReduzida: null, totalConsorcio: total,
         custoConsorcio: total !== null ? total - l.credito : null,
         financiamento: fin, economia: fin && total !== null ? fin.total - total : null,

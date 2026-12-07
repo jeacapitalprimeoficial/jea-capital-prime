@@ -439,6 +439,7 @@ route("PUT", "/api/admin/taxas", async ({ body, user }) => {
         if (!(linha.credito > 0) || !(linha.parcela > 0) || linha.parcela >= linha.credito) fail(400, `Tabela de ${p.id} (${seg}): linha inválida (crédito ${l.credito}, parcela ${l.parcela}).`);
         if (Number(l.prazo) > 0) linha.prazo = Math.round(Number(l.prazo));
         if (l.meia) linha.meia = true;
+        if (l.seguro) linha.seguro = true; // parcela da tabela já inclui o seguro
         if (Number(l.parcela_cheia) > 0) linha.parcela_cheia = Number(l.parcela_cheia);
         tabela.push(linha);
       }

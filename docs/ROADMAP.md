@@ -30,6 +30,7 @@
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
 | 08/12/2026 | Simulador com **tabela oficial** por administradora (faixas de crédito e parcela), editável no painel (Taxas); tabela da HS imóvel cadastrada (18 faixas, R$ 100 mil a R$ 800 mil) |
 | 08/12/2026 | Tabelas oficiais: **HS imóvel** (18 faixas, 220 meses) e **HS automóvel** (5 faixas, 120 meses) e **Serello automóvel** (9 faixas, 120 meses) com **meia parcela**; **Rodobens imóvel** (R$ 100 mil e R$ 200 mil) com parcela integral. Simulador mostra "Meia parcela — até a contemplação" e não calcula custo total nesses casos; tabelas novas chegam também ao banco publicado (`tabelaVersao`) |
+| 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
 | 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
 | 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
@@ -39,7 +40,7 @@
 | Item | Situação | Depende de |
 |---|---|---|
 | Tabelas oficiais (08/12/2026) | Cadastradas: HS imóvel e automóvel, Serello automóvel, Rodobens imóvel (2 faixas). Falta a **Serello imóvel** (usa estimativa por fórmula) | Usuário |
-| Dúvidas das tabelas (08/12/2026) | **Rodobens:** prazo, outras faixas de crédito, se 600/1.200 incluem seguro. **Meia parcela (HS/Serello):** quanto fica a parcela depois da contemplação e até quando vale a meia. **HS imóvel:** faixas fora do padrão (R$ 166 mil, 198 mil, 220 mil, 360 mil) e "150.000,09". **Todas:** data de vigência/reajuste, taxa de administração e fundo de reserva (para o custo total), seguro incluso ou não, lance embutido | Usuário/administradoras |
+| Detalhes das tabelas (08/12/2026) | **Não bloqueiam a simulação** (decisão do dono: o simulador serve para captar o contato; o consultor completa os dados). Confirmados: Rodobens só R$ 100 mil e R$ 200 mil, parcela com seguro; meia parcela vale até a contemplação e depende do lance. Opcionais para melhorar: prazo da Rodobens, faixas fora do padrão da HS imóvel, vigência/reajuste das tabelas | Usuário (opcional) |
 
 ## Próximos passos (em ordem sugerida)
 
@@ -60,6 +61,7 @@
 
 | Data | Decisão |
 |---|---|
+| 08/12/2026 | **O simulador é ferramenta de captação:** informação faltante nas tabelas não impede a simulação; mostra-se o que houver, marcado como referência, e o cliente é levado a falar com um consultor |
 | 01/12/2026 | Comunicação sempre em português do Brasil |
 | 01/12/2026 | Publicação: GitHub Pages + Supabase (Netlify descartado) |
 | 07/12/2026 | Desenvolver tudo local e publicar/entregar ao dono só no final (convites tinham expirado) |
