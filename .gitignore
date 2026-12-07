@@ -9,3 +9,6 @@ server/.env
 # arquivos locais que não vão para o GitHub
 .claude/
 guia-dono/
+
+# tabelas das administradoras (material dos parceiros, não publicar)
+tabelas/
