@@ -27,7 +27,7 @@
 | 07/12/2026 | Stories como no Instagram: publicação pelo painel (foto, legenda, botão, 24 h/2 d/7 d ou destaque fixo), anel dourado/NOVO para não vistos e cinza para vistos, contagem de visualizações |
 | 07/12/2026 | Endereço (Rua Capitão João Gomide, 93 — São José do Rio Preto/SP) e horário de atendimento no site, editáveis no painel, com dados estruturados para o Google |
 | 07/12/2026 | **Site publicado** (GitHub Pages `twentzz/jea-capital-prime` + Supabase), nas contas do desenvolvedor, para transferir ao dono depois |
-| 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo |
+| 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
 ## Em andamento / aguardando decisão
@@ -78,4 +78,5 @@ Nenhuma no momento.
 
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
+- **Banco em us-west-2 (Oregon).** Funciona bem com a função na mesma região, mas o ideal para clientes no Brasil é São Paulo (sa-east-1). A região não muda depois de criada: recriar o projeto em São Paulo **antes de haver dados reais** (ou na entrega ao dono) e ajustar `SUPABASE_PROJECT_REF`/`SUPABASE_REGION`.
 - **Taxas provisórias** no simulador até chegarem as tabelas oficiais.
