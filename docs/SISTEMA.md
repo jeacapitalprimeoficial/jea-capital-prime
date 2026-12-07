@@ -1,6 +1,6 @@
 # Sistema — visão geral
 
-> Última revisão: 07/12/2026
+> Última revisão: 08/12/2026
 
 Site da **J&A Capital Prime** (consórcio de imóveis e automóveis, cartas contempladas e investimentos). Capta leads, simula consórcios com as parceiras (Rodobens, HS Consórcios, Serello), exibe cartas contempladas de parceiros e tem Área do Cliente e Painel do Fundador.
 
@@ -76,7 +76,7 @@ Navegador ──► site estático (jea-capital-prime/)
 ## Contas e sessões
 
 - **Cliente:** cria conta com e-mail e senha (mín. 8). Sessão de 7 dias; token em `localStorage` (`jea_token_cliente`).
-- **Fundador:** conta criada uma única vez em `admin.html`. No computador local é liberada; online exige o segredo `FOUNDER_SETUP_CODE`. Sessão de 12 h; token em `sessionStorage` (`jea_token_fundador`).
+- **Fundador:** conta criada uma única vez em `admin.html`. No computador local é liberada; online exige o segredo `FOUNDER_SETUP_CODE`. Depois, "Minha conta" troca nome, e-mail e senha; "Esqueci a senha / assumir a conta" redefine o acesso com o `FOUNDER_SETUP_CODE` (usado também na entrega ao dono, ver `TRANSFERENCIA.md`). Sessão de 12 h; token em `sessionStorage` (`jea_token_fundador`).
 - Senhas com PBKDF2-SHA256 (100 mil iterações). Tokens guardados no banco apenas como hash SHA-256.
 
 ## Variáveis de ambiente
@@ -90,7 +90,8 @@ Navegador ──► site estático (jea-capital-prime/)
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Edge Function (automáticas) / migração | Storage e criação de buckets |
 | `DATABASE_SSL` | opcional | `false` desliga SSL (só testes locais) |
 | `DB_POOL_MAX` | opcional | Conexões simultâneas (padrão 3) |
-| `FOUNDER_SETUP_CODE` | segredo da Edge Function | Código para criar a conta de fundador online |
+| `FOUNDER_SETUP_CODE` | segredo da Edge Function | Código para criar a conta de fundador online e para redefinir o acesso dele |
+| `SITE_URL` | variável do GitHub (Actions) | Domínio próprio (ex.: `https://www.jeacapitalprime.com.br`); a publicação troca o endereço da imagem de compartilhamento |
 | `ALLOWED_ORIGINS` | opcional | Lista de origens aceitas no CORS (sem ela, aceita qualquer uma) |
 | `MAX_DOC_MB` | opcional | Limite de documento (padrão 10) |
 | `PLAYCONTEMPLADAS_API`, `FRAGA_URL` | opcional | Endereços das fontes de cartas |

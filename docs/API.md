@@ -1,6 +1,6 @@
 # API — referência das rotas
 
-> Última revisão: 07/12/2026 · Código: `supabase/functions/_shared/app.js` (rotas de cartas em `cartas.js`)
+> Última revisão: 08/12/2026 · Código: `supabase/functions/_shared/app.js` (rotas de cartas em `cartas.js`)
 > Conferência automática: `npm run docs:verificar`
 
 ## Endereço base
@@ -46,6 +46,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 | POST | `/api/login` | público | `{ email*, senha*, tipo: "cliente"\|"fundador" }` | `{ ok, token, usuario }` |
 | POST | `/api/logout` | público | (cabeçalho Authorization) | `{ ok }` |
 | GET | `/api/me` | logado | — | `{ usuario: { id, tipo, nome, email, telefone, cpf, renda, profissao, cidade } }` |
+| PUT | `/api/conta` | logado | `{ senhaAtual*, nome, email, novaSenha }` | `{ ok, usuario }` — trocar a senha encerra as outras sessões; senha atual errada → 403 |
 
 ## Área do Cliente
 
@@ -67,6 +68,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 |---|---|---|---|---|
 | GET | `/api/admin/status` | público | — | `{ precisaConfigurar, exigeCodigo }` |
 | POST | `/api/admin/configurar` | público (uma única vez) | `{ nome*, email*, senha* (mín. 10), codigo (= FOUNDER_SETUP_CODE quando definido) }` | `{ ok, token, usuario }` — sem o código só funciona no computador local |
+| POST | `/api/admin/redefinir-acesso` | público (com o código) | `{ codigo* (= FOUNDER_SETUP_CODE), email*, senha* (mín. 10), nome }` | `{ ok, token, usuario }` — troca e-mail/senha do fundador e encerra todas as sessões dele; sem o código só funciona no computador local |
 | GET | `/api/admin/resumo` | fundador | — | Totais de leads, visitas, conversão, simulações, documentos, contagens por origem/administradora/status e série dos 7 dias |
 | GET | `/api/admin/leads` | fundador | `?q, origem, status, de (AAAA-MM-DD), ate` | `{ leads: [...com interacoes e simulacoes], origens: [...] }` |
 | GET | `/api/admin/leads.csv` | fundador | mesmos filtros | arquivo CSV (separador `;`, abre no Excel) |

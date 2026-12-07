@@ -30,6 +30,7 @@
 | 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo; função na mesma região do banco (respostas de ~5 s → ~0,3–0,7 s) |
 | 08/12/2026 | Simulador com **tabela oficial** por administradora (faixas de crédito e parcela), editável no painel (Taxas); tabela da HS imóvel cadastrada (18 faixas, R$ 100 mil a R$ 800 mil) |
 | 08/12/2026 | Tabelas oficiais: **HS imóvel** (18 faixas, 220 meses) e **HS automóvel** (5 faixas, 120 meses) e **Serello automóvel** (9 faixas, 120 meses) com **meia parcela**; **Rodobens imóvel** (R$ 100 mil e R$ 200 mil) com parcela integral. Simulador mostra "Meia parcela — até a contemplação" e não calcula custo total nesses casos; tabelas novas chegam também ao banco publicado (`tabelaVersao`) |
+| 08/12/2026 | **Guia de entrega ao dono** (`TRANSFERENCIA.md`): transferir Supabase e GitHub sem perder dados, assumir o painel, domínio no Registro.br, HTTPS, e-mail, rotina. Painel ganhou **Minha conta** (trocar nome/e-mail/senha) e **Esqueci a senha / assumir a conta** (com o código de configuração); variável `SITE_URL` para o domínio próprio |
 | 08/12/2026 | **Logo oficial** aplicada: monograma no cabeçalho e nos stories, logo completa no rodapé, ícone da aba/celular e imagem de compartilhamento (WhatsApp/Instagram) em `jea-capital-prime/img/`. A logo enviada no painel continua tendo prioridade no cabeçalho |
 | 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
 | 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
@@ -55,7 +56,7 @@
 8. **SEO:** sitemap, metadados por página, dados estruturados; página individual por carta (link compartilhável indexável).
 9. Stories em vídeo (hoje só foto) e agendamento de publicação.
 10. **Métricas de marketing:** Pixel da Meta (Instagram) e Google Analytics/Tag Manager, com aviso de cookies.
-11. **Publicação e entrega ao dono** (ver `PUBLICACAO.md`): novos convites ou criar nas contas do desenvolvedor e transferir; domínio no Registro.br.
+11. **Entrega ao dono e domínio próprio:** seguir `TRANSFERENCIA.md` (08/12/2026).
 12. Backup automático do banco local enquanto o site não estiver no ar.
 
 ## Decisões registradas

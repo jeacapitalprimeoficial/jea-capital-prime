@@ -1,5 +1,7 @@
 # Publicação — GitHub Pages + Supabase (contas do dono)
 
+> **Entrega ao dono (transferência das contas, domínio próprio): veja `TRANSFERENCIA.md`.** Este arquivo descreve a publicação original.
+
 ```
 Visitante ──► GitHub Pages (site)  ──►  Supabase Edge Function "api"  ──►  Supabase (PostgreSQL + Storage)
                      ▲                              ▲

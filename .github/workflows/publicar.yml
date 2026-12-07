@@ -6,6 +6,7 @@
 #   - Pages › Source: "GitHub Actions"
 #   - Secrets and variables › Actions › Variables:  SUPABASE_PROJECT_REF  (ex.: abcdefghijklmnop)
 #                                                   SUPABASE_REGION (opcional: região do banco, ex.: sa-east-1)
+#                                                   SITE_URL (opcional: domínio próprio, ex.: https://www.jeacapitalprime.com.br)
 #   - Secrets and variables › Actions › Secrets:    SUPABASE_ACCESS_TOKEN (Supabase › Account › Access Tokens)
 name: Publicar site e API
 
@@ -90,6 +91,15 @@ jobs:
           echo "window.JEA_API_BASE = \"https://$REF.supabase.co/functions/v1\";" > jea-capital-prime/js/config.js
           echo "window.JEA_API_REGIAO = \"$REGIAO\";" >> jea-capital-prime/js/config.js
           cat jea-capital-prime/js/config.js
+      - name: Endereço do site nas páginas (imagem de compartilhamento)
+        if: ${{ vars.SITE_URL != '' }}
+        env:
+          # Ex.: https://www.jeacapitalprime.com.br  (variável SITE_URL, sem barra no final)
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          URL="${SITE_URL%/}"
+          sed -i "s#https://twentzz.github.io/jea-capital-prime#$URL#g" jea-capital-prime/*.html
+          grep -h -o 'og:image" content="[^"]*' jea-capital-prime/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

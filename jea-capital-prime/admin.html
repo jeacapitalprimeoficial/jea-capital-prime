@@ -34,6 +34,19 @@
     <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="username"></div>
     <div class="field"><label>Senha</label><input class="input" type="password" name="senha" required autocomplete="current-password"></div>
     <button class="btn btn-gold btn-block">Entrar</button>
+    <p class="center small mt-2 mb-0"><a href="#" id="link-redefinir">Esqueci a senha / assumir a conta</a></p>
+  </form>
+  <!-- Redefinir acesso com o código de configuração -->
+  <form class="login-card hide" id="f-redefinir">
+    <div class="center"><span class="eyebrow">Recuperar acesso</span></div>
+    <h1 class="mt-1">Redefinir acesso</h1>
+    <p class="muted small center">Use o <b>código de configuração</b> (FOUNDER_SETUP_CODE, guardado no Supabase). A conta de fundador passa a usar o e-mail e a senha abaixo, e todos os acessos antigos são encerrados.</p>
+    <div class="field"><label>Código de configuração</label><input class="input" name="codigo" required autocomplete="off"></div>
+    <div class="field"><label>Nome</label><input class="input" name="nome" autocomplete="name"></div>
+    <div class="field"><label>E-mail</label><input class="input" type="email" name="email" required autocomplete="username"></div>
+    <div class="field"><label>Nova senha (mínimo 10 caracteres)</label><input class="input" type="password" name="senha" required minlength="10" autocomplete="new-password"></div>
+    <button class="btn btn-gold btn-block">Redefinir e entrar</button>
+    <p class="center small mt-2 mb-0"><a href="#" id="link-voltar-login">← Voltar ao login</a></p>
   </form>
 </div>
 
@@ -49,6 +62,7 @@
     <button data-view="cartas"></button>
     <button data-view="depos"></button>
     <button data-view="audit"></button>
+    <button data-view="conta"></button>
     <button id="logout"></button>
   </aside>
   <main class="app-main">
@@ -250,6 +264,20 @@
       <p class="muted">Tudo o que é feito no painel fica registrado.</p>
       <div class="table-wrap"><table class="table" id="atable"></table></div>
     </section>
+
+    <!-- Minha conta -->
+    <section class="view" data-v="conta">
+      <h2>Minha conta</h2>
+      <p class="muted">E-mail e senha usados para entrar no painel. Para trocar qualquer dado, confirme com a senha atual.</p>
+      <form class="card" id="f-conta" style="max-width:520px">
+        <div class="field"><label>Nome</label><input class="input" name="nome" required autocomplete="name"></div>
+        <div class="field"><label>E-mail de acesso</label><input class="input" type="email" name="email" required autocomplete="username"></div>
+        <div class="field"><label>Nova senha <span class="muted">(deixe em branco para manter; mínimo 10 caracteres)</span></label><input class="input" type="password" name="novaSenha" minlength="10" autocomplete="new-password"></div>
+        <div class="field"><label>Senha atual *</label><input class="input" type="password" name="senhaAtual" required autocomplete="current-password"></div>
+        <button class="btn btn-gold">Salvar</button>
+        <p class="small muted mt-2 mb-0">Trocar a senha encerra o acesso em todos os outros aparelhos. Esqueceu a senha? Na tela de login use "Esqueci a senha / assumir a conta" com o código de configuração.</p>
+      </form>
+    </section>
   </main>
 </div>
 
@@ -265,7 +293,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await JEA.ready;
   const { api: apiBase, auth, icon, fmt, esc, toast, submitting } = JEA;
   const api = (p, o = {}) => apiBase(p, { ...o, as: "fundador" }).catch(err => { if (err.status === 401) { toast("Sessão expirada. Entre novamente."); setTimeout(() => location.reload(), 1200); } throw err; });
-  const labels = { dash: ["grid", "Dashboard"], leads: ["user", "Leads"], docs: ["doc", "Documentos"], site: ["edit", "Editar site"], taxas: ["percent", "Taxas"], stories: ["image", "Stories"], cartas: ["key", "Cartas contempladas"], depos: ["star", "Depoimentos"], audit: ["eye", "Registro de alterações"] };
+  const labels = { dash: ["grid", "Dashboard"], leads: ["user", "Leads"], docs: ["doc", "Documentos"], site: ["edit", "Editar site"], taxas: ["percent", "Taxas"], stories: ["image", "Stories"], cartas: ["key", "Cartas contempladas"], depos: ["star", "Depoimentos"], audit: ["eye", "Registro de alterações"], conta: ["user", "Minha conta"] };
   document.querySelectorAll("[data-view]").forEach(b => { const [i, t] = labels[b.dataset.view]; b.innerHTML = icon(i, 18) + t; });
   document.getElementById("logout").innerHTML = icon("logout", 18) + "Sair";
   const loaders = {};
@@ -276,6 +304,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const fS = document.getElementById("f-setup"), fL = document.getElementById("f-login");
   const entrar = (r) => { auth.set("fundador", r.token); document.getElementById("who").textContent = r.usuario.nome; document.getElementById("login").classList.add("hide"); document.getElementById("app").classList.remove("hide"); show("dash"); };
   fS.onsubmit = async e => { e.preventDefault(); entrar(await submitting(fS, () => apiBase("/api/admin/configurar", { method: "POST", body: Object.fromEntries(new FormData(fS)) }))); };
+  const fR = document.getElementById("f-redefinir");
+  document.getElementById("link-redefinir").onclick = e => { e.preventDefault(); fL.classList.add("hide"); fR.classList.remove("hide"); };
+  document.getElementById("link-voltar-login").onclick = e => { e.preventDefault(); fR.classList.add("hide"); fL.classList.remove("hide"); };
+  fR.onsubmit = async e => { e.preventDefault(); const r = await submitting(fR, () => apiBase("/api/admin/redefinir-acesso", { method: "POST", body: Object.fromEntries(new FormData(fR)), as: "fundador" })); fR.reset(); fR.classList.add("hide"); toast("Acesso redefinido."); entrar(r); };
   fL.onsubmit = async e => { e.preventDefault(); entrar(await submitting(fL, () => apiBase("/api/login", { method: "POST", body: { ...Object.fromEntries(new FormData(fL)), tipo: "fundador" }, as: "fundador" }))); };
   document.getElementById("logout").onclick = async () => { await api("/api/logout", { method: "POST" }).catch(() => {}); auth.clear("fundador"); location.reload(); };
 
@@ -629,11 +661,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   // ---- Auditoria ----
-  const acoes = { conta_fundador_criada: "Conta de fundador criada", lead_atualizado: "Lead atualizado", lead_excluido: "Lead excluído", documento_aberto: "Documento aberto", documento_status: "Status de documento", conteudo_editado: "Conteúdo do site editado", taxas_editadas: "Taxas editadas", imagem_enviada: "Imagem enviada", cartas_config: "Configuração das cartas", cartas_atualizadas: "Cartas atualizadas manualmente", carta_propria_salva: "Carta própria salva", carta_propria_excluida: "Carta própria excluída", cartas_importadas: "Planilha de cartas importada", carta_marcada: "Carta marcada (destaque/oculta)", depoimento_criado: "Depoimento publicado", depoimento_atualizado: "Depoimento aprovado/recusado", depoimento_excluido: "Depoimento excluído", story_publicado: "Story publicado", story_alterado: "Story alterado", story_excluido: "Story excluído" };
+  const acoes = { conta_fundador_criada: "Conta de fundador criada", lead_atualizado: "Lead atualizado", lead_excluido: "Lead excluído", documento_aberto: "Documento aberto", documento_status: "Status de documento", conteudo_editado: "Conteúdo do site editado", taxas_editadas: "Taxas editadas", imagem_enviada: "Imagem enviada", cartas_config: "Configuração das cartas", cartas_atualizadas: "Cartas atualizadas manualmente", carta_propria_salva: "Carta própria salva", carta_propria_excluida: "Carta própria excluída", cartas_importadas: "Planilha de cartas importada", carta_marcada: "Carta marcada (destaque/oculta)", depoimento_criado: "Depoimento publicado", depoimento_atualizado: "Depoimento aprovado/recusado", depoimento_excluido: "Depoimento excluído", story_publicado: "Story publicado", story_alterado: "Story alterado", story_excluido: "Story excluído", conta_alterada: "Dados de acesso alterados", acesso_redefinido: "Acesso redefinido com o código" };
   loaders.audit = async () => {
     const r = await api("/api/admin/auditoria");
     document.getElementById("atable").innerHTML = `<thead><tr><th>Data</th><th>Quem</th><th>Ação</th></tr></thead><tbody>` +
       r.registros.map(a => `<tr><td class="small">${fmt.date(a.criado_em)}</td><td>${esc(a.nome || "—")}</td><td>${acoes[a.acao] || esc(a.acao)}</td></tr>`).join("") + "</tbody>";
+  };
+
+  // ---- Minha conta ----
+  const fC = document.getElementById("f-conta");
+  loaders.conta = async () => { const me = (await api("/api/me")).usuario; fC.nome.value = me.nome || ""; fC.email.value = me.email || ""; fC.novaSenha.value = ""; fC.senhaAtual.value = ""; };
+  fC.onsubmit = async e => {
+    e.preventDefault();
+    const r = await submitting(fC, () => api("/api/conta", { method: "PUT", body: Object.fromEntries(new FormData(fC)) }));
+    document.getElementById("who").textContent = r.usuario.nome; fC.novaSenha.value = ""; fC.senhaAtual.value = "";
+    toast("Dados de acesso atualizados.");
   };
 
   // ---- Início ----

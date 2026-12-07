@@ -284,6 +284,26 @@ route("POST", "/api/logout", async ({ req }) => {
   return { ok: true };
 });
 route("GET", "/api/me", async ({ user }) => ({ usuario: publicUser(user) }), { auth: true });
+// Minha conta: trocar nome, e-mail e senha (exige a senha atual). Trocar a senha encerra as outras sessões.
+route("PUT", "/api/conta", async ({ req, user, body }) => {
+  if (limitado(req, "auth", 10)) fail(429, "Muitas tentativas. Aguarde um minuto.");
+  const u = await db.get("SELECT * FROM usuarios WHERE id = ?", [user.id]);
+  if (!(await confereSenha(String(body.senhaAtual || ""), u.senha_hash))) fail(403, "Senha atual incorreta.");
+  const nome = str(body.nome, 120) || u.nome;
+  const email = body.email ? String(body.email).trim().toLowerCase() : u.email;
+  if (!emailOk(email)) fail(400, "Informe um e-mail válido.");
+  if (email !== u.email && await db.get("SELECT id FROM usuarios WHERE email = ? AND id <> ?", [email, u.id])) fail(409, "E-mail já usado por outra conta.");
+  const nova = String(body.novaSenha || "");
+  const minimo = u.tipo === "fundador" ? 10 : 8;
+  if (nova && nova.length < minimo) fail(400, `A nova senha precisa ter pelo menos ${minimo} caracteres.`);
+  await db.run("UPDATE usuarios SET nome = ?, email = ?, senha_hash = ? WHERE id = ?", [nome, email, nova ? await hashSenha(nova) : u.senha_hash, u.id]);
+  if (nova) {
+    const m = (req.headers.authorization || "").match(/^Bearer ([a-f0-9]{64})$/);
+    await db.run("DELETE FROM sessoes WHERE usuario_id = ? AND token_hash <> ?", [u.id, m ? await sha(m[1]) : "-"]);
+  }
+  if (u.tipo === "fundador") await auditar(u, "conta_alterada", { email, senhaTrocada: !!nova });
+  return { ok: true, usuario: publicUser(await db.get("SELECT * FROM usuarios WHERE id = ?", [u.id])) };
+}, { auth: true, json: true });
 
 // Área do cliente
 const DOC_TIPOS = ["rg", "cpf", "residencia", "renda", "ir", "civil"];
@@ -347,6 +367,23 @@ route("POST", "/api/admin/configurar", async ({ req, body }) => {
   await db.run("INSERT INTO usuarios (id, tipo, nome, email, telefone, senha_hash, criado_em) VALUES (?,?,?,?,?,?,?)", [u.id, "fundador", nome, email, null, await hashSenha(senha), now()]);
   await auditar(u, "conta_fundador_criada", { email });
   return { ok: true, token: await criaSessao(u), usuario: publicUser({ ...u, nome, email }) };
+}, { json: true });
+// Redefinir o acesso do fundador com o código de configuração (FOUNDER_SETUP_CODE, guardado no Supabase do dono).
+// Serve para "esqueci a senha" e para a entrega do site: troca e-mail, nome e senha e derruba todas as sessões antigas.
+route("POST", "/api/admin/redefinir-acesso", async ({ req, body }) => {
+  if (limitado(req, "redefinir", 5)) fail(429, "Muitas tentativas. Aguarde um minuto.");
+  if (env("FOUNDER_SETUP_CODE") ? String(body.codigo || "") !== env("FOUNDER_SETUP_CODE") : !ehLocal(req)) fail(403, "Código de configuração inválido.");
+  const f = await db.get("SELECT * FROM usuarios WHERE tipo = 'fundador' ORDER BY criado_em LIMIT 1");
+  if (!f) fail(404, "Ainda não existe conta de fundador. Use a tela de primeiro acesso.");
+  const nome = str(body.nome, 120) || f.nome, email = String(body.email || "").trim().toLowerCase(), senha = String(body.senha || "");
+  if (!emailOk(email)) fail(400, "Informe um e-mail válido.");
+  if (senha.length < 10) fail(400, "A senha do fundador precisa ter pelo menos 10 caracteres.");
+  if (await db.get("SELECT id FROM usuarios WHERE email = ? AND id <> ?", [email, f.id])) fail(409, "E-mail já usado por outra conta.");
+  await db.run("UPDATE usuarios SET nome = ?, email = ?, senha_hash = ? WHERE id = ?", [nome, email, await hashSenha(senha), f.id]);
+  await db.run("DELETE FROM sessoes WHERE usuario_id = ?", [f.id]);
+  const u = { id: f.id, tipo: "fundador" };
+  await auditar(u, "acesso_redefinido", { email });
+  return { ok: true, token: await criaSessao(u), usuario: publicUser({ ...f, nome, email }) };
 }, { json: true });
 
 route("GET", "/api/admin/resumo", async () => {
