@@ -62,7 +62,7 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
         run: |
           set -o pipefail
-          if ! supabase functions deploy api --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt 2>&1 | tee deploy.log; then
+          if ! supabase functions deploy api --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes 2>&1 | tee deploy.log; then
             # publica o erro como aviso (visível sem login no GitHub); nunca inclui o token
             msg=$(grep -v -i "token" deploy.log | tail -n 12 | tr '\n' ' ' | cut -c1-900)
             echo "::error title=Falha ao publicar a função::$msg"
