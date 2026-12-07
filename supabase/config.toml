@@ -4,3 +4,5 @@ project_id = "jea-capital-prime"
 [functions.api]
 # O site usa o próprio login (token no cabeçalho Authorization), não o JWT do Supabase.
 verify_jwt = false
+# A função é JavaScript: sem esta linha a CLI procura index.ts. Caminho relativo a este arquivo.
+entrypoint = "./functions/api/index.js"
