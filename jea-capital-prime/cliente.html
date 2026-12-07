@@ -72,7 +72,7 @@
           <button class="btn btn-gold btn-sm" data-go="docs">Enviar documentos</button>
           <hr style="border:0;border-top:1px solid #eee4d0;margin:20px 0">
           <h3 style="color:var(--green-800);font-size:1.1rem">Seu consultor</h3>
-          <p class="mb-2 small">Equipe J&amp;A Capital Prime · atendimento de seg. a sáb.</p>
+          <p class="mb-2 small" id="atendimento">Equipe J&amp;A Capital Prime</p>
           <a class="btn btn-green btn-sm" id="wa-consultor" target="_blank" rel="noopener">Falar no WhatsApp</a>
         </div>
       </div>
@@ -217,6 +217,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("app").classList.remove("hide");
     document.getElementById("who-name").textContent = me.nome;
     document.getElementById("wa-consultor").href = waLink(`Olá! Sou ${me.nome}, cliente pela Área do Cliente.`);
+    { const h = (JEA.content().empresa || {}).horario; document.getElementById("atendimento").innerHTML = "Equipe J&amp;A Capital Prime" + (h ? "<br>" + esc(h).split("\n").join("<br>") : ""); }
     document.getElementById("ref-link").value = new URL("index.html?utm_source=indicacao&utm_campaign=" + encodeURIComponent(me.id), location.href).href;
     const d = document.getElementById("f-dados"); ["nome", "cpf", "email", "telefone", "renda", "profissao", "cidade"].forEach(k => d[k].value = me[k] || "");
     await Promise.all([loadDocs(), loadSims(), loadInd(), loadDepos()]);

@@ -58,7 +58,7 @@ Chave/valor (JSON).
 
 | Chave | Conteúdo |
 |---|---|
-| `empresa` | nome, slogan, bio, instagram, **whatsapp** (55+DDD+número; oficial `5514996568433`), telefone, email, endereço, cnpj, logoUrl |
+| `empresa` | nome, slogan, bio, instagram, **whatsapp** (55+DDD+número; oficial `5514996568433`), telefone, email, endereço, **horario** (uma linha por período, ex.: "Sábado: 8h às 13h"), cnpj, logoUrl |
 | `home` | heroTitulo, heroSubtitulo, heroImagem, kpis[], mercado[] |
 | `financiamento` | `{ imovel: { jurosAno, entrada }, auto: { ... } }` (comparativos) |
 | `vitrine` | `{ entradaSoComCadastro }` |

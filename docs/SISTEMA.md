@@ -71,6 +71,8 @@ Navegador ──► site estático (jea-capital-prime/)
 
 **Depoimentos.** Somente reais. Cliente envia → `pendente` → fundador aprova. A seção da home fica oculta sem nenhum aprovado.
 
+**Endereço e horário.** Vêm de `configuracoes.empresa` (editáveis no painel), aparecem no rodapé (endereço com link para o Google Maps) e na Área do Cliente, e geram dados estruturados `schema.org/FinancialService` (endereço, horário, telefone) para o Google — o horário é lido de linhas no formato "Segunda a sexta: 8h às 18h".
+
 ## Contas e sessões
 
 - **Cliente:** cria conta com e-mail e senha (mín. 8). Sessão de 7 dias; token em `localStorage` (`jea_token_cliente`).

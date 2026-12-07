@@ -25,6 +25,7 @@
 | 07/12/2026 | Acréscimo fixo na entrada das cartas de parceiros (R$ 5.000 imóvel / R$ 2.000 veículo), editável no painel; painel e leads mostram entrada do parceiro e do site |
 | 07/12/2026 | WhatsApp oficial cadastrado: +55 14 99656-8433 |
 | 07/12/2026 | Stories como no Instagram: publicação pelo painel (foto, legenda, botão, 24 h/2 d/7 d ou destaque fixo), anel dourado/NOVO para não vistos e cinza para vistos, contagem de visualizações |
+| 07/12/2026 | Endereço (Rua Capitão João Gomide, 93 — São José do Rio Preto/SP) e horário de atendimento no site, editáveis no painel, com dados estruturados para o Google |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
 ## Em andamento / aguardando decisão
@@ -35,7 +36,7 @@
 
 ## Próximos passos (em ordem sugerida)
 
-1. **Dados reais da empresa** no painel: e-mail, endereço, CNPJ, logo oficial (WhatsApp já cadastrado).
+1. **Dados reais da empresa** no painel: e-mail, CNPJ e logo oficial (WhatsApp, endereço e horário já cadastrados).
 2. Avaliar aviso na vitrine de que "os valores de entrada incluem a intermediação da J&A" (transparência ao consumidor).
 3. **Tabelas oficiais** das administradoras → ajustar `calc.js` se a fórmula delas for diferente.
 4. **Página de Política de Privacidade e Termos de Uso** (os formulários já citam a política, mas a página ainda não existe) — exigência da LGPD.
@@ -67,7 +68,7 @@ Nenhuma no momento.
 ## Pendências do dono / externas
 
 - Novos convites no GitHub (colaborador) e no Supabase (Developer) quando for publicar.
-- Logo, CNPJ, endereço, e-mail oficial.
+- Logo, CNPJ, e-mail oficial.
 - Tabelas das administradoras.
 - Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
 

@@ -166,9 +166,32 @@
   const waLink = (msg = "Olá! Vim pelo site da J&A Capital Prime e quero falar com um consultor.") =>
     `https://wa.me/${content().empresa.whatsapp}?text=${encodeURIComponent(msg)}`;
 
+  /* ---------- Dados estruturados para o Google (empresa local: endereço, horário, contato) ---------- */
+  function dadosEstruturados(c) {
+    if (document.getElementById("ld-empresa") || !c.empresa) return;
+    const e = c.empresa, dias = { segunda: "Monday", terca: "Tuesday", terça: "Tuesday", quarta: "Wednesday", quinta: "Thursday", sexta: "Friday", sabado: "Saturday", sábado: "Saturday", domingo: "Sunday" };
+    const ordem = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const horarios = [];
+    // entende linhas como "Segunda a sexta: 8h às 18h" ou "Sábado: 8h às 13h"
+    String(e.horario || "").split("\n").forEach(l => {
+      const m = l.toLowerCase().match(/^\s*(\S+)(?:\s+a\s+(\S+))?\s*:\s*(\d{1,2})h(\d{2})?\s*(?:às|as|-)\s*(\d{1,2})h(\d{2})?/);
+      if (!m) return;
+      const ini = ordem.indexOf(dias[m[1]]), fim = m[2] ? ordem.indexOf(dias[m[2]]) : ini;
+      if (ini < 0 || fim < 0) return;
+      horarios.push({ "@type": "OpeningHoursSpecification", dayOfWeek: ordem.slice(ini, fim + 1), opens: `${m[3].padStart(2, "0")}:${m[4] || "00"}`, closes: `${m[5].padStart(2, "0")}:${m[6] || "00"}` });
+    });
+    const end = String(e.endereco || "").match(/^(.*?)\s*—\s*(.*?),\s*(.*?)\/(\w{2})\s*—\s*CEP\s*([\d-]+)/);
+    const ld = { "@context": "https://schema.org", "@type": "FinancialService", name: e.nome, description: e.bio, telephone: e.telefone, url: location.origin + location.pathname.replace(/[^/]*$/, ""),
+      sameAs: e.instagram ? [e.instagram] : undefined, openingHoursSpecification: horarios.length ? horarios : undefined,
+      address: end ? { "@type": "PostalAddress", streetAddress: end[1], addressLocality: end[3], addressRegion: end[4], postalCode: end[5], addressCountry: "BR" } : (e.endereco || undefined) };
+    const s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ld-empresa"; s.textContent = JSON.stringify(ld);
+    document.head.appendChild(s);
+  }
+
   /* ---------- Layout comum ---------- */
   const renderChrome = () => {
     const c = content();
+    dadosEstruturados(c);
     const page = location.pathname.split("/").pop() || "index.html";
     const nav = [
       ["index.html", "Início"], ["simulador.html", "Simulador"], ["contempladas.html", "Cartas Contempladas"],
@@ -212,7 +235,8 @@
             <a href="${waLink()}" target="_blank" rel="noopener">WhatsApp ${c.empresa.telefone}</a>
             <a href="mailto:${c.empresa.email}">${c.empresa.email}</a>
             <a href="${c.empresa.instagram}" target="_blank" rel="noopener">Instagram @jeacapitalprime</a>
-            <span class="small">${c.empresa.endereco}</span></div>
+            ${c.empresa.endereco ? `<a class="small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.empresa.endereco)}" target="_blank" rel="noopener">📍 ${esc(c.empresa.endereco)}</a>` : ""}
+            ${c.empresa.horario ? `<span class="small rodape-horario">🕘 ${esc(c.empresa.horario).replace(/\n/g, "<br>")}</span>` : ""}</div>
         </div>
         <div class="footer-bottom">
           <span>© ${new Date().getFullYear()} ${c.empresa.nome} · CNPJ ${c.empresa.cnpj}</span>

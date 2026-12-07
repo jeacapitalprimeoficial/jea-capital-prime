@@ -536,3 +536,5 @@ body.sem-rolagem{overflow:hidden}
 .story-item img{width:64px;height:100px;object-fit:cover;border-radius:10px;border:2px solid var(--gold-400)}
 .story-item.inativo img{border-color:#ccc;filter:grayscale(.6)}
 .story-item.inativo b{color:var(--muted)}
+
+.rodape-horario{display:block;line-height:1.5;margin-top:6px;padding:4px 0}

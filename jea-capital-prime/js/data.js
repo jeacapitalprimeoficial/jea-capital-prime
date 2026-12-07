@@ -16,7 +16,8 @@ JEA_ROOT.JEA_DEFAULTS = {
     whatsapp: "5514996568433",           // WhatsApp oficial (DDI+DDD+número)
     telefone: "(14) 99656-8433",
     email: "contato@jeacapitalprime.com.br", // TODO
-    endereco: "Endereço do escritório — editar no painel",
+    endereco: "Rua Capitão João Gomide, 93 — Vila Santo Antônio, São José do Rio Preto/SP — CEP 15014-320",
+    horario: "Segunda a sexta: 8h às 18h\nSábado: 8h às 13h\nDomingo: fechado",
     cnpj: "00.000.000/0001-00",          // TODO
     logoUrl: ""                          // URL/arquivo da logo oficial (vazio = monograma J&A)
   },
