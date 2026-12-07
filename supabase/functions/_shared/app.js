@@ -619,7 +619,7 @@ async function handle(req) {
   const t0 = Date.now(), jaIniciado = !!iniciando;
   const r = await processa({ ...req, pathname: normalizaCaminho(req.pathname) });
   // Server-Timing: mostra no navegador/curl onde o tempo foi gasto (sem dados sensíveis)
-  const timing = `total;dur=${Date.now() - t0}, conexao;dur=${jaIniciado ? 0 : tempos.conexao}, preparo;dur=${jaIniciado ? 0 : tempos.preparo}, partida;desc="${jaIniciado ? "reaproveitada" : "nova"}"`;
+  const timing = `total;dur=${Date.now() - t0}, conexao;dur=${jaIniciado ? 0 : tempos.conexao}, preparo;dur=${jaIniciado ? 0 : tempos.preparo}, partida;desc="${jaIniciado ? "reaproveitada" : "nova"}"${!jaIniciado && db && db.medicao ? `, importar-pg;dur=${db.medicao.importar}, abrir-conexao;dur=${db.medicao.conectar}, 1a-consulta;dur=${db.medicao.consulta}, banco;desc="${db.medicao.servidor}"` : ""}`;
   r.headers = { ...r.headers, ...c, "Server-Timing": timing, "Timing-Allow-Origin": "*" };
   return r;
 }

@@ -141,12 +141,17 @@ export const ESQUEMA_VERSAO = "2026-12-07.2";
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");
   if (url) {
+    const medicao = {}; let t0 = Date.now();
     const pg = (await import("pg")).default;
+    medicao.importar = Date.now() - t0;
+    try { const u = new URL(url); medicao.servidor = `${u.hostname.replace(/^[^.]+\./, "*.")}:${u.port || 5432}`; } catch (e) {}
     const ssl = env("DATABASE_SSL") === "false" ? false : { rejectUnauthorized: false };
     const pool = new pg.Pool({ connectionString: url, ssl, max: Number(env("DB_POOL_MAX")) || 3, idleTimeoutMillis: 10000 });
+    t0 = Date.now(); const cli = await pool.connect(); medicao.conectar = Date.now() - t0;
+    t0 = Date.now(); await cli.query("SELECT 1"); medicao.consulta = Date.now() - t0; cli.release();
     const toPg = sql => { let n = 0; return sql.replace(/\?/g, () => "$" + (++n)); };
     const db = {
-      dialect: "postgres",
+      dialect: "postgres", medicao,
       async all(sql, params) { const r = await pool.query(toPg(sql), prepParams(params, "pg")); return r.rows.map(normalizeRow); },
       async get(sql, params) { return (await db.all(sql, params))[0] || null; },
       async run(sql, params) { const r = await pool.query(toPg(sql), prepParams(params, "pg")); return { changes: r.rowCount }; },
