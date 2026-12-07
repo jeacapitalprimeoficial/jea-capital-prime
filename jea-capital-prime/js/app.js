@@ -55,7 +55,11 @@
     if (raw !== undefined) payload = raw;
     else if (body !== undefined) { h["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
     let r;
-    try { r = await fetch((window.JEA_API_BASE || "") + path, { method, headers: h, body: payload }); }
+    // No Supabase, roda a função na mesma região do banco (cada consulta fica local; sem isso
+    // a resposta levava ~5 s). Vai como parâmetro, e não cabeçalho, para não exigir pré-verificação CORS.
+    let url = (window.JEA_API_BASE || "") + path;
+    if (window.JEA_API_BASE && window.JEA_API_REGIAO) url += (url.includes("?") ? "&" : "?") + "forceFunctionRegion=" + encodeURIComponent(window.JEA_API_REGIAO);
+    try { r = await fetch(url, { method, headers: h, body: payload }); }
     catch (e) { throw new Error("Sem conexão com o servidor. Tente novamente."); }
     if (r.status === 401 && tk) auth.clear(as);
     if (!r.ok) {

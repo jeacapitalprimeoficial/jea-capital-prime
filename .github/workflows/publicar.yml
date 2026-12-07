@@ -5,6 +5,7 @@
 # Configuração única no repositório (Settings):
 #   - Pages › Source: "GitHub Actions"
 #   - Secrets and variables › Actions › Variables:  SUPABASE_PROJECT_REF  (ex.: abcdefghijklmnop)
+#                                                   SUPABASE_REGION (opcional: região do banco, ex.: sa-east-1)
 #   - Secrets and variables › Actions › Secrets:    SUPABASE_ACCESS_TOKEN (Supabase › Account › Access Tokens)
 name: Publicar site e API
 
@@ -81,7 +82,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apontar o site para a API do Supabase
         if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
-        run: echo "window.JEA_API_BASE = \"https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co/functions/v1\";" > jea-capital-prime/js/config.js
+        env:
+          REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          # Região do banco no Supabase (Project Settings > General). Padrão deste projeto: us-west-2 (Oregon).
+          REGIAO: ${{ vars.SUPABASE_REGION || 'us-west-2' }}
+        run: |
+          echo "window.JEA_API_BASE = \"https://$REF.supabase.co/functions/v1\";" > jea-capital-prime/js/config.js
+          echo "window.JEA_API_REGIAO = \"$REGIAO\";" >> jea-capital-prime/js/config.js
+          cat jea-capital-prime/js/config.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
