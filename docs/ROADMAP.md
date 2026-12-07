@@ -26,6 +26,8 @@
 | 07/12/2026 | WhatsApp oficial cadastrado: +55 14 99656-8433 |
 | 07/12/2026 | Stories como no Instagram: publicação pelo painel (foto, legenda, botão, 24 h/2 d/7 d ou destaque fixo), anel dourado/NOVO para não vistos e cinza para vistos, contagem de visualizações |
 | 07/12/2026 | Endereço (Rua Capitão João Gomide, 93 — São José do Rio Preto/SP) e horário de atendimento no site, editáveis no painel, com dados estruturados para o Google |
+| 07/12/2026 | **Site publicado** (GitHub Pages `twentzz/jea-capital-prime` + Supabase), nas contas do desenvolvedor, para transferir ao dono depois |
+| 07/12/2026 | Desempenho no Supabase: preparação do banco só quando muda a versão do esquema; site busca conteúdo e cartas em paralelo |
 | 07/12/2026 | Faixa de cartas da home mais lenta (~40 px/s, calculada pelo tamanho) e pausa ao passar o mouse |
 
 ## Em andamento / aguardando decisão

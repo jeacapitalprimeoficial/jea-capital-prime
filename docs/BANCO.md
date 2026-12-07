@@ -3,6 +3,7 @@
 > Última revisão: 07/12/2026
 > Esquema: `supabase/schema.sql` (PostgreSQL) e `SQLITE_SCHEMA` em `supabase/functions/_shared/db.js` (SQLite). Os dois devem ficar iguais.
 > Colunas acrescentadas depois da primeira versão ficam em `NOVAS_COLUNAS` (`db.js`) e são criadas sozinhas em bancos já existentes.
+> **Versão do esquema:** `ESQUEMA_VERSAO` em `db.js`, gravada em `configuracoes.versao_esquema`. No Supabase, a preparação (tabelas, colunas, conteúdo padrão, buckets) só roda quando essa versão muda — aumente-a a cada mudança de banco ou de preenchimento inicial.
 
 Datas são ISO 8601 (texto no SQLite, `timestamptz` no PostgreSQL). Campos JSON são texto no SQLite e `jsonb` no PostgreSQL. Booleanos são 0/1 no SQLite e `boolean` no PostgreSQL. O `db.js` normaliza tudo para o código.
 

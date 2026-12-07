@@ -134,6 +134,10 @@ create index if not exists idx_stories_criado on stories(criado_em);
 alter table stories enable row level security;
 `;
 
+/* Aumente ESQUEMA_VERSAO sempre que mudar tabelas/colunas (NOVAS_COLUNAS, PG_EXTRA, schema.sql)
+   ou o preenchimento inicial (seed em app.js): o banco publicado só se prepara de novo quando ela muda. */
+export const ESQUEMA_VERSAO = "2026-12-07.2";
+
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");
   if (url) {
@@ -148,10 +152,19 @@ export async function connect() {
       async run(sql, params) { const r = await pool.query(toPg(sql), prepParams(params, "pg")); return { changes: r.rowCount }; },
       async close() { await pool.end(); }
     };
-    const existe = await db.get("SELECT to_regclass('public.parceiras') AS t");
-    if (!existe || !existe.t) await pool.query(SCHEMA_SQL); // primeira execução: cria as tabelas
-    for (const [t, c, , tipoPg] of NOVAS_COLUNAS) await pool.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS ${c} ${tipoPg}`);
-    await pool.query(PG_EXTRA);
+    // Preparação do banco só quando a versão do esquema muda (no Supabase a função "acorda" muitas
+    // vezes; refazer tudo a cada vez custava ~25 idas ao banco e deixava cada resposta com segundos).
+    let versao = null;
+    try { versao = (await db.get("SELECT valor FROM configuracoes WHERE chave = 'versao_esquema'"))?.valor; }
+    catch (e) { if (e.code !== "42P01") throw e; } // 42P01 = tabela não existe (banco novo)
+    db.precisaPreparar = versao !== ESQUEMA_VERSAO;
+    if (db.precisaPreparar) {
+      const existe = await db.get("SELECT to_regclass('public.parceiras') AS t");
+      if (!existe || !existe.t) await pool.query(SCHEMA_SQL); // primeira execução: cria as tabelas
+      for (const [t, c, , tipoPg] of NOVAS_COLUNAS) await pool.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS ${c} ${tipoPg}`);
+      await pool.query(PG_EXTRA);
+    }
+    db.marcarPreparado = () => db.run("INSERT INTO configuracoes (chave, valor, atualizado_em) VALUES ('versao_esquema', ?, ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, atualizado_em = excluded.atualizado_em", [ESQUEMA_VERSAO, new Date().toISOString()]);
     return db;
   }
   if (emSupabase()) throw new Error("Banco não configurado: a variável SUPABASE_DB_URL não está disponível.");
@@ -175,5 +188,7 @@ export async function connect() {
     async run(sql, params) { const r = s.prepare(sql).run(...prepParams(params, "sqlite")); return { changes: Number(r.changes) }; },
     async close() { s.close(); }
   };
+  db.precisaPreparar = true; // local é instantâneo: prepara sempre
+  db.marcarPreparado = async () => {};
   return db;
 }

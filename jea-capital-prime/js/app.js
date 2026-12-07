@@ -89,15 +89,19 @@
 
   /* ---------- Cartas contempladas ---------- */
   // Vitrine completa: { total, atualizadoEm, entradaBloqueada, cotas:[{ id, codigo, segmento, administradora, status, credito, entrada, parcela, prazo, ... }] }
-  let vitrineCache = null;
-  const vitrine = async (recarregar = false) => {
-    if (!vitrineCache || recarregar) {
+  let vitrineCache = null, vitrinePedido = null;
+  // guarda o pedido em andamento: chamadas simultâneas reaproveitam a mesma resposta
+  const vitrine = (recarregar = false) => {
+    if (!vitrinePedido || recarregar) {
       const lead = LS.get("jea_lead_id", null);
-      try { vitrineCache = await api("/api/cartas" + (lead ? "?lead=" + encodeURIComponent(lead) : "")); }
-      catch (e) { vitrineCache = { total: 0, cotas: [], erro: e.message }; }
+      vitrinePedido = api("/api/cartas" + (lead ? "?lead=" + encodeURIComponent(lead) : ""))
+        .catch(e => ({ total: 0, cotas: [], erro: e.message }))
+        .then(v => (vitrineCache = v));
     }
-    return vitrineCache;
+    return vitrinePedido;
   };
+  // páginas com cartas começam a buscar a vitrine já, em paralelo com o conteúdo do site
+  if (/(^|\/)(index\.html|contempladas\.html)?$/.test(location.pathname)) vitrine();
   const cartas = async () => (await vitrine()).cotas;
 
   /* ---------- Leads ---------- */

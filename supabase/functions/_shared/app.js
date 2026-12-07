@@ -599,8 +599,11 @@ let iniciando = null;
 function init() {
   if (!iniciando) iniciando = (async () => {
     db = await connect();
-    await seed();
-    await storage.garantirBuckets();
+    if (db.precisaPreparar) { // só na primeira vez de cada versão (ver ESQUEMA_VERSAO em db.js)
+      await seed();
+      await storage.garantirBuckets();
+      await db.marcarPreparado();
+    }
     return db;
   })().catch(e => { iniciando = null; throw e; });
   return iniciando;

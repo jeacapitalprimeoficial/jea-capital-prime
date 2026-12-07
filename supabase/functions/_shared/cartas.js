@@ -128,7 +128,7 @@ export function criarCartas({ db, getConfig, setConfig, now, CARTAS_AMOSTRA }) {
 
   // Atualiza fontes remotas vencidas. Se a fonte nunca foi carregada, espera; senão atualiza em segundo plano.
   async function garantirAtualizadas() {
-    const ativas = await configFontes(), st = await statusFontes();
+    const [ativas, st] = await Promise.all([configFontes(), statusFontes()]);
     for (const fonte of Object.keys(LEITORES)) {
       if (!ativas[fonte]) continue;
       const ult = st[fonte] && st[fonte].atualizadoEm;
@@ -157,7 +157,8 @@ export function criarCartas({ db, getConfig, setConfig, now, CARTAS_AMOSTRA }) {
   /* ---------- Vitrine pública ---------- */
   async function listarPublico({ leadValido }) {
     await garantirAtualizadas();
-    const ativas = await configFontes(), vitrine = (await getConfig("vitrine")) || {}, com = await configComissao();
+    const [ativas, vitrineCfg, com] = await Promise.all([configFontes(), getConfig("vitrine"), configComissao()]);
+    const vitrine = vitrineCfg || {};
     let fontes = Object.keys(FONTES).filter(f => ativas[f]);
     const campos = "codigo, fonte, segmento, administradora, status, credito, entrada, parcela, prazo, saldo_devedor, vencimento, transferencia, fundo_comum, seguro, observacoes, destaque, atualizado_em";
     const consulta = fs => fs.length ? db().all(`SELECT ${campos} FROM cartas WHERE fonte IN (${fs.map(() => "?").join(",")}) AND (oculta IS NULL OR oculta = ?) ORDER BY credito DESC`, [...fs, false]) : [];
