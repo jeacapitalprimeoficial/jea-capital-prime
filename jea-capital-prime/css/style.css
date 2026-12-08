@@ -68,9 +68,10 @@ p{margin:0 0 1em}
 .site-header{position:sticky;top:0;z-index:50;background:rgba(10,36,28,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .site-header .container{display:flex;align-items:center;gap:24px;height:76px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ivory)}
-.brand-mark{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1c4a39,#08201a);border:1px solid var(--gold-600);display:grid;place-items:center;font-family:var(--font-serif);font-style:italic;font-weight:700;font-size:1.35rem;color:var(--gold-400);flex:none}
+.brand-mark{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1c4a39,#08201a);border:1px solid var(--gold-600);display:grid;place-items:center;font-family:var(--font-serif);font-style:italic;font-weight:700;font-size:1.35rem;color:var(--gold-400);flex:none}
 .brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .brand-mark:has(img){background:none}
+@media (max-width:480px){.brand-mark{width:54px;height:54px}}
 .footer-logo{display:inline-block;width:170px;max-width:60%}
 .footer-logo img{width:100%;height:auto;display:block}
 .brand-name{font-family:var(--font-brand);line-height:1.15;text-transform:uppercase}
