@@ -58,7 +58,7 @@ Aceita `.xlsx`, `.xls` e `.csv` (lidos no navegador com SheetJS 0.18.5 via cdnjs
 ## GitHub (Pages + Actions)
 
 - `.github/workflows/publicar.yml`: a cada envio para `main`, confere o formato da configuração, publica a função no Supabase (variável `SUPABASE_PROJECT_REF`, segredo `SUPABASE_ACCESS_TOKEN`, opcionais `SUPABASE_REGION` e `SITE_URL` — domínio próprio, usado na imagem de compartilhamento das páginas) e o site no GitHub Pages, gravando `js/config.js` com o endereço e a região da API. Se a publicação da função falhar, o motivo aparece como aviso público do GitHub (sem expor o token).
-- **Publicado em:** https://twentzz.github.io/jea-capital-prime/ · API: https://exwuxfkqgitxuxkssmhs.supabase.co/functions/v1 (região sa-east-1)
+- **Publicado em:** https://www.jeacapitalprime.com.br (GitHub Pages do repositório `jeacapitalprimeoficial/jea-capital-prime`, domínio no Registro.br, HTTPS Let's Encrypt) · API: https://exwuxfkqgitxuxkssmhs.supabase.co/functions/v1 (região sa-east-1)
 - Pages gratuito exige repositório público (o código não contém segredos).
 
 ## Bibliotecas externas no navegador

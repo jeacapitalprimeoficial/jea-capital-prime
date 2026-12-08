@@ -1,9 +1,11 @@
 # Entrega do site ao dono — passo a passo completo
 
 > Última revisão: 08/12/2026
-> Da situação atual (site nas contas do desenvolvedor) até o site **no domínio próprio, nas contas do dono, funcionando sozinho**.
+> **Andamento em 08/12/2026:** Fases 0, 1, 2 e 5.1–5.3 concluídas — site no ar em https://www.jeacapitalprime.com.br (repositório `jeacapitalprimeoficial/jea-capital-prime`, Supabase na organização do dono). Faltam: Fase 3 (dono assumir o painel), Fase 4, 5.4 (`ALLOWED_ORIGINS`), Fase 6 (opcional), Fase 7 e o checklist final.
+>
+> Da situação inicial (site nas contas do desenvolvedor) até o site **no domínio próprio, nas contas do dono, funcionando sozinho**.
 
-## Situação hoje
+## Situação antes da entrega
 
 | Peça | Onde está | Conta |
 |---|---|---|

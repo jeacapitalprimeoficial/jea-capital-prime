@@ -32,6 +32,8 @@
 | 08/12/2026 | Tabelas oficiais: **HS imóvel** (18 faixas, 220 meses) e **HS automóvel** (5 faixas, 120 meses) e **Serello automóvel** (9 faixas, 120 meses) com **meia parcela**; **Rodobens imóvel** (R$ 100 mil e R$ 200 mil) com parcela integral. Simulador mostra "Meia parcela — até a contemplação" e não calcula custo total nesses casos; tabelas novas chegam também ao banco publicado (`tabelaVersao`) |
 | 08/12/2026 | **Guia de entrega ao dono** (`TRANSFERENCIA.md`): transferir Supabase e GitHub sem perder dados, assumir o painel, domínio no Registro.br, HTTPS, e-mail, rotina. Painel ganhou **Minha conta** (trocar nome/e-mail/senha) e **Esqueci a senha / assumir a conta** (com o código de configuração); variável `SITE_URL` para o domínio próprio |
 | 08/12/2026 | **Logo oficial** aplicada: monograma no cabeçalho e nos stories, logo completa no rodapé, ícone da aba/celular e imagem de compartilhamento (WhatsApp/Instagram) em `jea-capital-prime/img/`. A logo enviada no painel continua tendo prioridade no cabeçalho |
+| 08/12/2026 | **Site entregue ao dono:** repositório transferido para `jeacapitalprimeoficial/jea-capital-prime`, projeto Supabase `exwuxfkqgitxuxkssmhs` na organização do dono (token de publicação dele), site no ar em **https://www.jeacapitalprime.com.br** com HTTPS (sem `www` e `http` redirecionam), `SITE_URL` configurado. Endereço antigo `twentzz.github.io` desativado |
+| 08/12/2026 | Nome da marca no cabeçalho com a fonte oficial **Montserrat** (Medium em "J&A", Light em "CAPITAL PRIME"); teste no domínio: simulação grava lead e simulação, login recusa senha errada |
 | 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
 | 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
 | 08/12/2026 | Banco e API movidos para o Supabase em **São Paulo** (projeto `exwuxfkqgitxuxkssmhs`); respostas de ~0,1–0,5 s |
@@ -79,14 +81,12 @@ Nenhuma no momento.
 
 ## Pendências do dono / externas
 
-- Novos convites no GitHub (colaborador) e no Supabase (Developer) quando for publicar.
+- Entrega (ver `TRANSFERENCIA.md`, situação em 08/12/2026): dono assumir o painel (Fase 3), CNPJ e e-mail no painel (Fase 4), `ALLOWED_ORIGINS` (5.4), e-mail do domínio (Fase 6, opcional), retirar acessos/tokens do desenvolvedor e apagar o projeto de Oregon (Fase 7), lead de teste pelo domínio, renovação automática do domínio.
 - CNPJ e e-mail oficial.
 - Tabelas das administradoras.
 - Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
 
 ## Riscos conhecidos
-
-- **Imagem de compartilhamento** (`og:image` nas páginas) aponta para `twentzz.github.io/jea-capital-prime`: trocar o endereço ao mudar para o domínio próprio.
 
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
