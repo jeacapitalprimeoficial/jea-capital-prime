@@ -97,6 +97,12 @@ Navegador ──► site estático (jea-capital-prime/)
 | `PLAYCONTEMPLADAS_API`, `FRAGA_URL` | opcional | Endereços das fontes de cartas |
 | `JEA_API_BASE` (em `js/config.js`) | site | Endereço da API; gravado pela publicação |
 
+## Identidade visual
+
+- **Logo oficial:** imagem circular enviada pelo dono, recortada em círculo com cantos transparentes, em `jea-capital-prime/img/`: `logo-jea.png` (cabeçalho, 64 px; 54 px no celular; e avatar dos stories), `logo-completa.png` (rodapé), `favicon.png`, `apple-touch-icon.png` e `capa-compartilhamento.jpg` (1200×675, imagem ao compartilhar o link). Uma logo enviada pelo painel (`empresa.logoUrl`) substitui a do cabeçalho.
+- **Fontes:** Cinzel (títulos), Cormorant Garamond, Inter (texto) e **Montserrat** Medium/Light no nome da marca (`--font-brand`).
+- **Trocar uma imagem:** use um nome novo ou aumente o `?v=` nas páginas e em `js/app.js`; senão navegadores e WhatsApp continuam mostrando a versão antiga guardada.
+
 ## Armazenamento no navegador
 
 | Chave | Tipo | Conteúdo |

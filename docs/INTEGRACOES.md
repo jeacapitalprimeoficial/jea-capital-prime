@@ -66,6 +66,8 @@ Aceita `.xlsx`, `.xls` e `.csv` (lidos no navegador com SheetJS 0.18.5 via cdnjs
 
 ## Bibliotecas externas no navegador
 
+> Desde 08/12/2026 as páginas têm **Content-Security-Policy**: qualquer serviço externo novo (script, fonte, imagem, API, Pixel/Analytics) precisa ser incluído na regra `<meta http-equiv="Content-Security-Policy">` das 6 páginas, senão o navegador bloqueia.
+
 | Biblioteca | Onde | Para quê |
 |---|---|---|
 | Google Fonts (Cinzel, Cormorant Garamond, Inter, Montserrat 300/500 no nome da marca) | todas as páginas | Tipografia |
