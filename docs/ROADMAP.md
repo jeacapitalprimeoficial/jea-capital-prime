@@ -33,6 +33,7 @@
 | 08/12/2026 | **Guia de entrega ao dono** (`TRANSFERENCIA.md`): transferir Supabase e GitHub sem perder dados, assumir o painel, domínio no Registro.br, HTTPS, e-mail, rotina. Painel ganhou **Minha conta** (trocar nome/e-mail/senha) e **Esqueci a senha / assumir a conta** (com o código de configuração); variável `SITE_URL` para o domínio próprio |
 | 08/12/2026 | **Logo oficial** aplicada: monograma no cabeçalho e nos stories, logo completa no rodapé, ícone da aba/celular e imagem de compartilhamento (WhatsApp/Instagram) em `jea-capital-prime/img/`. A logo enviada no painel continua tendo prioridade no cabeçalho |
 | 08/12/2026 | **Site entregue ao dono:** repositório transferido para `jeacapitalprimeoficial/jea-capital-prime`, projeto Supabase `exwuxfkqgitxuxkssmhs` na organização do dono (token de publicação dele), site no ar em **https://www.jeacapitalprime.com.br** com HTTPS (sem `www` e `http` redirecionam), `SITE_URL` configurado. Endereço antigo `twentzz.github.io` desativado |
+| 08/12/2026 | **Logo oficial completa** (imagem circular enviada pelo dono) no cabeçalho, rodapé, stories, ícone da aba/celular e imagem de compartilhamento, recortada em círculo com borda suave e cantos transparentes |
 | 08/12/2026 | **Entrega concluída:** dono assumiu o painel (e-mail e senha próprios), CNPJ e e-mail atualizados, `ALLOWED_ORIGINS` ativo (só o domínio oficial usa a API pelo navegador), tokens do desenvolvedor e projeto de Oregon apagados. Desenvolvedor segue como colaborador no GitHub para suporte |
 | 08/12/2026 | Nome da marca no cabeçalho com a fonte oficial **Montserrat** (Medium em "J&A", Light em "CAPITAL PRIME"); teste no domínio: simulação grava lead e simulação, login recusa senha errada |
 | 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
@@ -80,9 +81,7 @@ Nenhuma no momento.
 
 ## Pendências do dono / externas
 
-- Renovação automática do domínio no Registro.br (vence 08/12/2027) — confirmar com o dono (08/12/2026).
 - E-mail com o domínio (Zoho/Google Workspace) — opcional (08/12/2026).
-- Apagar no painel o lead de teste "TESTE - apagar" (08/12/2026).
 - Tabelas das administradoras.
 - Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
 

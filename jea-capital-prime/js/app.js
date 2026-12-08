@@ -228,7 +228,7 @@
       <footer class="site-footer"><div class="container">
         <div class="footer-grid">
           <div>
-            <a class="footer-logo" href="index.html" aria-label="${c.empresa.nome} — início"><img src="img/logo-completa.png" alt="J&amp;A Capital Prime — Investimentos, Estratégias, Patrimônio" width="640" height="549" loading="lazy"></a>
+            <a class="footer-logo" href="index.html" aria-label="${c.empresa.nome} — início"><img src="img/logo-completa.png" alt="J&amp;A Capital Prime — Investimentos, Estratégias, Patrimônio" width="400" height="400" loading="lazy"></a>
             <p class="mt-2">${c.empresa.bio}</p>
             <p class="small">Representante autorizada das administradoras Rodobens, HS Consórcios e Serello Consórcios, todas autorizadas e fiscalizadas pelo Banco Central do Brasil.</p>
           </div>

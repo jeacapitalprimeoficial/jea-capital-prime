@@ -2,7 +2,7 @@
 
 > Última revisão: 08/12/2026
 > ✅ **Entrega concluída em 08/12/2026.** Site no ar em **https://www.jeacapitalprime.com.br**, repositório `jeacapitalprimeoficial/jea-capital-prime`, Supabase `exwuxfkqgitxuxkssmhs` na organização do dono, painel com a conta do dono, `ALLOWED_ORIGINS` ativo, tokens do desenvolvedor e projeto de Oregon apagados. Domínio vence em **08/12/2027**.
-> Em aberto: confirmar a renovação automática do domínio e, se desejado, o e-mail com o domínio (Fase 6). Este guia fica como referência para uma nova transferência ou recuperação.
+> Renovação automática do domínio ativada e lead de teste apagado pelo dono. Opcional: e-mail com o domínio (Fase 6). Este guia fica como referência para uma nova transferência ou recuperação.
 >
 > Da situação inicial (site nas contas do desenvolvedor) até o site **no domínio próprio, nas contas do dono, funcionando sozinho**.
 
@@ -208,9 +208,9 @@ O Registro.br **não** fornece caixa de e-mail. Opções:
 - [x] Dono entrou no painel com e-mail e senha próprios (acesso do desenvolvedor encerrado)
 - [x] CNPJ e e-mail corretos no site
 - [x] Domínio verificado no GitHub, DNS criado, HTTPS ativado, `SITE_URL` configurado
-- [x] Simulação de teste feita no domínio novo (lead e simulação gravados; apague no painel o lead "TESTE - apagar")
+- [x] Simulação de teste feita no domínio novo (lead e simulação gravados; lead de teste apagado)
 - [x] `ALLOWED_ORIGINS` configurado e site testado
-- [ ] Renovação automática do domínio ativada (confirmar com o dono — vencimento 08/12/2027)
+- [x] Renovação automática do domínio ativada (vencimento 08/12/2027)
 - [x] Tokens do desenvolvedor apagados e projeto antigo de Oregon apagado; desenvolvedor mantido como colaborador no GitHub para suporte (o dono pode remover a qualquer momento)
 
 ## Se algo der errado
