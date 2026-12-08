@@ -33,6 +33,7 @@ let db;
 
 /* ---------- Senhas e sessões ---------- */
 const ITER = 100000;
+const SENHA_FALSA = `pbkdf2${ITER}$00000000000000000000000000000000${"0".repeat(64)}`; // usada quando o e-mail não existe
 async function derivar(senha, salt, iter) {
   const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: iter }, chave, 256));
@@ -73,6 +74,27 @@ function limitado(req, chave, max, janelaMs = 60e3) {
   return arr.length > max;
 }
 { const t = setInterval(() => { const n = Date.now(); for (const [k, v] of hits) if (!v.some(x => n - x < 600e3)) hits.delete(k); }, 600e3); if (t && typeof t.unref === "function") t.unref(); }
+
+/* Limite guardado no banco: vale para todas as cópias da API no Supabase (o Map acima é só por cópia).
+   Conta tentativas por chave numa janela; devolve true quando passou do máximo. Se o banco falhar, não bloqueia. */
+async function excedeu(chave, max, janelaMs) {
+  const agora = now(), corte = new Date(Date.now() - janelaMs).toISOString();
+  try {
+    if (Math.random() < 0.02) await db.run("DELETE FROM limites WHERE inicio < ?", [new Date(Date.now() - 864e5).toISOString()]);
+    const r = await db.get(`INSERT INTO limites (chave, inicio, n) VALUES (?, ?, 1) ON CONFLICT (chave) DO UPDATE
+      SET n = CASE WHEN limites.inicio < ? THEN 1 ELSE limites.n + 1 END, inicio = CASE WHEN limites.inicio < ? THEN ? ELSE limites.inicio END RETURNING n`, [chave, agora, corte, corte, agora]);
+    return Number(r && r.n) > max;
+  } catch (e) { console.error("limite:", e.message); return false; }
+}
+const MIN15 = 15 * 60e3, HORA = 60 * 60e3;
+const bloqueia = async (...testes) => { for (const [k, max, j] of testes) if (await excedeu(k, max, j)) fail(429, "Muitas tentativas. Aguarde alguns minutos e tente de novo."); };
+// comparação em tempo constante (não revela, pelo tempo de resposta, quantos caracteres do código acertaram)
+async function iguais(a, b) {
+  const x = await sha("cmp|" + String(a)), y = await sha("cmp|" + String(b));
+  let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return d === 0;
+}
+const codigoOk = async (req, codigo) => env("FOUNDER_SETUP_CODE") ? await iguais(codigo || "", env("FOUNDER_SETUP_CODE")) : ehLocal(req);
 
 /* ---------- Helpers ---------- */
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -182,7 +204,7 @@ async function registrarLead(dados, usuario) {
   if (lead) {
     await db.run(`UPDATE leads SET nome = ?, email = COALESCE(?, email), telefone = COALESCE(?, telefone), telefone_norm = COALESCE(?, telefone_norm),
       cidade = COALESCE(?, cidade), objetivo = COALESCE(?, objetivo), optin = ?, origem = ?, administradora = COALESCE(?, administradora),
-      segmento = COALESCE(?, segmento), credito = COALESCE(?, credito), detalhe = COALESCE(?, detalhe), usuario_id = COALESCE(?, usuario_id), atualizado_em = ? WHERE id = ?`,
+      segmento = COALESCE(?, segmento), credito = COALESCE(?, credito), detalhe = COALESCE(?, detalhe), usuario_id = COALESCE(usuario_id, ?), atualizado_em = ? WHERE id = ?`,
       [nome, email, telefone, tel, extra.cidade, extra.objetivo, !!d.optin || !!lead.optin, origem, extra.administradora, extra.segmento, extra.credito, detalhe, usuario && usuario.id, t, lead.id]);
   } else {
     lead = { id: uid() };
@@ -262,20 +284,24 @@ route("POST", "/api/simulacoes", async ({ req, body, user }) => {
 // Contas
 route("POST", "/api/cliente/registro", async ({ req, body }) => {
   if (limitado(req, "auth", 10)) fail(429, "Muitas tentativas. Aguarde um minuto.");
+  await bloqueia(["registro-ip|" + req.ip, 10, HORA]);
   const nome = str(body.nome, 120), email = String(body.email || "").trim().toLowerCase(), telefone = str(body.telefone, 30), senha = String(body.senha || "");
   if (!nome || !emailOk(email)) fail(400, "Informe nome e e-mail válidos.");
   if (senha.length < 8) fail(400, "A senha precisa ter pelo menos 8 caracteres.");
   if (await db.get("SELECT id FROM usuarios WHERE email = ?", [email])) fail(409, "Já existe uma conta com este e-mail. Faça login.");
   const u = { id: uid(), tipo: "cliente" };
   await db.run("INSERT INTO usuarios (id, tipo, nome, email, telefone, senha_hash, criado_em) VALUES (?,?,?,?,?,?,?)", [u.id, "cliente", nome, email, telefone, await hashSenha(senha), now()]);
-  await db.run("UPDATE leads SET usuario_id = ? WHERE email = ? OR (telefone_norm = ? AND telefone_norm IS NOT NULL)", [u.id, email, normTel(telefone) || "-"]);
   await registrarLead({ nome, email, telefone, optin: !!body.optin, origem: "Cadastro na Área do Cliente", pagina: "cliente.html" }, u);
   return { ok: true, token: await criaSessao(u), usuario: publicUser(await db.get("SELECT * FROM usuarios WHERE id = ?", [u.id])) };
 }, { json: true });
 route("POST", "/api/login", async ({ req, body }) => {
   if (limitado(req, "auth", 10)) fail(429, "Muitas tentativas. Aguarde um minuto.");
-  const u = await db.get("SELECT * FROM usuarios WHERE email = ?", [String(body.email || "").trim().toLowerCase()]);
-  if (!u || !(await confereSenha(String(body.senha || ""), u.senha_hash)) || (body.tipo && u.tipo !== body.tipo)) fail(401, "E-mail ou senha incorretos.");
+  const email = String(body.email || "").trim().toLowerCase();
+  // por endereço (IP) e por conta: trocar de IP não ajuda a adivinhar a senha de uma conta
+  await bloqueia(["login-ip|" + req.ip, 20, MIN15], ["login-conta|" + await sha(email), 10, MIN15]);
+  const u = await db.get("SELECT * FROM usuarios WHERE email = ?", [email]);
+  const senhaOk = await confereSenha(String(body.senha || ""), u ? u.senha_hash : SENHA_FALSA); // mesmo tempo com ou sem conta
+  if (!u || !senhaOk || (body.tipo && u.tipo !== body.tipo)) fail(401, "E-mail ou senha incorretos.");
   return { ok: true, token: await criaSessao(u), usuario: publicUser(u) };
 }, { json: true });
 route("POST", "/api/logout", async ({ req }) => {
@@ -287,6 +313,7 @@ route("GET", "/api/me", async ({ user }) => ({ usuario: publicUser(user) }), { a
 // Minha conta: trocar nome, e-mail e senha (exige a senha atual). Trocar a senha encerra as outras sessões.
 route("PUT", "/api/conta", async ({ req, user, body }) => {
   if (limitado(req, "auth", 10)) fail(429, "Muitas tentativas. Aguarde um minuto.");
+  await bloqueia(["conta|" + user.id, 10, MIN15]);
   const u = await db.get("SELECT * FROM usuarios WHERE id = ?", [user.id]);
   if (!(await confereSenha(String(body.senhaAtual || ""), u.senha_hash))) fail(403, "Senha atual incorreta.");
   const nome = str(body.nome, 120) || u.nome;
@@ -340,7 +367,7 @@ route("GET", "/api/cliente/documentos/:id/arquivo", async ({ user, params }) => 
 }, { auth: "cliente" });
 route("GET", "/api/cliente/simulacoes", async ({ user }) => ({
   simulacoes: await db.all(`SELECT s.*, p.nome AS administradora FROM simulacoes s LEFT JOIN parceiras p ON p.id = s.parceira_id
-    WHERE s.usuario_id = ? OR s.lead_id IN (SELECT id FROM leads WHERE usuario_id = ? OR email = ?) ORDER BY s.criado_em DESC LIMIT 50`, [user.id, user.id, user.email])
+    WHERE s.usuario_id = ? ORDER BY s.criado_em DESC LIMIT 50`, [user.id]) // só as feitas logado: o e-mail do cadastro não é confirmado
 }), { auth: "cliente" });
 route("GET", "/api/cliente/indicacoes", async ({ user }) => ({ indicacoes: await db.all("SELECT nome, telefone, interesse, criado_em FROM indicacoes WHERE usuario_id = ? ORDER BY criado_em DESC", [user.id]) }), { auth: "cliente" });
 route("POST", "/api/cliente/indicacoes", async ({ req, user, body }) => {
@@ -358,7 +385,8 @@ route("GET", "/api/admin/status", async () => ({ precisaConfigurar: !(await db.g
 route("POST", "/api/admin/configurar", async ({ req, body }) => {
   if (limitado(req, "auth", 10)) fail(429, "Muitas tentativas. Aguarde um minuto.");
   if (await db.get("SELECT id FROM usuarios WHERE tipo = 'fundador' LIMIT 1")) fail(403, "A conta de fundador já foi criada.");
-  if (env("FOUNDER_SETUP_CODE") ? body.codigo !== env("FOUNDER_SETUP_CODE") : !ehLocal(req)) fail(403, "Código de configuração inválido.");
+  await bloqueia(["codigo-ip|" + req.ip, 5, MIN15], ["codigo-total", 30, HORA]);
+  if (!(await codigoOk(req, body.codigo))) fail(403, "Código de configuração inválido.");
   const nome = str(body.nome, 120), email = String(body.email || "").trim().toLowerCase(), senha = String(body.senha || "");
   if (!nome || !emailOk(email)) fail(400, "Informe nome e e-mail válidos.");
   if (senha.length < 10) fail(400, "A senha do fundador precisa ter pelo menos 10 caracteres.");
@@ -372,7 +400,8 @@ route("POST", "/api/admin/configurar", async ({ req, body }) => {
 // Serve para "esqueci a senha" e para a entrega do site: troca e-mail, nome e senha e derruba todas as sessões antigas.
 route("POST", "/api/admin/redefinir-acesso", async ({ req, body }) => {
   if (limitado(req, "redefinir", 5)) fail(429, "Muitas tentativas. Aguarde um minuto.");
-  if (env("FOUNDER_SETUP_CODE") ? String(body.codigo || "") !== env("FOUNDER_SETUP_CODE") : !ehLocal(req)) fail(403, "Código de configuração inválido.");
+  await bloqueia(["codigo-ip|" + req.ip, 5, MIN15], ["codigo-total", 30, HORA]);
+  if (!(await codigoOk(req, body.codigo))) fail(403, "Código de configuração inválido.");
   const f = await db.get("SELECT * FROM usuarios WHERE tipo = 'fundador' ORDER BY criado_em LIMIT 1");
   if (!f) fail(404, "Ainda não existe conta de fundador. Use a tela de primeiro acesso.");
   const nome = str(body.nome, 120) || f.nome, email = String(body.email || "").trim().toLowerCase(), senha = String(body.senha || "");

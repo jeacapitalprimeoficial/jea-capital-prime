@@ -17,7 +17,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 - **Corpo e respostas em JSON** (UTF-8), exceto uploads (corpo binário) e downloads (arquivo).
 - **Autenticação:** `Authorization: Bearer <token>`. O token vem de `POST /api/login`, `/api/cliente/registro` ou `/api/admin/configurar`.
   - **Acesso** nas tabelas: `público` · `logado` (qualquer conta) · `cliente` · `fundador`.
-- **Erros:** status HTTP adequado e corpo `{ "erro": "mensagem em português" }`. 401 = sem login/sessão vencida; 403 = conta sem permissão; 413 = arquivo grande; 429 = muitas tentativas.
+- **Erros:** status HTTP adequado e corpo `{ "erro": "mensagem em português" }`. 401 = sem login/sessão vencida; 403 = conta sem permissão; 413 = arquivo grande; 429 = muitas tentativas (limites em `docs/SISTEMA.md` › Segurança).
 - **CORS:** liberado (ou restrito por `ALLOWED_ORIGINS`), cabeçalhos aceitos: `authorization, content-type, x-filename`.
 - **Limites por minuto por IP:** leads 20 · login/cadastro 10 · simulações 30 · uploads 20 · indicações 10 · depoimentos 5 · visualizações de story 120.
 - **Ids de cartas** na vitrine: prefixo da fonte + código (`P20967` PlayContempladas, `F14611` Fraga e Bitello, `JJA100` própria, `A14194` amostra).
@@ -56,7 +56,7 @@ Todas as rotas começam em `/api/`. Ex.: `GET {base}/api/cartas`.
 | GET | `/api/cliente/documentos` | cliente | — | `{ documentos: [{ id, tipo, nome_arquivo, mime, tamanho, status, observacao, criado_em, atualizado_em }] }` |
 | POST | `/api/cliente/documentos` | cliente | `?tipo=rg\|cpf\|residencia\|renda\|ir\|civil` · corpo = arquivo binário · cabeçalho `X-Filename` (codificado) | `{ ok }` — aceita PDF/JPG/PNG (conferido pelo conteúdo), substitui o anterior do mesmo tipo |
 | GET | `/api/cliente/documentos/:id/arquivo` | cliente | — | arquivo (somente do próprio cliente) |
-| GET | `/api/cliente/simulacoes` | cliente | — | `{ simulacoes: [...] }` (dele e dos leads dele) |
+| GET | `/api/cliente/simulacoes` | cliente | — | `{ simulacoes: [...] }` (só as feitas com a conta logada; o e-mail do cadastro não é confirmado) |
 | GET | `/api/cliente/indicacoes` | cliente | — | `{ indicacoes: [{ nome, telefone, interesse, criado_em }] }` |
 | POST | `/api/cliente/indicacoes` | cliente | `{ nome*, telefone*, interesse }` | `{ ok }` — cria lead "Indicação de cliente" |
 | GET | `/api/cliente/depoimentos` | cliente | — | `{ depoimentos: [{ id, texto, nota, status, criado_em }] }` |

@@ -112,7 +112,11 @@ Navegador ──► site estático (jea-capital-prime/)
 ## Segurança
 
 - RLS ligado em todas as tabelas do Supabase sem políticas: só a Edge Function (conexão direta) acessa os dados.
-- Limite de requisições por minuto por IP (leads, login, uploads, simulações, depoimentos) e campo anti-robô (`website`) nos formulários.
+- Limite de requisições por minuto por IP (leads, login, uploads, simulações, depoimentos) e campo anti-robô (`website`) nos formulários. Esse limite fica na memória de cada cópia da API.
+- **Limite guardado no banco (tabela `limites`, desde 08/12/2026)**, que vale para todas as cópias da API: login 20/15 min por IP e **10/15 min por conta** (trocar de IP não ajuda a adivinhar a senha); código de configuração (`/api/admin/configurar` e `/api/admin/redefinir-acesso`) 5/15 min por IP e **30/hora no total**; senha atual em Minha conta 10/15 min por conta; cadastro de cliente 10/hora por IP. Efeito colateral aceito: errar a senha de uma conta 10 vezes trava o login dela por 15 min.
+- Senhas com PBKDF2-SHA256 (100 mil iterações, sal aleatório). Login leva o mesmo tempo com ou sem conta cadastrada, e o código de configuração é comparado em tempo constante.
+- **E-mail do cadastro de cliente não é confirmado**, então a Área do Cliente só mostra simulações feitas com a conta logada, e um lead já ligado a uma conta não passa para outra.
+- **Content-Security-Policy** (meta nas 6 páginas): scripts só do próprio site e do cdnjs, conexões só com o site e `*.supabase.co`, sem iframes nem plugins. Scripts embutidos continuam permitidos (`unsafe-inline`), porque as páginas usam `<script>` no HTML. O SheetJS (cdnjs) é carregado com verificação de integridade (SRI). **Nova biblioteca ou serviço externo precisa entrar nessa regra**, senão é bloqueado.
 - Respostas com `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` e `Cache-Control: no-store`.
 - Toda ação do fundador entra na tabela `auditoria`.
 - **Painel do Fundador:** a página `admin.html` abre para qualquer pessoa, mas só mostra a tela de login; todos os dados vêm de rotas `/api/admin/*` que exigem sessão de fundador (sem login → 401). A página tem `noindex` (não aparece no Google). A API pública nunca devolve a entrada original do parceiro nem o nome do parceiro.

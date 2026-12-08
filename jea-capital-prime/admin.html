@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; media-src 'self' blob: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel do Fundador | J&A Capital Prime</title>
 <meta name="robots" content="noindex">
@@ -558,7 +559,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const csv = "\ufeffcodigo;tipo;administradora;credito;entrada;parcelas;valor_parcela;situacao;vencimento;saldo_devedor;taxa_transferencia;observacoes\r\nJA001;imóvel;Rodobens;350000;120000;180;2150;disponível;10/01/2027;;3500;Exemplo — apague esta linha\r\n";
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "modelo-cartas-jea.csv"; a.click();
   };
-  const carregarSheetJS = () => window.XLSX ? Promise.resolve() : new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("Não foi possível carregar o leitor de planilhas. Verifique a internet.")); document.head.appendChild(sc); });
+  const carregarSheetJS = () => window.XLSX ? Promise.resolve() : new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.integrity = "sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=="; sc.crossOrigin = "anonymous"; sc.referrerPolicy = "no-referrer"; sc.onload = ok; sc.onerror = () => erro(new Error("Não foi possível carregar o leitor de planilhas. Verifique a internet.")); document.head.appendChild(sc); });
   document.getElementById("drop-planilha").onclick = () => document.getElementById("arq-planilha").click();
   document.getElementById("arq-planilha").onchange = async ev => {
     const arq = ev.target.files[0]; if (!arq) return;

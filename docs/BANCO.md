@@ -70,6 +70,9 @@ Chave/valor (JSON).
 ### `eventos`
 `id` · `tipo` (`pageview`) · `pagina` · `utm` · `criado_em`
 
+### `limites`
+`chave` (ex.: `login-conta|<hash do e-mail>`, `codigo-total`) · `inicio` (começo da janela) · `n` (tentativas na janela). Limite de tentativas compartilhado entre as cópias da API; linhas com mais de 1 dia são apagadas aos poucos (08/12/2026).
+
 ### `auditoria`
 `id` · `usuario_id` · `acao` · `dados` (JSON) · `criado_em`
 

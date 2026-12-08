@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS cartas (
 );
 CREATE TABLE IF NOT EXISTS eventos (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, pagina TEXT, utm TEXT, criado_em TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_eventos_criado ON eventos(criado_em);
+CREATE TABLE IF NOT EXISTS limites (chave TEXT PRIMARY KEY, inicio TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS auditoria (id TEXT PRIMARY KEY, usuario_id TEXT, acao TEXT NOT NULL, dados TEXT, criado_em TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS stories (
   id TEXT PRIMARY KEY, imagem_url TEXT NOT NULL, legenda TEXT, grupo TEXT NOT NULL DEFAULT 'Novidades',
@@ -137,7 +138,7 @@ alter table stories enable row level security;
 
 /* Aumente ESQUEMA_VERSAO sempre que mudar tabelas/colunas (NOVAS_COLUNAS, PG_EXTRA, schema.sql)
    ou o preenchimento inicial (seed em app.js): o banco publicado só se prepara de novo quando ela muda. */
-export const ESQUEMA_VERSAO = "2026-12-08.3";
+export const ESQUEMA_VERSAO = "2026-12-08.4";
 
 export async function connect() {
   const url = env("DATABASE_URL") || env("SUPABASE_DB_URL");

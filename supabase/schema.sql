@@ -153,3 +153,7 @@ alter table eventos         enable row level security;
 alter table auditoria       enable row level security;
 alter table depoimentos     enable row level security;
 alter table stories         enable row level security;
+
+-- Limite de tentativas (login, redefinição de acesso etc.) compartilhado entre todas as cópias da API
+create table if not exists limites (chave text primary key, inicio text not null, n integer not null default 0);
+alter table limites         enable row level security;
