@@ -1,5 +1,10 @@
 # J&A Capital Prime — site com banco de dados
 
+## Site no ar (desde 08/12/2026)
+- **Site:** https://www.jeacapitalprime.com.br · **Painel do Fundador:** https://www.jeacapitalprime.com.br/admin.html
+- **Contas do dono:** código e publicação no GitHub `jeacapitalprimeoficial/jea-capital-prime`; API, banco e arquivos no Supabase (projeto `exwuxfkqgitxuxkssmhs`, São Paulo); domínio no Registro.br (vence 08/12/2027).
+- **Alterar o site:** conteúdo pelo painel; código enviado à branch `main` é publicado sozinho em 1–3 min. Entrega, recuperação de acesso e rotina: `TRANSFERENCIA.md`.
+
 ## Como rodar (local)
 Requisito: **Node.js 22.13 ou mais novo** (já instalado nesta máquina). Não precisa instalar mais nada.
 

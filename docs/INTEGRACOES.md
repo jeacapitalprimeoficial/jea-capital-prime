@@ -50,7 +50,8 @@ Aceita `.xlsx`, `.xls` e `.csv` (lidos no navegador com SheetJS 0.18.5 via cdnjs
 - Banco via `SUPABASE_DB_URL` (automático). Storage via `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (automáticos).
 - Primeira execução: cria tabelas (`schema.js`), aplica colunas novas, cria buckets e o conteúdo padrão.
 - `npm run migrar-supabase` copia o banco local e os arquivos (exige `server/.env`).
-- **Região:** a função deve rodar na **mesma região do banco**; senão cada consulta atravessa continentes (~175 ms cada; respostas de ~5 s). O site manda `forceFunctionRegion=<região>` em toda chamada (`js/config.js` → `JEA_API_REGIAO`, gravado pela publicação a partir da variável `SUPABASE_REGION`, padrão `sa-east-1`). Projeto atual: `exwuxfkqgitxuxkssmhs` em **sa-east-1 (São Paulo)** — conexão ~20 ms, consultas ~2 ms, respostas ~0,1–0,5 s. (O primeiro projeto, `rvwfmtdumoknwqoikplo`, estava em us-west-2/Oregon e foi substituído em 08/12/2026.)
+- **Região:** a função deve rodar na **mesma região do banco**; senão cada consulta atravessa continentes (~175 ms cada; respostas de ~5 s). O site manda `forceFunctionRegion=<região>` em toda chamada (`js/config.js` → `JEA_API_REGIAO`, gravado pela publicação a partir da variável `SUPABASE_REGION`, padrão `sa-east-1`). Projeto atual: `exwuxfkqgitxuxkssmhs` em **sa-east-1 (São Paulo)** — conexão ~20 ms, consultas ~2 ms, respostas ~0,1–0,5 s. (O primeiro projeto, `rvwfmtdumoknwqoikplo`, estava em us-west-2/Oregon, foi substituído e **apagado** em 08/12/2026.)
+- **Contas (desde 08/12/2026):** projeto na organização do dono; a publicação usa o token do dono (segredo `SUPABASE_ACCESS_TOKEN` no GitHub). Se ele apagar esse token, a publicação da função falha até um novo ser colocado no GitHub. Segredo `ALLOWED_ORIGINS` ativo com os dois endereços do domínio.
 - **Chave de acesso:** o `SUPABASE_ACCESS_TOKEN` precisa ter permissão na organização do projeto; sem isso a publicação falha com erro 403 ("necessary privileges").
 - **Diagnóstico:** toda resposta da API traz o cabeçalho `Server-Timing` (tempo total, conexão, preparo, se a função foi reaproveitada e, na primeira chamada, o tempo de abrir a conexão e da 1ª consulta).
 - Limites relevantes: 150 s por requisição (plano gratuito) e pouco tempo de CPU por requisição. Projetos gratuitos são pausados após ~1 semana sem acesso.
@@ -60,12 +61,14 @@ Aceita `.xlsx`, `.xls` e `.csv` (lidos no navegador com SheetJS 0.18.5 via cdnjs
 - `.github/workflows/publicar.yml`: a cada envio para `main`, confere o formato da configuração, publica a função no Supabase (variável `SUPABASE_PROJECT_REF`, segredo `SUPABASE_ACCESS_TOKEN`, opcionais `SUPABASE_REGION` e `SITE_URL` — domínio próprio, usado na imagem de compartilhamento das páginas) e o site no GitHub Pages, gravando `js/config.js` com o endereço e a região da API. Se a publicação da função falhar, o motivo aparece como aviso público do GitHub (sem expor o token).
 - **Publicado em:** https://www.jeacapitalprime.com.br (GitHub Pages do repositório `jeacapitalprimeoficial/jea-capital-prime`, domínio no Registro.br, HTTPS Let's Encrypt) · API: https://exwuxfkqgitxuxkssmhs.supabase.co/functions/v1 (região sa-east-1)
 - Pages gratuito exige repositório público (o código não contém segredos).
+- **Domínio:** `jeacapitalprime.com.br` no Registro.br (DNS do Registro.br: 4 A + 4 AAAA para o GitHub, CNAME `www` → `jeacapitalprimeoficial.github.io`, TXT `_github-pages-challenge-jeacapitalprimeoficial` — nunca apagar). Vence em 08/12/2027. Sem `www` e `http://` redirecionam para `https://www.`.
+- **Suporte:** quem altera o código precisa ser colaborador do repositório; o que é enviado à `main` é publicado em 1–3 min.
 
 ## Bibliotecas externas no navegador
 
 | Biblioteca | Onde | Para quê |
 |---|---|---|
-| Google Fonts (Cinzel, Cormorant Garamond, Inter) | todas as páginas | Tipografia |
+| Google Fonts (Cinzel, Cormorant Garamond, Inter, Montserrat 300/500 no nome da marca) | todas as páginas | Tipografia |
 | SheetJS `xlsx@0.18.5` (cdnjs) | `admin.html`, sob demanda | Ler planilhas |
 | Unsplash (imagem padrão do topo) | `index.html` | Substituível no painel |
 

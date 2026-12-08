@@ -1,7 +1,8 @@
 # Entrega do site ao dono — passo a passo completo
 
 > Última revisão: 08/12/2026
-> **Andamento em 08/12/2026:** Fases 0, 1, 2 e 5.1–5.3 concluídas — site no ar em https://www.jeacapitalprime.com.br (repositório `jeacapitalprimeoficial/jea-capital-prime`, Supabase na organização do dono). Faltam: Fase 3 (dono assumir o painel), Fase 4, 5.4 (`ALLOWED_ORIGINS`), Fase 6 (opcional), Fase 7 e o checklist final.
+> ✅ **Entrega concluída em 08/12/2026.** Site no ar em **https://www.jeacapitalprime.com.br**, repositório `jeacapitalprimeoficial/jea-capital-prime`, Supabase `exwuxfkqgitxuxkssmhs` na organização do dono, painel com a conta do dono, `ALLOWED_ORIGINS` ativo, tokens do desenvolvedor e projeto de Oregon apagados. Domínio vence em **08/12/2027**.
+> Em aberto: confirmar a renovação automática do domínio e, se desejado, o e-mail com o domínio (Fase 6). Este guia fica como referência para uma nova transferência ou recuperação.
 >
 > Da situação inicial (site nas contas do desenvolvedor) até o site **no domínio próprio, nas contas do dono, funcionando sozinho**.
 
@@ -202,15 +203,15 @@ O Registro.br **não** fornece caixa de e-mail. Opções:
 | Senha do painel esquecida | "Esqueci a senha / assumir a conta" + código de configuração | o código fica em Supabase › Edge Functions › Secrets |
 
 ## Checklist final
-- [ ] Projeto Supabase na organização do dono, `FOUNDER_SETUP_CODE` trocado
-- [ ] Repositório na conta do dono, token `SUPABASE_ACCESS_TOKEN` do dono, publicação verde
-- [ ] Dono entrou no painel com e-mail e senha próprios (acesso do desenvolvedor encerrado)
-- [ ] CNPJ e e-mail corretos no site
-- [ ] Domínio verificado no GitHub, DNS criado, HTTPS ativado, `SITE_URL` configurado
-- [ ] Simulação de teste feita no domínio novo e o lead aparece no painel (depois, apague o lead de teste)
-- [ ] `ALLOWED_ORIGINS` configurado e site testado
-- [ ] Renovação automática do domínio ativada
-- [ ] Acessos do desenvolvedor removidos (ou mantidos de propósito) e projeto antigo de Oregon apagado
+- [x] Projeto Supabase na organização do dono, `FOUNDER_SETUP_CODE` trocado
+- [x] Repositório na conta do dono, token `SUPABASE_ACCESS_TOKEN` do dono, publicação verde
+- [x] Dono entrou no painel com e-mail e senha próprios (acesso do desenvolvedor encerrado)
+- [x] CNPJ e e-mail corretos no site
+- [x] Domínio verificado no GitHub, DNS criado, HTTPS ativado, `SITE_URL` configurado
+- [x] Simulação de teste feita no domínio novo (lead e simulação gravados; apague no painel o lead "TESTE - apagar")
+- [x] `ALLOWED_ORIGINS` configurado e site testado
+- [ ] Renovação automática do domínio ativada (confirmar com o dono — vencimento 08/12/2027)
+- [x] Tokens do desenvolvedor apagados e projeto antigo de Oregon apagado; desenvolvedor mantido como colaborador no GitHub para suporte (o dono pode remover a qualquer momento)
 
 ## Se algo der errado
 - **Publicação vermelha em Actions:** abra a execução; os avisos dizem o problema (ex.: token ausente ou com formato errado → refaça o passo 2.3).

@@ -92,7 +92,7 @@ Navegador ──► site estático (jea-capital-prime/)
 | `DB_POOL_MAX` | opcional | Conexões simultâneas (padrão 3) |
 | `FOUNDER_SETUP_CODE` | segredo da Edge Function | Código para criar a conta de fundador online e para redefinir o acesso dele |
 | `SITE_URL` | variável do GitHub (Actions) | Domínio próprio (ex.: `https://www.jeacapitalprime.com.br`); a publicação troca o endereço da imagem de compartilhamento |
-| `ALLOWED_ORIGINS` | opcional | Lista de origens aceitas no CORS (sem ela, aceita qualquer uma) |
+| `ALLOWED_ORIGINS` | segredo da Edge Function | Origens aceitas no CORS. **Em produção desde 08/12/2026:** `https://www.jeacapitalprime.com.br,https://jeacapitalprime.com.br` (sem ela, aceita qualquer uma). Mudou o endereço do site? Inclua o novo aqui, senão simulador e login param |
 | `MAX_DOC_MB` | opcional | Limite de documento (padrão 10) |
 | `PLAYCONTEMPLADAS_API`, `FRAGA_URL` | opcional | Endereços das fontes de cartas |
 | `JEA_API_BASE` (em `js/config.js`) | site | Endereço da API; gravado pela publicação |

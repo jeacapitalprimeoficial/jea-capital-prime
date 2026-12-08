@@ -33,6 +33,7 @@
 | 08/12/2026 | **Guia de entrega ao dono** (`TRANSFERENCIA.md`): transferir Supabase e GitHub sem perder dados, assumir o painel, domínio no Registro.br, HTTPS, e-mail, rotina. Painel ganhou **Minha conta** (trocar nome/e-mail/senha) e **Esqueci a senha / assumir a conta** (com o código de configuração); variável `SITE_URL` para o domínio próprio |
 | 08/12/2026 | **Logo oficial** aplicada: monograma no cabeçalho e nos stories, logo completa no rodapé, ícone da aba/celular e imagem de compartilhamento (WhatsApp/Instagram) em `jea-capital-prime/img/`. A logo enviada no painel continua tendo prioridade no cabeçalho |
 | 08/12/2026 | **Site entregue ao dono:** repositório transferido para `jeacapitalprimeoficial/jea-capital-prime`, projeto Supabase `exwuxfkqgitxuxkssmhs` na organização do dono (token de publicação dele), site no ar em **https://www.jeacapitalprime.com.br** com HTTPS (sem `www` e `http` redirecionam), `SITE_URL` configurado. Endereço antigo `twentzz.github.io` desativado |
+| 08/12/2026 | **Entrega concluída:** dono assumiu o painel (e-mail e senha próprios), CNPJ e e-mail atualizados, `ALLOWED_ORIGINS` ativo (só o domínio oficial usa a API pelo navegador), tokens do desenvolvedor e projeto de Oregon apagados. Desenvolvedor segue como colaborador no GitHub para suporte |
 | 08/12/2026 | Nome da marca no cabeçalho com a fonte oficial **Montserrat** (Medium em "J&A", Light em "CAPITAL PRIME"); teste no domínio: simulação grava lead e simulação, login recusa senha errada |
 | 08/12/2026 | Simulação nunca trava por falta de dados: resultado aparece mesmo se a gravação falhar (o contato já foi salvo), avisos de "simulação de referência" e botão principal "Falar com consultor" (WhatsApp com os dados da simulação). Rodobens: parcela com seguro incluso |
 | 08/12/2026 | Correção: texto de destaque das administradoras aparecia como "true" no simulador |
@@ -48,18 +49,16 @@
 
 ## Próximos passos (em ordem sugerida)
 
-1. **Dados reais da empresa** no painel: e-mail e CNPJ (logo, WhatsApp, endereço e horário já cadastrados).
-2. Avaliar aviso na vitrine de que "os valores de entrada incluem a intermediação da J&A" (transparência ao consumidor).
-3. **Tabelas oficiais** das administradoras → ajustar `calc.js` se a fórmula delas for diferente.
-4. **Página de Política de Privacidade e Termos de Uso** (os formulários já citam a política, mas a página ainda não existe) — exigência da LGPD.
-5. **Aviso de novo lead** para o dono (e-mail e/ou WhatsApp) — hoje ele precisa abrir o painel.
-6. **Suíte de testes versionada** (`npm test`) com os roteiros usados até aqui (API local e Deno/PostgreSQL).
-7. **Desempenho da vitrine:** hoje envia ~2.000 cartas de uma vez (~550 KB); avaliar compressão/paginação no servidor.
-8. **SEO:** sitemap, metadados por página, dados estruturados; página individual por carta (link compartilhável indexável).
-9. Stories em vídeo (hoje só foto) e agendamento de publicação.
-10. **Métricas de marketing:** Pixel da Meta (Instagram) e Google Analytics/Tag Manager, com aviso de cookies.
-11. **Entrega ao dono e domínio próprio:** seguir `TRANSFERENCIA.md` (08/12/2026).
-12. Backup automático do banco local enquanto o site não estiver no ar.
+1. Avaliar aviso na vitrine de que "os valores de entrada incluem a intermediação da J&A" (transparência ao consumidor).
+2. **Tabelas oficiais** das administradoras → ajustar `calc.js` se a fórmula delas for diferente.
+3. **Página de Política de Privacidade e Termos de Uso** (os formulários já citam a política, mas a página ainda não existe) — exigência da LGPD.
+4. **Aviso de novo lead** para o dono (e-mail e/ou WhatsApp) — hoje ele precisa abrir o painel.
+5. **Suíte de testes versionada** (`npm test`) com os roteiros usados até aqui (API local e Deno/PostgreSQL).
+6. **Desempenho da vitrine:** hoje envia ~2.000 cartas de uma vez (~550 KB); avaliar compressão/paginação no servidor.
+7. **SEO:** sitemap, metadados por página, dados estruturados; página individual por carta (link compartilhável indexável).
+8. Stories em vídeo (hoje só foto) e agendamento de publicação.
+9. **Métricas de marketing:** Pixel da Meta (Instagram) e Google Analytics/Tag Manager, com aviso de cookies.
+10. **Backup do banco publicado:** hoje manual (exportar leads em CSV todo mês); avaliar Supabase Pro (backup diário) quando o volume crescer.
 
 ## Decisões registradas
 
@@ -81,8 +80,9 @@ Nenhuma no momento.
 
 ## Pendências do dono / externas
 
-- Entrega (ver `TRANSFERENCIA.md`, situação em 08/12/2026): dono assumir o painel (Fase 3), CNPJ e e-mail no painel (Fase 4), `ALLOWED_ORIGINS` (5.4), e-mail do domínio (Fase 6, opcional), retirar acessos/tokens do desenvolvedor e apagar o projeto de Oregon (Fase 7), lead de teste pelo domínio, renovação automática do domínio.
-- CNPJ e e-mail oficial.
+- Renovação automática do domínio no Registro.br (vence 08/12/2027) — confirmar com o dono (08/12/2026).
+- E-mail com o domínio (Zoho/Google Workspace) — opcional (08/12/2026).
+- Apagar no painel o lead de teste "TESTE - apagar" (08/12/2026).
 - Tabelas das administradoras.
 - Depoimentos reais de clientes (pela Área do Cliente ou cadastrados no painel).
 
@@ -90,6 +90,7 @@ Nenhuma no momento.
 
 - **Leitura da Fraga e Bitello depende do HTML deles.** Se o site mudar, a importação para (o painel mostra o erro; as cartas já gravadas continuam). Hoje todas também vêm pelo PlayContempladas.
 - **Supabase gratuito pausa** projetos sem acesso por ~1 semana.
-- **Projeto antigo do Supabase (Oregon, `rvwfmtdumoknwqoikplo`)** pode ser apagado: o site já usa o de São Paulo.
+- **Publicação depende do token do dono** (`SUPABASE_ACCESS_TOKEN` no GitHub): se for apagado ou expirar, a API deixa de ser atualizada até um novo ser colocado (o site continua no ar).
+- **Sem backup automático** no plano gratuito do Supabase: exportar leads periodicamente.
 - **Serello imóvel** ainda usa taxas provisórias (estimativa) até chegar a tabela oficial.
 - **Meia parcela:** o simulador mostra só o valor até a contemplação; o cliente precisa saber, no atendimento, quanto a parcela sobe depois (transparência/CDC).

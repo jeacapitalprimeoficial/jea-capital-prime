@@ -46,7 +46,7 @@ Depois disso, toda alteração enviada para a `main` é publicada sozinha em 1�
 
 ## 3. Opcional
 - **Restringir quem chama a API:** segredo `ALLOWED_ORIGINS` na Edge Function com os endereços do site,
-  separados por vírgula (ex.: `https://usuario.github.io,https://jeacapitalprime.com.br`).
+  separados por vírgula (configurado em 08/12/2026: `https://www.jeacapitalprime.com.br,https://jeacapitalprime.com.br`).
 - **Domínio próprio:** registrar no **Registro.br** (conta do dono) e configurar em *GitHub › Settings › Pages › Custom domain*
   (o GitHub mostra os registros DNS e ativa o HTTPS).
 - **Levar dados do banco local** (só se houver leads reais nele): preencha `server/.env` com
