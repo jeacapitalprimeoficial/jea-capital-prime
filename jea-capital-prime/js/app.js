@@ -246,7 +246,7 @@
             ${c.empresa.horario ? `<span class="small rodape-horario">🕘 ${esc(c.empresa.horario).replace(/\n/g, "<br>")}</span>` : ""}</div>
         </div>
         <div class="footer-bottom">
-          <span>© ${new Date().getFullYear()} ${c.empresa.nome} · CNPJ ${c.empresa.cnpj}</span>
+          <span>© ${new Date().getFullYear()} ${c.empresa.nome} · CNPJ ${c.empresa.cnpj} · Desenvolvido por RL DEV</span>
           <span>Simulações ilustrativas, sujeitas às regras de cada administradora e à análise de crédito. Consórcio não é investimento garantido; contemplação por sorteio ou lance.</span>
         </div>
       </div></footer>
