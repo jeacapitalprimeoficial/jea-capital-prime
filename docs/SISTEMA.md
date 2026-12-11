@@ -1,6 +1,6 @@
 # Sistema — visão geral
 
-> Última revisão: 08/12/2026
+> Última revisão: 11/12/2026
 
 Site da **J&A Capital Prime** (consórcio de imóveis e automóveis, cartas contempladas e investimentos). Capta leads, simula consórcios com as parceiras (Rodobens, HS Consórcios, Serello), exibe cartas contempladas de parceiros e tem Área do Cliente e Painel do Fundador.
 
@@ -125,7 +125,7 @@ Navegador ──► site estático (jea-capital-prime/)
 - **Content-Security-Policy** (meta nas 6 páginas): scripts só do próprio site e do cdnjs, conexões só com o site e `*.supabase.co`, sem iframes nem plugins. Scripts embutidos continuam permitidos (`unsafe-inline`), porque as páginas usam `<script>` no HTML. O SheetJS (cdnjs) é carregado com verificação de integridade (SRI). **Nova biblioteca ou serviço externo precisa entrar nessa regra**, senão é bloqueado.
 - Respostas com `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` e `Cache-Control: no-store`.
 - Toda ação do fundador entra na tabela `auditoria`.
-- **Painel do Fundador:** a página `admin.html` abre para qualquer pessoa, mas só mostra a tela de login; todos os dados vêm de rotas `/api/admin/*` que exigem sessão de fundador (sem login → 401). A página tem `noindex` (não aparece no Google). A API pública nunca devolve a entrada original do parceiro nem o nome do parceiro.
+- **Painel do Fundador:** desde 11/12/2026 nenhuma página do site tem link para ele (o dono usa o endereço direto); `admin.html` tem `noindex`. A página abre para qualquer pessoa, mas só mostra a tela de login; todos os dados vêm de rotas `/api/admin/*` que exigem sessão de fundador (sem login → 401). A página tem `noindex` (não aparece no Google). A API pública nunca devolve a entrada original do parceiro nem o nome do parceiro.
 
 ## Testes
 

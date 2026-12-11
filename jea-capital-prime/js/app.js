@@ -237,7 +237,7 @@
             <a href="contempladas.html">Cartas Contempladas</a><a href="investimentos.html">Investir com consórcio</a></div>
           <div><h4>Institucional</h4>
             <a href="index.html#parceiros">Parceiras</a><a href="index.html#faq">Dúvidas frequentes</a>
-            <a href="cliente.html">Área do Cliente</a><a href="admin.html">Acesso Fundador</a></div>
+            <a href="cliente.html">Área do Cliente</a></div>
           <div><h4>Contato</h4>
             <a href="${waLink()}" target="_blank" rel="noopener">WhatsApp ${c.empresa.telefone}</a>
             <a href="mailto:${c.empresa.email}">${c.empresa.email}</a>
